@@ -476,3 +476,84 @@ msgstr "Spiele suchen..."
 
 msgid "No Games Found"
 msgstr "Keine Spiele gefunden"
+
+msgid "Stop"
+msgstr "Stoppen"
+
+msgid "Dependencies"
+msgstr "Abhängigkeiten"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Visual C++, DirectX, .NET und andere offizielle Spiel-Runtimes installieren."
+
+msgid "Search dependencies..."
+msgstr "Abhängigkeiten suchen..."
+
+msgid "Popular"
+msgstr "Häufig verwendet"
+
+msgid "More Runtimes"
+msgstr "Weitere Runtimes"
+
+msgid "No Dependencies Found"
+msgstr "Keine Abhängigkeiten gefunden"
+
+msgid "Installed"
+msgstr "Installiert"
+
+msgid "Reinstall"
+msgstr "Neu installieren"
+
+msgid "Installing..."
+msgstr "Wird installiert..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Wird von den meisten modernen Windows-Spielen (Unreal Engine 4/5, Unity usw.) benötigt."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Ältere DirectX 9/10/11-Bibliotheken (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Wird von modernen C# / .NET 8 Windows-Spielen und Launchern benötigt."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Wird von klassischen .NET Framework-Spielen und Mod-Tools benötigt."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Wird von modernen Launchern und Web-Overlays im Spiel benötigt."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Hardware-/Software-Physik-Runtime, die von vielen PC-Spielen benötigt wird."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "3D-Audiobibliothek, die von klassischen und Indie-Spielen benötigt wird."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Wird von älteren Spielen benötigt, die mit Visual Studio 2013 erstellt wurden."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Wird von älteren Spielen benötigt, die mit Visual Studio 2012 erstellt wurden."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Wird von klassischen Spielen benötigt, die mit Visual Studio 2010 erstellt wurden."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Wird von neueren C# / .NET 9 Windows-Spielen und Tools benötigt."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Wird von C# / .NET 6 Windows-Spielen und Launchern benötigt."
+
+msgid "Preparing prefix..."
+msgstr "Prefix wird vorbereitet..."
+
+msgid "Use Display Settings"
+msgstr "Anzeigeeinstellungen verwenden"
+
+msgid "Resolution Preset"
+msgstr "Auflösungsvoreinstellung"
+
+msgid "Custom"
+msgstr "Benutzerdefiniert"
+
+msgid "Native"
+msgstr "Nativ"

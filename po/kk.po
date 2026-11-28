@@ -476,3 +476,84 @@ msgstr "Ойындарды іздеу..."
 
 msgid "No Games Found"
 msgstr "Ойындар табылмады"
+
+msgid "Stop"
+msgstr "Тоқтату"
+
+msgid "Dependencies"
+msgstr "Тәуелділіктер"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Visual C++, DirectX, .NET және басқа ресми ойын орындалу орталарын орнату."
+
+msgid "Search dependencies..."
+msgstr "Тәуелділіктерді іздеу..."
+
+msgid "Popular"
+msgstr "Танымал"
+
+msgid "More Runtimes"
+msgstr "Басқа орындалу орталары"
+
+msgid "No Dependencies Found"
+msgstr "Тәуелділіктер табылмады"
+
+msgid "Installed"
+msgstr "Орнатылған"
+
+msgid "Reinstall"
+msgstr "Қайта орнату"
+
+msgid "Installing..."
+msgstr "Орнатылуда..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Заманауи Windows ойындарының көпшілігіне (Unreal Engine 4/5, Unity және т.б.) қажет."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Ескі DirectX 9/10/11 кітапханалары (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Заманауи C# / .NET 8 Windows ойындары мен іске қосқыштарына қажет."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Классикалық .NET Framework ойындары мен мод құралдарына қажет."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Заманауи іске қосқыштар мен ойын ішіндегі веб-қабаттарға қажет."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Көптеген ДК ойындарына қажетті физика орындалу ортасы."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Классикалық және инди ойындарға қажетті 3D дыбыс кітапханасы."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Visual Studio 2013 көмегімен жасалған ескі ойындарға қажет."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Visual Studio 2012 көмегімен жасалған ескі ойындарға қажет."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Visual Studio 2010 көмегімен жасалған классикалық ойындарға қажет."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Жаңа C# / .NET 9 Windows ойындары мен құралдарына қажет."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "C# / .NET 6 Windows ойындары мен іске қосқыштарына қажет."
+
+msgid "Preparing prefix..."
+msgstr "Префикс дайындалуда..."
+
+msgid "Use Display Settings"
+msgstr "Экран баптауларын қолдану"
+
+msgid "Resolution Preset"
+msgstr "Ажыратымдылық үлгісі"
+
+msgid "Custom"
+msgstr "Пайдаланушы"
+
+msgid "Native"
+msgstr "Түпнұсқа"

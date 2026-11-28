@@ -474,3 +474,84 @@ msgstr ""
 
 msgid "No Games Found"
 msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Dependencies"
+msgstr ""
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr ""
+
+msgid "Search dependencies..."
+msgstr ""
+
+msgid "Popular"
+msgstr ""
+
+msgid "More Runtimes"
+msgstr ""
+
+msgid "No Dependencies Found"
+msgstr ""
+
+msgid "Installed"
+msgstr ""
+
+msgid "Reinstall"
+msgstr ""
+
+msgid "Installing..."
+msgstr ""
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr ""
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr ""
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr ""
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr ""
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr ""
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr ""
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr ""
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr ""
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr ""
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr ""
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr ""
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr ""
+
+msgid "Preparing prefix..."
+msgstr ""
+
+msgid "Use Display Settings"
+msgstr ""
+
+msgid "Resolution Preset"
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "Native"
+msgstr ""

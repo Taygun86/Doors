@@ -476,3 +476,84 @@ msgstr "Tìm kiếm trò chơi..."
 
 msgid "No Games Found"
 msgstr "Không tìm thấy trò chơi"
+
+msgid "Stop"
+msgstr "Dừng"
+
+msgid "Dependencies"
+msgstr "Thành phần phụ thuộc"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Cài đặt Visual C++, DirectX, .NET và các runtime trò chơi chính thức khác."
+
+msgid "Search dependencies..."
+msgstr "Tìm thành phần phụ thuộc..."
+
+msgid "Popular"
+msgstr "Phổ biến"
+
+msgid "More Runtimes"
+msgstr "Các runtime khác"
+
+msgid "No Dependencies Found"
+msgstr "Không tìm thấy thành phần phụ thuộc"
+
+msgid "Installed"
+msgstr "Đã cài đặt"
+
+msgid "Reinstall"
+msgstr "Cài đặt lại"
+
+msgid "Installing..."
+msgstr "Đang cài đặt..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Cần thiết cho hầu hết trò chơi Windows hiện đại (Unreal Engine 4/5, Unity, v.v.)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Các thư viện DirectX 9/10/11 cũ (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Cần thiết cho trò chơi và trình khởi chạy Windows C# / .NET 8 hiện đại."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Cần thiết cho trò chơi .NET Framework cổ điển và công cụ mod."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Cần thiết cho các trình khởi chạy hiện đại và lớp phủ web trong game."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Runtime vật lý phần cứng/phần mềm cần cho nhiều trò chơi PC."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Thư viện âm thanh 3D cần cho trò chơi cổ điển và indie."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Cần thiết cho các trò chơi cũ xây dựng bằng Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Cần thiết cho các trò chơi cũ xây dựng bằng Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Cần thiết cho các trò chơi cổ điển xây dựng bằng Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Cần thiết cho trò chơi và công cụ Windows C# / .NET 9 mới hơn."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Cần thiết cho trò chơi và trình khởi chạy Windows C# / .NET 6."
+
+msgid "Preparing prefix..."
+msgstr "Đang chuẩn bị prefix..."
+
+msgid "Use Display Settings"
+msgstr "Dùng cài đặt màn hình"
+
+msgid "Resolution Preset"
+msgstr "Thiết lập sẵn độ phân giải"
+
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+msgid "Native"
+msgstr "Gốc"

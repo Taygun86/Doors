@@ -77,6 +77,11 @@
   </screenshots>
 
   <releases>
+    <release version="0.5.0" date="2026-11-28">
+      <description>
+        <p>Release 0.5.0 with Run/Stop game process tracking, game hiding with shortcut management, type-to-search in the library, and improved nested portable folder detection.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-11-02">
       <description>
         <p>Release 0.3.0 with embedded PE metadata detection, UMU game fixes integration, built-in Proton manager, and improved setup installer tracking.</p>

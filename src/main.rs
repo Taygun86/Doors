@@ -6,6 +6,7 @@ mod icon;
 mod installer;
 mod proton;
 mod proton_manager;
+mod runtimes;
 mod ui;
 mod umu;
 
@@ -150,6 +151,77 @@ mod tests {
 
         let detected = detect_main_executable(&container_dir, None, "ActionGame");
         assert_eq!(detected.map(|(p, _)| p), Some(launcher_exe));
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_portable_root_nested_folders_and_collection_guard() {
+        let tmp = std::env::temp_dir().join(format!(
+            "doors_test_portable_root_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&tmp);
+
+        // 1. Nested platform/store subfolders (`<Game>/platform/steam/GameApp.exe`)
+        let portable_root = tmp.join("AlphaQuest");
+        let portable_exe = portable_root.join("platform/steam/GameApp.exe");
+        fs::create_dir_all(portable_exe.parent().unwrap()).unwrap();
+        fs::write(&portable_exe, b"MZfake").unwrap();
+
+        let plan1 = InstallPlan::analyze(&portable_exe);
+        assert_eq!(plan1.game_name, "AlphaQuest");
+        match plan1.mode {
+            InstallMode::PortableFolder {
+                source_dir,
+                clicked_rel_exe,
+            } => {
+                assert_eq!(source_dir, fs::canonicalize(&portable_root).unwrap());
+                assert_eq!(
+                    clicked_rel_exe,
+                    std::path::PathBuf::from("platform/steam/GameApp.exe")
+                );
+            }
+            _ => panic!("Expected PortableFolder mode for nested platform/steam exe"),
+        }
+
+        // 2. Multi-level Engine/ directory (`<Game>/custom_dir/nested_sub/GameApp.exe` + `<Game>/Engine/`)
+        let engine_root = tmp.join("OmegaProject");
+        let engine_exe = engine_root.join("custom_dir/nested_sub/GameApp.exe");
+        fs::create_dir_all(engine_exe.parent().unwrap()).unwrap();
+        fs::create_dir_all(engine_root.join("Engine")).unwrap();
+        fs::write(&engine_exe, b"MZfake").unwrap();
+
+        let plan2 = InstallPlan::analyze(&engine_exe);
+        assert_eq!(plan2.game_name, "OmegaProject");
+        match plan2.mode {
+            InstallMode::PortableFolder {
+                source_dir,
+                clicked_rel_exe,
+            } => {
+                assert_eq!(source_dir, fs::canonicalize(&engine_root).unwrap());
+                assert_eq!(
+                    clicked_rel_exe,
+                    std::path::PathBuf::from("custom_dir/nested_sub/GameApp.exe")
+                );
+            }
+            _ => panic!("Expected PortableFolder mode for multi-level Engine tree"),
+        }
+
+        // 3. Collection directory guard (`<tmp>/Games/steam/GameApp.exe` must NOT climb into `Games`)
+        let games_collection = tmp.join("Games");
+        let steam_sub = games_collection.join("steam");
+        let guarded_exe = steam_sub.join("GameApp.exe");
+        fs::create_dir_all(&steam_sub).unwrap();
+        fs::write(&guarded_exe, b"MZfake").unwrap();
+
+        let plan3 = InstallPlan::analyze(&guarded_exe);
+        match plan3.mode {
+            InstallMode::PortableFolder { source_dir, .. } => {
+                assert_eq!(source_dir, fs::canonicalize(&steam_sub).unwrap());
+            }
+            _ => panic!("Expected PortableFolder mode for guarded collection test"),
+        }
 
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -379,5 +451,30 @@ mod tests {
         assert_eq!(picked_from_bootstrapper, branded_installer);
 
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_gamescope_same_aspect_presets() {
+        let p_16_9 = crate::ui::build_same_aspect_presets(2560, 1440, 144);
+        assert_eq!(p_16_9[0].1, 2560);
+        assert_eq!(p_16_9[0].2, 1440);
+        assert_eq!(p_16_9[0].3, 144);
+        assert!(p_16_9.iter().all(|&(_, _, _, hz)| hz == 144));
+        assert!(p_16_9.iter().any(|&(_, w, h, _)| w == 1920 && h == 1080));
+        assert!(p_16_9.iter().any(|&(_, w, h, _)| w == 1280 && h == 720));
+
+        let p_16_10 = crate::ui::build_same_aspect_presets(2560, 1600, 120);
+        assert_eq!(p_16_10[0].1, 2560);
+        assert_eq!(p_16_10[0].2, 1600);
+        assert!(p_16_10.iter().all(|&(_, _, _, hz)| hz == 120));
+        assert!(p_16_10.iter().any(|&(_, w, h, _)| w == 1920 && h == 1200));
+        assert!(p_16_10.iter().any(|&(_, w, h, _)| w == 1280 && h == 800));
+
+        let p_21_9 = crate::ui::build_same_aspect_presets(3440, 1440, 165);
+        assert_eq!(p_21_9[0].1, 3440);
+        assert_eq!(p_21_9[0].2, 1440);
+        assert!(p_21_9.iter().all(|&(_, _, _, hz)| hz == 165));
+        assert!(p_21_9.iter().any(|&(_, w, h, _)| w == 2560 && h == 1080));
+        assert!(p_21_9.iter().any(|&(_, w, h, _)| w == 1720 && h == 720));
     }
 }

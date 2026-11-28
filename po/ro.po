@@ -476,3 +476,84 @@ msgstr "Caută jocuri..."
 
 msgid "No Games Found"
 msgstr "Nu s-au găsit jocuri"
+
+msgid "Stop"
+msgstr "Oprește"
+
+msgid "Dependencies"
+msgstr "Dependențe"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Instalează Visual C++, DirectX, .NET și alte medii oficiale de rulare pentru jocuri."
+
+msgid "Search dependencies..."
+msgstr "Caută dependențe..."
+
+msgid "Popular"
+msgstr "Populare"
+
+msgid "More Runtimes"
+msgstr "Alte medii de rulare"
+
+msgid "No Dependencies Found"
+msgstr "Nu s-au găsit dependențe"
+
+msgid "Installed"
+msgstr "Instalat"
+
+msgid "Reinstall"
+msgstr "Reinstalează"
+
+msgid "Installing..."
+msgstr "Se instalează..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Necesar pentru majoritatea jocurilor Windows moderne (Unreal Engine 4/5, Unity etc.)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Biblioteci vechi DirectX 9/10/11 (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Necesar pentru jocurile și lansatoarele Windows moderne în C# / .NET 8."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Necesar pentru jocurile clasice .NET Framework și uneltele de modare."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Necesar pentru lansatoarele moderne și suprapunerile web din jocuri."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Mediu de rulare fizică necesar pentru multe jocuri PC."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Bibliotecă audio 3D necesară pentru jocurile clasice și indie."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Necesar pentru jocurile mai vechi construite cu Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Necesar pentru jocurile mai vechi construite cu Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Necesar pentru jocurile clasice construite cu Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Necesar pentru jocurile și uneltele Windows mai noi în C# / .NET 9."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Necesar pentru jocurile și lansatoarele Windows în C# / .NET 6."
+
+msgid "Preparing prefix..."
+msgstr "Se pregătește prefixul..."
+
+msgid "Use Display Settings"
+msgstr "Folosește setările ecranului"
+
+msgid "Resolution Preset"
+msgstr "Presetare rezoluție"
+
+msgid "Custom"
+msgstr "Personalizat"
+
+msgid "Native"
+msgstr "Nativ"

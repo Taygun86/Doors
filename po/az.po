@@ -476,3 +476,84 @@ msgstr "Oyunları axtar..."
 
 msgid "No Games Found"
 msgstr "Oyun Tapılmadı"
+
+msgid "Stop"
+msgstr "Dayandır"
+
+msgid "Dependencies"
+msgstr "Asılılıqlar"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Visual C++, DirectX, .NET və digər rəsmi oyun işləmə mühitlərini quraşdırın."
+
+msgid "Search dependencies..."
+msgstr "Asılılıqları axtar..."
+
+msgid "Popular"
+msgstr "Populyar"
+
+msgid "More Runtimes"
+msgstr "Digər işləmə mühitləri"
+
+msgid "No Dependencies Found"
+msgstr "Asılılıq tapılmadı"
+
+msgid "Installed"
+msgstr "Quraşdırılıb"
+
+msgid "Reinstall"
+msgstr "Yenidən qur"
+
+msgid "Installing..."
+msgstr "Quraşdırılır..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Əksər müasir Windows oyunları (Unreal Engine 4/5, Unity və s.) üçün tələb olunur."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Köhnə DirectX 9/10/11 kitabxanaları (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Müasir C# / .NET 8 Windows oyunları və başladıcıları üçün tələb olunur."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Klassik .NET Framework oyunları və mod alətləri üçün tələb olunur."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Müasir başladıcılar və oyun içi veb örtükləri üçün tələb olunur."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Bir çox PC oyunu üçün tələb olunan fizika işləmə mühiti."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Klassik və indie oyunlar üçün tələb olunan 3D səs kitabxanası."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Visual Studio 2013 ilə hazırlanmış köhnə oyunlar üçün tələb olunur."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Visual Studio 2012 ilə hazırlanmış köhnə oyunlar üçün tələb olunur."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Visual Studio 2010 ilə hazırlanmış klassik oyunlar üçün tələb olunur."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Daha yeni C# / .NET 9 Windows oyunları və alətləri üçün tələb olunur."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "C# / .NET 6 Windows oyunları və başladıcıları üçün tələb olunur."
+
+msgid "Preparing prefix..."
+msgstr "Prefiks hazırlanır..."
+
+msgid "Use Display Settings"
+msgstr "Ekran ayarlarını istifadə et"
+
+msgid "Resolution Preset"
+msgstr "Hazır təsvir ölçüsü"
+
+msgid "Custom"
+msgstr "Fərdi"
+
+msgid "Native"
+msgstr "Doğma"

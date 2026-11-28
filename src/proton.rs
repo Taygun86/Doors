@@ -573,6 +573,20 @@ pub fn spawn_winecfg(tool: &ProtonTool, cfg: &DoorsGameConfig) -> anyhow::Result
     spawn_with_proton_config(tool, cfg, Some(Path::new("winecfg.exe")))
 }
 
+/// Forward Wayland/X11 display session variables when spawning host binaries via `flatpak-spawn`.
+fn forward_flatpak_display_envs(cmd: &mut Command, explicit_envs: &[(String, String)]) {
+    for key in ["WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY"] {
+        if explicit_envs.iter().any(|(k, _)| k == key) {
+            continue;
+        }
+        if let Ok(val) = std::env::var(key) {
+            if !val.trim().is_empty() {
+                cmd.arg(format!("--env={}={}", key, val));
+            }
+        }
+    }
+}
+
 /// Spawn `winetricks` for this program's prefix.
 pub fn spawn_winetricks(tool: &ProtonTool, cfg: &DoorsGameConfig) -> anyhow::Result<Child> {
     let pfx_dir = cfg.container_dir.join("pfx");
@@ -592,6 +606,7 @@ pub fn spawn_winetricks(tool: &ProtonTool, cfg: &DoorsGameConfig) -> anyhow::Res
         cmd.arg("--host")
             .arg("--watch-bus")
             .arg(format!("--env=WINEPREFIX={}", pfx_dir.display()));
+        forward_flatpak_display_envs(&mut cmd, &[]);
         if let Some(ref wb) = wine_bin {
             cmd.arg(format!("--env=WINE={}", to_host_path(wb).display()));
         }
@@ -775,6 +790,10 @@ pub fn spawn_with_proton_config(
             cmd_parts.push(cfg.gamescope_width.to_string());
             cmd_parts.push("-H".to_string());
             cmd_parts.push(cfg.gamescope_height.to_string());
+            cmd_parts.push("-w".to_string());
+            cmd_parts.push(cfg.gamescope_width.to_string());
+            cmd_parts.push("-h".to_string());
+            cmd_parts.push(cfg.gamescope_height.to_string());
         }
         if cfg.gamescope_fps > 0 {
             cmd_parts.push("-r".to_string());
@@ -785,6 +804,9 @@ pub fn spawn_with_proton_config(
         }
         if cfg.hdr {
             cmd_parts.push("--hdr-enabled".to_string());
+        }
+        if cfg.wayland {
+            cmd_parts.push("--expose-wayland".to_string());
         }
         cmd_parts.push("--".to_string());
     }
@@ -852,6 +874,7 @@ pub fn spawn_with_proton_config(
             .arg("--watch-bus")
             .arg(format!("--directory={}", work_dir.display()));
 
+        forward_flatpak_display_envs(&mut cmd, &envs);
         for (k, v) in &envs {
             cmd.arg(format!("--env={}={}", k, v));
         }
@@ -913,6 +936,45 @@ pub fn wait_for_prefix_wineserver(tool: &ProtonTool, pfx_dir: &Path) {
             .stderr(Stdio::null())
             .status();
     }
+}
+
+/// Terminate all Wine processes inside `pfx_dir` (`wineserver -k`) and send SIGTERM
+/// to the spawned launcher wrapper process (`child_pid`).
+pub fn stop_game_in_prefix(tool: &ProtonTool, pfx_dir: &Path, child_pid: u32) {
+    let candidates = [
+        tool.dir_path.join("files/bin/wineserver"),
+        tool.dir_path.join("dist/bin/wineserver"),
+        tool.dir_path.join("bin/wineserver"),
+    ];
+    if let Some(ws_bin) = candidates.into_iter().find(|p| p.is_file()) {
+        let in_flatpak = Path::new("/.flatpak-info").exists();
+        if in_flatpak {
+            let _ = Command::new("flatpak-spawn")
+                .arg("--host")
+                .arg(format!("--env=WINEPREFIX={}", pfx_dir.display()))
+                .arg(to_host_path(&ws_bin))
+                .arg("-k")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        } else {
+            let _ = Command::new(&ws_bin)
+                .env("WINEPREFIX", pfx_dir)
+                .arg("-k")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
+    }
+
+    let _ = Command::new("kill")
+        .args(["-TERM", &child_pid.to_string()])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }
 
 fn parse_launch_options(raw: &str) -> (Vec<(String, String)>, Vec<String>, Vec<String>) {

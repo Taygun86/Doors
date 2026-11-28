@@ -476,3 +476,84 @@ msgstr "Αναζήτηση παιχνιδιών..."
 
 msgid "No Games Found"
 msgstr "Δεν βρέθηκαν παιχνίδια"
+
+msgid "Stop"
+msgstr "Διακοπή"
+
+msgid "Dependencies"
+msgstr "Εξαρτήσεις"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Εγκαταστήστε Visual C++, DirectX, .NET και άλλα επίσημα περιβάλλοντα εκτέλεσης παιχνιδιών."
+
+msgid "Search dependencies..."
+msgstr "Αναζήτηση εξαρτήσεων..."
+
+msgid "Popular"
+msgstr "Δημοφιλή"
+
+msgid "More Runtimes"
+msgstr "Περισσότερα περιβάλλοντα εκτέλεσης"
+
+msgid "No Dependencies Found"
+msgstr "Δεν βρέθηκαν εξαρτήσεις"
+
+msgid "Installed"
+msgstr "Εγκατεστημένο"
+
+msgid "Reinstall"
+msgstr "Επανεγκατάσταση"
+
+msgid "Installing..."
+msgstr "Εγκατάσταση..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Απαιτείται από τα περισσότερα σύγχρονα παιχνίδια Windows (Unreal Engine 4/5, Unity κ.λπ.)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Παλαιότερες βιβλιοθήκες DirectX 9/10/11 (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Απαιτείται από σύγχρονα παιχνίδια και launchers Windows σε C# / .NET 8."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Απαιτείται από κλασικά παιχνίδια .NET Framework και εργαλεία mod."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Απαιτείται από σύγχρονους launchers και web overlays εντός παιχνιδιού."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Περιβάλλον εκτέλεσης φυσικής που απαιτείται από πολλά παιχνίδια PC."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Βιβλιοθήκη τρισδιάστατου ήχου που απαιτείται από κλασικά και indie παιχνίδια."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Απαιτείται από παλαιότερα παιχνίδια που δημιουργήθηκαν με Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Απαιτείται από παλαιότερα παιχνίδια που δημιουργήθηκαν με Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Απαιτείται από κλασικά παιχνίδια που δημιουργήθηκαν με Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Απαιτείται από νεότερα παιχνίδια και εργαλεία Windows σε C# / .NET 9."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Απαιτείται από παιχνίδια και launchers Windows σε C# / .NET 6."
+
+msgid "Preparing prefix..."
+msgstr "Προετοιμασία prefix..."
+
+msgid "Use Display Settings"
+msgstr "Χρήση ρυθμίσεων οθόνης"
+
+msgid "Resolution Preset"
+msgstr "Προεπιλογή ανάλυσης"
+
+msgid "Custom"
+msgstr "Προσαρμοσμένη"
+
+msgid "Native"
+msgstr "Εγγενής"

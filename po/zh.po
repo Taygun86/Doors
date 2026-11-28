@@ -476,3 +476,84 @@ msgstr "搜索游戏..."
 
 msgid "No Games Found"
 msgstr "未找到游戏"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Dependencies"
+msgstr "依赖项"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "安装 Visual C++、DirectX、.NET 及其他官方游戏运行库。"
+
+msgid "Search dependencies..."
+msgstr "搜索依赖项..."
+
+msgid "Popular"
+msgstr "常用"
+
+msgid "More Runtimes"
+msgstr "更多运行库"
+
+msgid "No Dependencies Found"
+msgstr "未找到依赖项"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Reinstall"
+msgstr "重新安装"
+
+msgid "Installing..."
+msgstr "正在安装..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "大多数现代 Windows 游戏（Unreal Engine 4/5、Unity 等）所需。"
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "旧版 DirectX 9/10/11 运行库（D3DX、XAudio、XInput）。"
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "现代 C# / .NET 8 Windows 游戏和启动器所需。"
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "经典 .NET Framework 游戏和模组工具所需。"
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "现代启动器和游戏内网页覆盖层所需。"
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "许多 PC 游戏所需的硬件/软件物理运行库。"
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "经典和独立游戏所需的 3D 定位音频库。"
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "使用 Visual Studio 2013 构建的较旧游戏所需。"
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "使用 Visual Studio 2012 构建的较旧游戏所需。"
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "使用 Visual Studio 2010 构建的经典游戏所需。"
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "较新的 C# / .NET 9 Windows 游戏和工具所需。"
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "C# / .NET 6 Windows 游戏和启动器所需。"
+
+msgid "Preparing prefix..."
+msgstr "正在准备前缀..."
+
+msgid "Use Display Settings"
+msgstr "使用显示器设置"
+
+msgid "Resolution Preset"
+msgstr "分辨率预设"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Native"
+msgstr "原生"

@@ -476,3 +476,84 @@ msgstr "गेम खोजें..."
 
 msgid "No Games Found"
 msgstr "कोई गेम नहीं मिला"
+
+msgid "Stop"
+msgstr "रोकें"
+
+msgid "Dependencies"
+msgstr "निर्भरताएं"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Visual C++, DirectX, .NET और अन्य आधिकारिक गेम रनटाइम इंस्टॉल करें।"
+
+msgid "Search dependencies..."
+msgstr "निर्भरताएं खोजें..."
+
+msgid "Popular"
+msgstr "लोकप्रिय"
+
+msgid "More Runtimes"
+msgstr "अधिक रनटाइम"
+
+msgid "No Dependencies Found"
+msgstr "कोई निर्भरता नहीं मिली"
+
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgid "Reinstall"
+msgstr "पुनः इंस्टॉल"
+
+msgid "Installing..."
+msgstr "इंस्टॉल हो रहा है..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "अधिकांश आधुनिक Windows गेम (Unreal Engine 4/5, Unity आदि) के लिए आवश्यक।"
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "पुराने DirectX 9/10/11 लाइब्रेरी (D3DX, XAudio, XInput)।"
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "आधुनिक C# / .NET 8 Windows गेम और लॉन्चर के लिए आवश्यक।"
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "क्लासिक .NET Framework गेम और मॉड टूल के लिए आवश्यक।"
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "आधुनिक लॉन्चर और इन-गेम वेब ओवरले के लिए आवश्यक।"
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "कई PC गेम्स के लिए आवश्यक हार्डवेयर/सॉफ़्टवेयर फ़िज़िक्स रनटाइम।"
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "क्लासिक और इंडी गेम्स के लिए आवश्यक 3D पोज़िशनल ऑडियो लाइब्रेरी।"
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Visual Studio 2013 से बने पुराने गेम के लिए आवश्यक।"
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Visual Studio 2012 से बने पुराने गेम के लिए आवश्यक।"
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Visual Studio 2010 से बने क्लासिक गेम के लिए आवश्यक।"
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "नए C# / .NET 9 Windows गेम और टूल के लिए आवश्यक।"
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "C# / .NET 6 Windows गेम और लॉन्चर के लिए आवश्यक।"
+
+msgid "Preparing prefix..."
+msgstr "प्रिफ़िक्स तैयार किया जा रहा है..."
+
+msgid "Use Display Settings"
+msgstr "डिस्प्ले सेटिंग्स का उपयोग करें"
+
+msgid "Resolution Preset"
+msgstr "रिज़ॉल्यूशन प्रीसेट"
+
+msgid "Custom"
+msgstr "कस्टम"
+
+msgid "Native"
+msgstr "नेटिव"

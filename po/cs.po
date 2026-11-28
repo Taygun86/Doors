@@ -476,3 +476,84 @@ msgstr "Hledat hry..."
 
 msgid "No Games Found"
 msgstr "Nebyly nalezeny žádné hry"
+
+msgid "Stop"
+msgstr "Zastavit"
+
+msgid "Dependencies"
+msgstr "Závislosti"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Nainstalujte Visual C++, DirectX, .NET a další oficiální běhová prostředí pro hry."
+
+msgid "Search dependencies..."
+msgstr "Hledat závislosti..."
+
+msgid "Popular"
+msgstr "Oblíbené"
+
+msgid "More Runtimes"
+msgstr "Další běhová prostředí"
+
+msgid "No Dependencies Found"
+msgstr "Nebyly nalezeny žádné závislosti"
+
+msgid "Installed"
+msgstr "Nainstalováno"
+
+msgid "Reinstall"
+msgstr "Přeinstalovat"
+
+msgid "Installing..."
+msgstr "Instaluje se..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Vyžadováno většinou moderních her pro Windows (Unreal Engine 4/5, Unity atd.)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Starší knihovny DirectX 9/10/11 (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Vyžadováno moderními hrami a spouštěči pro Windows v C# / .NET 8."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Vyžadováno klasickými hrami pro .NET Framework a nástroji pro modifikace."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Vyžadováno moderními spouštěči a herními webovými překryvy."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Fyzikální runtime vyžadovaný mnoha PC hrami."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Knihovna 3D prostorového zvuku vyžadovaná klasickými a nezávislými hrami."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Vyžadováno staršími hrami vytvořenými ve Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Vyžadováno staršími hrami vytvořenými ve Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Vyžadováno klasickými hrami vytvořenými ve Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Vyžadováno novějšími hrami a nástroji pro Windows v C# / .NET 9."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Vyžadováno hrami a spouštěči pro Windows v C# / .NET 6."
+
+msgid "Preparing prefix..."
+msgstr "Příprava prefixu..."
+
+msgid "Use Display Settings"
+msgstr "Použít nastavení displeje"
+
+msgid "Resolution Preset"
+msgstr "Předvolba rozlišení"
+
+msgid "Custom"
+msgstr "Vlastní"
+
+msgid "Native"
+msgstr "Nativní"

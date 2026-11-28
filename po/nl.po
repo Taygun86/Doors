@@ -476,3 +476,84 @@ msgstr "Spellen zoeken..."
 
 msgid "No Games Found"
 msgstr "Geen spellen gevonden"
+
+msgid "Stop"
+msgstr "Stoppen"
+
+msgid "Dependencies"
+msgstr "Afhankelijkheden"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Installeer Visual C++, DirectX, .NET en andere officiële game-runtimes."
+
+msgid "Search dependencies..."
+msgstr "Afhankelijkheden zoeken..."
+
+msgid "Popular"
+msgstr "Populair"
+
+msgid "More Runtimes"
+msgstr "Meer runtimes"
+
+msgid "No Dependencies Found"
+msgstr "Geen afhankelijkheden gevonden"
+
+msgid "Installed"
+msgstr "Geïnstalleerd"
+
+msgid "Reinstall"
+msgstr "Opnieuw installeren"
+
+msgid "Installing..."
+msgstr "Installeren..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Vereist voor de meeste moderne Windows-games (Unreal Engine 4/5, Unity, enz.)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Verouderde DirectX 9/10/11-bibliotheken (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Vereist voor moderne C# / .NET 8 Windows-games en launchers."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Vereist voor klassieke .NET Framework-games en mod-tools."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Vereist voor moderne launchers en web-overlays in games."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Fysica-runtime vereist voor veel pc-games."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "3D-audiobibliotheek vereist voor klassieke en indiegames."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Vereist voor oudere games gebouwd met Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Vereist voor oudere games gebouwd met Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Vereist voor klassieke games gebouwd met Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Vereist voor nieuwere C# / .NET 9 Windows-games en tools."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Vereist voor C# / .NET 6 Windows-games en launchers."
+
+msgid "Preparing prefix..."
+msgstr "Prefix voorbereiden..."
+
+msgid "Use Display Settings"
+msgstr "Beeldscherminstellingen gebruiken"
+
+msgid "Resolution Preset"
+msgstr "Resolutievoorinstelling"
+
+msgid "Custom"
+msgstr "Aangepast"
+
+msgid "Native"
+msgstr "Standaard"

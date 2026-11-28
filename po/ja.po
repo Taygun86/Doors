@@ -476,3 +476,84 @@ msgstr "ゲームを検索..."
 
 msgid "No Games Found"
 msgstr "ゲームが見つかりません"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Dependencies"
+msgstr "依存関係"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Visual C++、DirectX、.NET、その他の公式ゲームランタイムをインストールします。"
+
+msgid "Search dependencies..."
+msgstr "依存関係を検索..."
+
+msgid "Popular"
+msgstr "よく使われる項目"
+
+msgid "More Runtimes"
+msgstr "その他のランタイム"
+
+msgid "No Dependencies Found"
+msgstr "依存関係が見つかりません"
+
+msgid "Installed"
+msgstr "インストール済み"
+
+msgid "Reinstall"
+msgstr "再インストール"
+
+msgid "Installing..."
+msgstr "インストール中..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "多くの最新Windowsゲーム（Unreal Engine 4/5、Unityなど）で必要です。"
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "レガシー DirectX 9/10/11 ライブラリ（D3DX、XAudio、XInput）。"
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "最新の C# / .NET 8 Windows ゲームやランチャーで必要です。"
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "従来の .NET Framework ゲームや Mod ツールで必要です。"
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "最新のランチャーやゲーム内 Web オーバーレイで必要です。"
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "多くの PC ゲームで必要な物理演算ランタイム。"
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "クラシックやインディーゲームで必要な 3D オーディオライブラリ。"
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Visual Studio 2013 でビルドされた旧作ゲームで必要です。"
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Visual Studio 2012 でビルドされた旧作ゲームで必要です。"
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Visual Studio 2010 でビルドされたクラシックゲームで必要です。"
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "新しい C# / .NET 9 Windows ゲームやツールで必要です。"
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "C# / .NET 6 Windows ゲームやランチャーで必要です。"
+
+msgid "Preparing prefix..."
+msgstr "プレフィックスを準備中..."
+
+msgid "Use Display Settings"
+msgstr "ディスプレイ設定を使用"
+
+msgid "Resolution Preset"
+msgstr "解像度プリセット"
+
+msgid "Custom"
+msgstr "カスタム"
+
+msgid "Native"
+msgstr "ネイティブ"

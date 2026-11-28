@@ -62,6 +62,8 @@ pub struct DoorsGameConfig {
     pub gamescope_fps: u32,
     #[serde(default = "default_true")]
     pub gamescope_fullscreen: bool,
+    #[serde(default)]
+    pub gamescope_use_display: bool,
     #[serde(default = "default_true")]
     pub discrete_gpu: bool,
     #[serde(default)]
@@ -94,6 +96,8 @@ pub struct DoorsGameConfig {
     pub umu_id: String,
     #[serde(default)]
     pub umu_store: String,
+    #[serde(default)]
+    pub installed_runtimes: Vec<String>,
 }
 
 impl DoorsGameConfig {
@@ -130,6 +134,7 @@ impl DoorsGameConfig {
             gamescope_height: 0,
             gamescope_fps: 0,
             gamescope_fullscreen: true,
+            gamescope_use_display: false,
             discrete_gpu: true,
             nvapi: false,
             fsr: false,
@@ -146,6 +151,7 @@ impl DoorsGameConfig {
             umu: false,
             umu_id: String::new(),
             umu_store: String::new(),
+            installed_runtimes: Vec::new(),
         }
     }
 
@@ -554,13 +560,22 @@ fn find_portable_root_folder(exe_abs: &Path) -> PathBuf {
         "game",
         "engine",
         "build",
+        "platform",
+        "platforms",
+        "steam",
+        "epic",
+        "gog",
+        "windows",
+        "win",
+        "pc",
+        "client",
     ];
 
     loop {
         let Some(parent) = current.parent() else {
             break;
         };
-        if is_protected_directory(parent) {
+        if is_protected_directory(parent) || is_generic_collection_dir(parent) {
             break;
         }
         let dir_name = current
@@ -574,8 +589,23 @@ fn find_portable_root_folder(exe_abs: &Path) -> PathBuf {
             continue;
         }
 
-        if parent.join("_CommonRedist").is_dir() || parent.join("Engine").is_dir() {
-            current = parent;
+        let mut matched_ancestor = None;
+        let mut ancestor_opt = Some(parent);
+        for _ in 0..3 {
+            let Some(ancestor) = ancestor_opt else {
+                break;
+            };
+            if is_protected_directory(ancestor) || is_generic_collection_dir(ancestor) {
+                break;
+            }
+            if ancestor.join("_CommonRedist").is_dir() || ancestor.join("Engine").is_dir() {
+                matched_ancestor = Some(ancestor);
+                break;
+            }
+            ancestor_opt = ancestor.parent();
+        }
+        if let Some(ancestor) = matched_ancestor {
+            current = ancestor;
             continue;
         }
 
@@ -583,6 +613,27 @@ fn find_portable_root_folder(exe_abs: &Path) -> PathBuf {
     }
 
     current.to_path_buf()
+}
+
+fn is_generic_collection_dir(dir: &Path) -> bool {
+    let name = dir
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("")
+        .to_lowercase();
+    matches!(
+        name.as_str(),
+        "games"
+            | "oyunlar"
+            | "downloads"
+            | "indirilenler"
+            | "torrents"
+            | "torrent"
+            | "apps"
+            | "programs"
+            | "portable"
+            | "doors"
+    )
 }
 
 /// Returns true if `dir` is a system or top-level user folder that must NEVER be moved as a program folder.

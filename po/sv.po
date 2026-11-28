@@ -476,3 +476,84 @@ msgstr "Sök spel..."
 
 msgid "No Games Found"
 msgstr "Inga spel hittades"
+
+msgid "Stop"
+msgstr "Stoppa"
+
+msgid "Dependencies"
+msgstr "Beroenden"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Installera Visual C++, DirectX, .NET och andra officiella körtidsmiljöer för spel."
+
+msgid "Search dependencies..."
+msgstr "Sök beroenden..."
+
+msgid "Popular"
+msgstr "Populära"
+
+msgid "More Runtimes"
+msgstr "Fler körtidsmiljöer"
+
+msgid "No Dependencies Found"
+msgstr "Inga beroenden hittades"
+
+msgid "Installed"
+msgstr "Installerad"
+
+msgid "Reinstall"
+msgstr "Installera om"
+
+msgid "Installing..."
+msgstr "Installerar..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Krävs av de flesta moderna Windows-spel (Unreal Engine 4/5, Unity osv.)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Äldre DirectX 9/10/11-bibliotek (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Krävs av moderna C# / .NET 8 Windows-spel och startprogram."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Krävs av klassiska .NET Framework-spel och moddverktyg."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Krävs av moderna startprogram och webböverlägg i spel."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Fysikkörtidsmiljö som krävs av många PC-spel."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "3D-ljudbibliotek som krävs av klassiska och indiespel."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Krävs av äldre spel byggda med Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Krävs av äldre spel byggda med Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Krävs av klassiska spel byggda med Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Krävs av nyare C# / .NET 9 Windows-spel och verktyg."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Krävs av C# / .NET 6 Windows-spel och startprogram."
+
+msgid "Preparing prefix..."
+msgstr "Förbereder prefix..."
+
+msgid "Use Display Settings"
+msgstr "Använd skärminställningar"
+
+msgid "Resolution Preset"
+msgstr "Upplösningsförval"
+
+msgid "Custom"
+msgstr "Anpassad"
+
+msgid "Native"
+msgstr "Inbyggd"

@@ -476,3 +476,84 @@ msgstr "جستجوی بازی‌ها..."
 
 msgid "No Games Found"
 msgstr "هیچ بازی‌ای یافت نشد"
+
+msgid "Stop"
+msgstr "توقف"
+
+msgid "Dependencies"
+msgstr "وابستگی‌ها"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "نصب Visual C++، DirectX، .NET و سایر زمان‌های اجرای رسمی بازی‌ها."
+
+msgid "Search dependencies..."
+msgstr "جستجوی وابستگی‌ها..."
+
+msgid "Popular"
+msgstr "پرکاربرد"
+
+msgid "More Runtimes"
+msgstr "سایر زمان‌های اجرا"
+
+msgid "No Dependencies Found"
+msgstr "هیچ وابستگی‌ای یافت نشد"
+
+msgid "Installed"
+msgstr "نصب‌شده"
+
+msgid "Reinstall"
+msgstr "نصب مجدد"
+
+msgid "Installing..."
+msgstr "در حال نصب..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "مورد نیاز بیشتر بازی‌های مدرن ویندوز (Unreal Engine 4/5، Unity و غیره)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "کتابخانه‌های قدیمی DirectX 9/10/11 (D3DX، XAudio، XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "مورد نیاز بازی‌ها و لانچرهای مدرن ویندوز با C# / .NET 8."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "مورد نیاز بازی‌های کلاسیک .NET Framework و ابزارهای ماد."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "مورد نیاز لانچرهای مدرن و پوشش‌های وب درون بازی."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "زمان اجرای فیزیک مورد نیاز بسیاری از بازی‌های رایانه."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "کتابخانه صدای سه‌بعدی مورد نیاز بازی‌های کلاسیک و مستقل."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "مورد نیاز بازی‌های قدیمی‌تر ساخته‌شده با Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "مورد نیاز بازی‌های قدیمی‌تر ساخته‌شده با Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "مورد نیاز بازی‌های کلاسیک ساخته‌شده با Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "مورد نیاز بازی‌ها و ابزارهای جدیدتر ویندوز با C# / .NET 9."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "مورد نیاز بازی‌ها و لانچرهای ویندوز با C# / .NET 6."
+
+msgid "Preparing prefix..."
+msgstr "در حال آماده‌سازی پیشوند..."
+
+msgid "Use Display Settings"
+msgstr "استفاده از تنظیمات نمایشگر"
+
+msgid "Resolution Preset"
+msgstr "پیش‌تنظیم وضوح"
+
+msgid "Custom"
+msgstr "سفارشی"
+
+msgid "Native"
+msgstr "بومی"

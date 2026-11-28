@@ -476,3 +476,84 @@ msgstr "Játékok keresése..."
 
 msgid "No Games Found"
 msgstr "Nem található játék"
+
+msgid "Stop"
+msgstr "Leállítás"
+
+msgid "Dependencies"
+msgstr "Függőségek"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Visual C++, DirectX, .NET és más hivatalos játék-futtatókörnyezetek telepítése."
+
+msgid "Search dependencies..."
+msgstr "Függőségek keresése..."
+
+msgid "Popular"
+msgstr "Népszerű"
+
+msgid "More Runtimes"
+msgstr "További futtatókörnyezetek"
+
+msgid "No Dependencies Found"
+msgstr "Nem található függőség"
+
+msgid "Installed"
+msgstr "Telepítve"
+
+msgid "Reinstall"
+msgstr "Újratelepítés"
+
+msgid "Installing..."
+msgstr "Telepítés..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "A legtöbb modern Windows játékhoz (Unreal Engine 4/5, Unity stb.) szükséges."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Régi DirectX 9/10/11 könyvtárak (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Modern C# / .NET 8 Windows játékokhoz és indítókhoz szükséges."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Klasszikus .NET Framework játékokhoz és mod eszközökhöz szükséges."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Modern indítókhoz és játékon belüli webes rétegekhez szükséges."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Sok PC-s játék által igényelt fizikai futtatókörnyezet."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Klasszikus és indie játékok által igényelt 3D hangkönyvtár."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Visual Studio 2013-mal készült régebbi játékokhoz szükséges."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Visual Studio 2012-vel készült régebbi játékokhoz szükséges."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Visual Studio 2010-zel készült klasszikus játékokhoz szükséges."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Újabb C# / .NET 9 Windows játékokhoz és eszközökhöz szükséges."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "C# / .NET 6 Windows játékokhoz és indítókhoz szükséges."
+
+msgid "Preparing prefix..."
+msgstr "Prefix előkészítése..."
+
+msgid "Use Display Settings"
+msgstr "Kijelzőbeállítások használata"
+
+msgid "Resolution Preset"
+msgstr "Felbontás-előbeállítás"
+
+msgid "Custom"
+msgstr "Egyéni"
+
+msgid "Native"
+msgstr "Natív"

@@ -476,3 +476,84 @@ msgstr "Cari game..."
 
 msgid "No Games Found"
 msgstr "Game Tidak Ditemukan"
+
+msgid "Stop"
+msgstr "Hentikan"
+
+msgid "Dependencies"
+msgstr "Dependensi"
+
+msgid "Install Visual C++, DirectX, .NET, and other official game runtimes."
+msgstr "Instal Visual C++, DirectX, .NET, dan runtime game resmi lainnya."
+
+msgid "Search dependencies..."
+msgstr "Cari dependensi..."
+
+msgid "Popular"
+msgstr "Populer"
+
+msgid "More Runtimes"
+msgstr "Runtime Lainnya"
+
+msgid "No Dependencies Found"
+msgstr "Dependensi tidak ditemukan"
+
+msgid "Installed"
+msgstr "Terinstal"
+
+msgid "Reinstall"
+msgstr "Instal ulang"
+
+msgid "Installing..."
+msgstr "Menginstal..."
+
+msgid "Required by most modern Windows games (Unreal Engine 4/5, Unity, etc.)."
+msgstr "Diperlukan oleh sebagian besar game Windows modern (Unreal Engine 4/5, Unity, dll.)."
+
+msgid "Legacy DirectX 9/10/11 libraries (D3DX, XAudio, XInput)."
+msgstr "Pustaka DirectX 9/10/11 lama (D3DX, XAudio, XInput)."
+
+msgid "Required by modern C# / .NET 8 Windows games and launchers."
+msgstr "Diperlukan oleh game dan launcher Windows C# / .NET 8 modern."
+
+msgid "Required by classic .NET Framework games and mod tools."
+msgstr "Diperlukan oleh game klasik .NET Framework dan alat mod."
+
+msgid "Required by modern launchers and in-game web overlays."
+msgstr "Diperlukan oleh launcher modern dan overlay web dalam game."
+
+msgid "Hardware/software physics runtime required by many PC games."
+msgstr "Runtime fisika perangkat keras/lunak yang diperlukan banyak game PC."
+
+msgid "3D positional audio library required by classic and indie games."
+msgstr "Pustaka audio posisional 3D yang diperlukan oleh game klasik dan indie."
+
+msgid "Required by older games built with Visual Studio 2013."
+msgstr "Diperlukan oleh game lama yang dibuat dengan Visual Studio 2013."
+
+msgid "Required by older games built with Visual Studio 2012."
+msgstr "Diperlukan oleh game lama yang dibuat dengan Visual Studio 2012."
+
+msgid "Required by classic games built with Visual Studio 2010."
+msgstr "Diperlukan oleh game klasik yang dibuat dengan Visual Studio 2010."
+
+msgid "Required by newer C# / .NET 9 Windows games and tools."
+msgstr "Diperlukan oleh game dan alat Windows C# / .NET 9 yang lebih baru."
+
+msgid "Required by C# / .NET 6 Windows games and launchers."
+msgstr "Diperlukan oleh game dan launcher Windows C# / .NET 6."
+
+msgid "Preparing prefix..."
+msgstr "Menyiapkan prefix..."
+
+msgid "Use Display Settings"
+msgstr "Gunakan Pengaturan Layar"
+
+msgid "Resolution Preset"
+msgstr "Preset Resolusi"
+
+msgid "Custom"
+msgstr "Kustom"
+
+msgid "Native"
+msgstr "Asli"
