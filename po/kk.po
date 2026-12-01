@@ -557,3 +557,48 @@ msgstr "Пайдаланушы"
 
 msgid "Native"
 msgstr "Түпнұсқа"
+
+msgid "Standalone Wine-Staging-TkG (WoW64) build for Windows apps and classic games without Proton layers."
+msgstr "Proton қабаттарынсыз Windows қолданбалары мен классикалық ойындарға арналған дербес Wine-Staging-TkG (WoW64) жинағы."
+
+msgid "DLSS Preset"
+msgstr "DLSS алдын ала баптауы"
+
+msgid "Default"
+msgstr "Әдепкі"
+
+msgid "Latest"
+msgstr "Ең соңғы"
+
+msgid "Force DLAA"
+msgstr "DLAA мәжбүрлеу"
+
+msgid "DLSS Indicator"
+msgstr "DLSS индикаторы"
+
+msgid "Modified"
+msgstr "Өзгертілді"
+
+msgid "Modified from default"
+msgstr "Әдепкі мәннен өзгертілген"
+
+msgid "Reset settings to defaults"
+msgstr "Баптауларды әдепкі қалпына келтіру"
+
+msgid "Reset Settings?"
+msgstr "Баптауларды қалпына келтіру?"
+
+msgid "Are you sure you want to reset all settings for this game to their defaults?"
+msgstr "Осы ойынның барлық баптауларын әдепкі мәндерге қайтарғыңыз келетініне сенімдісіз бе?"
+
+msgid "RDNA 3 Compatibility Mode"
+msgstr "RDNA 3 үйлесімділік режимі"
+
+msgid "FSR 4 Indicator"
+msgstr "FSR 4 индикаторы"
+
+msgid "Intel XeSS Upgrade"
+msgstr "Intel XeSS жаңартуы"
+
+msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
+msgstr "Қолдау көрсетілетін ойындар мен Proton нұсқаларында кіріктірілген Intel XeSS DLL файлдарын автоматты түрде жаңарту."

@@ -231,6 +231,8 @@ fn runner_priority_rank(name: &str) -> u8 {
         3
     } else if lower.contains("rtsp") {
         5
+    } else if lower.contains("staging-tkg") || lower.contains("wine-tkg") || lower.contains("kron4ek") {
+        6
     } else {
         4
     }
@@ -646,6 +648,13 @@ pub fn spawn_with_proton_config(
         .filter(|p| p.exists() && !p.as_os_str().is_empty())
         .unwrap_or(game_container_dir);
 
+    let use_gamescope = cfg.gamescope && has_host_binary("gamescope");
+    let has_x11_display = std::env::var("DISPLAY")
+        .map(|v| !v.trim().is_empty())
+        .unwrap_or(false);
+    let disable_wayland_drv =
+        !cfg.wayland && (use_gamescope || (!tool.is_proton_script && has_x11_display));
+
     // Collect environment variables
     let mut envs: Vec<(String, String)> = vec![
         (
@@ -659,10 +668,6 @@ pub fn spawn_with_proton_config(
         ("WINEPREFIX".to_string(), pfx_dir.display().to_string()),
         ("SteamAppId".to_string(), "0".to_string()),
         ("SteamGameId".to_string(), "0".to_string()),
-        (
-            "WINEDLLOVERRIDES".to_string(),
-            "winemenubuilder.exe=d".to_string(),
-        ),
     ];
 
     // UMU / Protonfixes
@@ -680,6 +685,7 @@ pub fn spawn_with_proton_config(
     match cfg.sync_mode {
         SyncMode::Ntsync => {
             envs.push(("PROTON_USE_NTSYNC".to_string(), "1".to_string()));
+            envs.push(("WINENTSYNC".to_string(), "1".to_string()));
         }
         SyncMode::Fsync => {
             envs.push(("PROTON_NO_NTSYNC".to_string(), "1".to_string()));
@@ -694,12 +700,23 @@ pub fn spawn_with_proton_config(
             envs.push(("PROTON_NO_NTSYNC".to_string(), "1".to_string()));
             envs.push(("PROTON_NO_FSYNC".to_string(), "1".to_string()));
             envs.push(("PROTON_NO_ESYNC".to_string(), "1".to_string()));
+            envs.push(("WINENTSYNC".to_string(), "0".to_string()));
+            envs.push(("WINEFSYNC".to_string(), "0".to_string()));
+            envs.push(("WINEESYNC".to_string(), "0".to_string()));
         }
     }
 
     // Native Wayland
     if cfg.wayland {
         envs.push(("PROTON_ENABLE_WAYLAND".to_string(), "1".to_string()));
+        if !tool.is_proton_script
+            && !use_gamescope
+            && std::env::var("WAYLAND_DISPLAY")
+                .map(|v| !v.trim().is_empty())
+                .unwrap_or(false)
+        {
+            envs.push(("DISPLAY".to_string(), String::new()));
+        }
     }
 
     // High Dynamic Range (HDR)
@@ -727,6 +744,14 @@ pub fn spawn_with_proton_config(
     if cfg.nvapi {
         envs.push(("PROTON_ENABLE_NVAPI".to_string(), "1".to_string()));
         envs.push(("PROTON_DLSS_UPGRADE".to_string(), "1".to_string()));
+        envs.push(("PROTON_ENABLE_NGX_UPDATER".to_string(), "1".to_string()));
+        if cfg.dlss_indicator {
+            envs.push(("PROTON_DLSS_INDICATOR".to_string(), "1".to_string()));
+            envs.push((
+                "DXVK_NVAPI_SET_NGX_DEBUG_OPTIONS".to_string(),
+                "DLSSIndicator=1024".to_string(),
+            ));
+        }
     }
 
     // AMD FSR (driver-level spatial upscaling)
@@ -746,7 +771,19 @@ pub fn spawn_with_proton_config(
 
     // AMD FSR 4 DLL upgrade (works independently for native FSR 3.1 games)
     if cfg.fsr4 {
-        envs.push(("PROTON_FSR4_UPGRADE".to_string(), "1".to_string()));
+        if cfg.fsr4_rdna3 {
+            envs.push(("PROTON_FSR4_RDNA3_UPGRADE".to_string(), "1".to_string()));
+        } else {
+            envs.push(("PROTON_FSR4_UPGRADE".to_string(), "1".to_string()));
+        }
+        if cfg.fsr4_indicator {
+            envs.push(("PROTON_FSR4_INDICATOR".to_string(), "1".to_string()));
+        }
+    }
+
+    // Intel XeSS DLL upgrade
+    if cfg.xess_upgrade {
+        envs.push(("PROTON_XESS_UPGRADE".to_string(), "1".to_string()));
     }
 
     // Ray Tracing (DXR)
@@ -778,12 +815,50 @@ pub fn spawn_with_proton_config(
 
     // Parse custom launch_args: support `KEY=VAL`, wrappers before `%command%`, and exe args
     let (extra_envs, custom_prefix_args, exe_args) = parse_launch_options(&cfg.launch_args);
-    envs.extend(extra_envs);
+    let mut user_dll_overrides = Vec::new();
+    let mut user_drs_settings = Vec::new();
+    for (k, v) in extra_envs {
+        if k == "WINEDLLOVERRIDES" {
+            if !v.trim().is_empty() {
+                user_dll_overrides.push(v);
+            }
+        } else if k == "DXVK_NVAPI_DRS_SETTINGS" {
+            if !v.trim().is_empty() {
+                user_drs_settings.push(v);
+            }
+        } else {
+            envs.push((k, v));
+        }
+    }
+    let user_overrides_joined = if user_dll_overrides.is_empty() {
+        None
+    } else {
+        Some(user_dll_overrides.join(";"))
+    };
+    envs.push((
+        "WINEDLLOVERRIDES".to_string(),
+        build_winedlloverrides(disable_wayland_drv, user_overrides_joined.as_deref()),
+    ));
+
+    let user_drs_joined = if user_drs_settings.is_empty() {
+        None
+    } else {
+        Some(user_drs_settings.join(","))
+    };
+    if cfg.nvapi {
+        if let Some(drs) =
+            build_nvapi_drs_settings(&cfg.dlss_preset, cfg.dlss_dlaa, user_drs_joined.as_deref())
+        {
+            envs.push(("DXVK_NVAPI_DRS_SETTINGS".to_string(), drs));
+        }
+    } else if let Some(drs) = user_drs_joined {
+        envs.push(("DXVK_NVAPI_DRS_SETTINGS".to_string(), drs));
+    }
 
     // Build full command line vector
     let mut cmd_parts: Vec<String> = Vec::new();
 
-    if cfg.gamescope && has_host_binary("gamescope") {
+    if use_gamescope {
         cmd_parts.push("gamescope".to_string());
         if cfg.gamescope_width > 0 && cfg.gamescope_height > 0 {
             cmd_parts.push("-W".to_string());
@@ -827,7 +902,7 @@ pub fn spawn_with_proton_config(
         tool.executable.clone()
     };
 
-    if cfg.steam_runtime {
+    if cfg.steam_runtime && tool.is_proton_script {
         if let Some(slr_run) = detect_steam_linux_runtime() {
             let slr_exec = if in_flatpak {
                 to_host_path(&slr_run)
@@ -1023,4 +1098,128 @@ fn parse_launch_options(raw: &str) -> (Vec<(String, String)>, Vec<String>, Vec<S
     }
 
     (envs, prefix_cmd, exe_args)
+}
+
+fn split_kv_list(raw: Option<&str>, sep: char) -> Vec<&str> {
+    raw.into_iter()
+        .flat_map(|s| s.split(sep))
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+fn has_kv_key(parts: &[&str], names: &[&str]) -> bool {
+    parts.iter().any(|part| {
+        let key = part.split('=').next().unwrap_or(part).trim();
+        names.iter().any(|n| key.eq_ignore_ascii_case(n))
+    })
+}
+
+/// Build the merged `WINEDLLOVERRIDES` string so `winemenubuilder.exe=d` and
+/// optional `winewayland.drv=d` are applied without overwriting user overrides.
+fn build_winedlloverrides(disable_wayland_drv: bool, user_overrides: Option<&str>) -> String {
+    let user_parts = split_kv_list(user_overrides, ';');
+    let mut result: Vec<&str> = Vec::new();
+    if !has_kv_key(&user_parts, &["winemenubuilder.exe", "winemenubuilder"]) {
+        result.push("winemenubuilder.exe=d");
+    }
+    if disable_wayland_drv && !has_kv_key(&user_parts, &["winewayland.drv", "winewayland"]) {
+        result.push("winewayland.drv=d");
+    }
+    result.extend(user_parts);
+    result.join(";")
+}
+
+/// Build the merged `DXVK_NVAPI_DRS_SETTINGS` string for DLSS Super Resolution
+/// preset overrides and DLAA without overwriting explicit user DRS keys.
+fn build_nvapi_drs_settings(
+    preset: &str,
+    force_dlaa: bool,
+    user_drs: Option<&str>,
+) -> Option<String> {
+    let user_parts = split_kv_list(user_drs, ',');
+    let normalized = preset.trim().to_ascii_lowercase();
+    let normalized = normalized
+        .strip_prefix("render_preset_")
+        .unwrap_or(&normalized);
+
+    let preset_token = match normalized {
+        "latest" | "a" | "b" | "c" | "d" | "e" | "f" | "j" | "k" | "l" | "m" => {
+            Some(format!("render_preset_{}", normalized))
+        }
+        _ => None,
+    };
+
+    let mut result: Vec<String> = Vec::new();
+    if let Some(token) = preset_token {
+        if !has_kv_key(&user_parts, &["NGX_DLSS_SR_OVERRIDE"]) {
+            result.push("NGX_DLSS_SR_OVERRIDE=on".to_string());
+        }
+        if !has_kv_key(&user_parts, &["NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION"]) {
+            result.push(format!(
+                "NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION={}",
+                token
+            ));
+        }
+    }
+    if force_dlaa && !has_kv_key(&user_parts, &["NGX_DLAA_OVERRIDE"]) {
+        result.push("NGX_DLAA_OVERRIDE=on".to_string());
+    }
+    for part in user_parts {
+        result.push(part.to_string());
+    }
+
+    if result.is_empty() {
+        None
+    } else {
+        Some(result.join(","))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{build_nvapi_drs_settings, build_winedlloverrides};
+
+    #[test]
+    fn test_build_winedlloverrides_gamescope_and_user_merge() {
+        assert_eq!(build_winedlloverrides(false, None), "winemenubuilder.exe=d");
+        assert_eq!(
+            build_winedlloverrides(true, None),
+            "winemenubuilder.exe=d;winewayland.drv=d"
+        );
+        assert_eq!(
+            build_winedlloverrides(true, Some("dinput8=n,b")),
+            "winemenubuilder.exe=d;winewayland.drv=d;dinput8=n,b"
+        );
+        assert_eq!(
+            build_winedlloverrides(true, Some("winewayland.drv=b")),
+            "winemenubuilder.exe=d;winewayland.drv=b"
+        );
+    }
+
+    #[test]
+    fn test_build_nvapi_drs_settings() {
+        assert_eq!(build_nvapi_drs_settings("", false, None), None);
+        assert_eq!(
+            build_nvapi_drs_settings("k", false, None).as_deref(),
+            Some("NGX_DLSS_SR_OVERRIDE=on,NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_k")
+        );
+        assert_eq!(
+            build_nvapi_drs_settings("render_preset_latest", true, None).as_deref(),
+            Some("NGX_DLSS_SR_OVERRIDE=on,NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest,NGX_DLAA_OVERRIDE=on")
+        );
+        assert_eq!(
+            build_nvapi_drs_settings("m", false, Some("NGX_DLSS_RR_OVERRIDE=on")).as_deref(),
+            Some("NGX_DLSS_SR_OVERRIDE=on,NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_m,NGX_DLSS_RR_OVERRIDE=on")
+        );
+        assert_eq!(
+            build_nvapi_drs_settings(
+                "k",
+                false,
+                Some("NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_e")
+            )
+            .as_deref(),
+            Some("NGX_DLSS_SR_OVERRIDE=on,NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_e")
+        );
+    }
 }

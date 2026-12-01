@@ -18,8 +18,16 @@ pub enum SyncMode {
     None,
 }
 
-fn default_gamemode() -> bool {
+pub fn default_gamemode() -> bool {
     crate::proton::has_host_binary("gamemoderun")
+}
+
+pub fn default_sync_mode() -> SyncMode {
+    if Path::new("/dev/ntsync").exists() {
+        SyncMode::Ntsync
+    } else {
+        SyncMode::Fsync
+    }
 }
 
 fn default_true() -> bool {
@@ -69,6 +77,12 @@ pub struct DoorsGameConfig {
     #[serde(default)]
     pub nvapi: bool,
     #[serde(default)]
+    pub dlss_preset: String,
+    #[serde(default)]
+    pub dlss_dlaa: bool,
+    #[serde(default)]
+    pub dlss_indicator: bool,
+    #[serde(default)]
     pub fsr: bool,
     #[serde(default = "default_fsr_strength")]
     pub fsr_strength: u32,
@@ -76,6 +90,12 @@ pub struct DoorsGameConfig {
     pub fsr_mode: String,
     #[serde(default)]
     pub fsr4: bool,
+    #[serde(default)]
+    pub fsr4_rdna3: bool,
+    #[serde(default)]
+    pub fsr4_indicator: bool,
+    #[serde(default)]
+    pub xess_upgrade: bool,
     #[serde(default)]
     pub ray_tracing: bool,
     #[serde(default)]
@@ -110,11 +130,7 @@ impl DoorsGameConfig {
         proton_dir: PathBuf,
         icon_png: Option<PathBuf>,
     ) -> Self {
-        let sync_mode = if Path::new("/dev/ntsync").exists() {
-            SyncMode::Ntsync
-        } else {
-            SyncMode::Fsync
-        };
+        let sync_mode = default_sync_mode();
         Self {
             name,
             slug,
@@ -137,10 +153,16 @@ impl DoorsGameConfig {
             gamescope_use_display: false,
             discrete_gpu: true,
             nvapi: false,
+            dlss_preset: String::new(),
+            dlss_dlaa: false,
+            dlss_indicator: false,
             fsr: false,
             fsr_strength: 2,
             fsr_mode: String::new(),
             fsr4: false,
+            fsr4_rdna3: false,
+            fsr4_indicator: false,
+            xess_upgrade: false,
             ray_tracing: false,
             dxvk_async: false,
             dxvk_hud: false,
@@ -211,6 +233,86 @@ impl DoorsGameConfig {
         }
 
         Ok(())
+    }
+
+    pub fn is_dlss_sub_modified(&self) -> bool {
+        !self.dlss_preset.trim().is_empty() || self.dlss_dlaa || self.dlss_indicator
+    }
+
+    pub fn is_fsr_sub_modified(&self) -> bool {
+        self.fsr_strength != 2 || !self.fsr_mode.trim().is_empty()
+    }
+
+    pub fn is_fsr4_sub_modified(&self) -> bool {
+        self.fsr4_rdna3 || self.fsr4_indicator
+    }
+
+    pub fn is_gamescope_sub_modified(&self) -> bool {
+        self.gamescope_width != 0
+            || self.gamescope_height != 0
+            || self.gamescope_fps != 0
+            || !self.gamescope_fullscreen
+            || self.gamescope_use_display
+    }
+
+    /// Count how many tunable game settings differ from Doors' defaults.
+    pub fn count_modified_settings(&self, gamemode_installed: bool) -> usize {
+        [
+            self.steam_runtime,
+            !self.launch_args.trim().is_empty(),
+            self.sync_mode != default_sync_mode(),
+            self.wayland,
+            self.hdr,
+            !self.discrete_gpu,
+            self.nvapi || self.is_dlss_sub_modified(),
+            self.fsr || self.is_fsr_sub_modified(),
+            self.fsr4 || self.is_fsr4_sub_modified(),
+            self.xess_upgrade,
+            self.ray_tracing,
+            self.dxvk_async,
+            self.vkbasalt,
+            gamemode_installed && !self.gamemode,
+            self.mangohud,
+            self.dxvk_hud,
+            self.gamescope || self.is_gamescope_sub_modified(),
+        ]
+        .into_iter()
+        .filter(|&changed| changed)
+        .count()
+    }
+
+    /// Reset all tunable launch/display/performance settings back to defaults while
+    /// preserving game identity, runner selection, shortcuts, and installed runtimes.
+    pub fn reset_tunable_settings_to_defaults(&mut self) {
+        self.launch_args.clear();
+        self.sync_mode = default_sync_mode();
+        self.steam_runtime = false;
+        self.wayland = false;
+        self.hdr = false;
+        self.discrete_gpu = true;
+        self.nvapi = false;
+        self.dlss_preset.clear();
+        self.dlss_dlaa = false;
+        self.dlss_indicator = false;
+        self.fsr = false;
+        self.fsr_strength = 2;
+        self.fsr_mode.clear();
+        self.fsr4 = false;
+        self.fsr4_rdna3 = false;
+        self.fsr4_indicator = false;
+        self.xess_upgrade = false;
+        self.ray_tracing = false;
+        self.dxvk_async = false;
+        self.vkbasalt = false;
+        self.gamemode = default_gamemode();
+        self.mangohud = false;
+        self.dxvk_hud = false;
+        self.gamescope = false;
+        self.gamescope_width = 0;
+        self.gamescope_height = 0;
+        self.gamescope_fps = 0;
+        self.gamescope_fullscreen = true;
+        self.gamescope_use_display = false;
     }
 }
 
@@ -2200,5 +2302,54 @@ fn resolve_case_insensitive_path(target: &Path) -> Option<PathBuf> {
         Some(current)
     } else {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DoorsGameConfig;
+    use std::path::PathBuf;
+
+    #[test]
+    fn test_modified_settings_and_reset_defaults() {
+        let gm_installed = super::default_gamemode();
+        let mut cfg = DoorsGameConfig::new(
+            "Sample Game".to_string(),
+            "sample-game".to_string(),
+            PathBuf::from("/tmp/doors-sample"),
+            PathBuf::from("/tmp/doors-sample/game/app.exe"),
+            "GE-Proton".to_string(),
+            PathBuf::from("/tmp/ge-proton"),
+            None,
+        );
+        cfg.hidden = true;
+
+        assert_eq!(cfg.count_modified_settings(gm_installed), 0);
+
+        cfg.wayland = true;
+        cfg.discrete_gpu = false;
+        cfg.dlss_preset = "k".to_string();
+        cfg.fsr_strength = 4;
+        cfg.fsr4_rdna3 = true;
+        cfg.xess_upgrade = true;
+        cfg.gamescope_use_display = true;
+
+        assert_eq!(cfg.count_modified_settings(gm_installed), 7);
+
+        if gm_installed {
+            cfg.gamemode = false;
+            assert_eq!(cfg.count_modified_settings(true), 8);
+        } else {
+            cfg.gamemode = false;
+            assert_eq!(cfg.count_modified_settings(true), 8);
+        }
+
+        cfg.reset_tunable_settings_to_defaults();
+
+        assert_eq!(cfg.count_modified_settings(gm_installed), 0);
+        assert_eq!(cfg.name, "Sample Game");
+        assert_eq!(cfg.main_exe, PathBuf::from("/tmp/doors-sample/game/app.exe"));
+        assert_eq!(cfg.proton_name, "GE-Proton");
+        assert!(cfg.hidden);
     }
 }

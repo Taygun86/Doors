@@ -1,6 +1,7 @@
 use crate::desktop::{remove_desktop_shortcut, save_config_and_create_desktop_entry};
 use crate::detector::{
-    discover_installed_games, find_existing_doors_config, DoorsGameConfig, InstallPlan, SyncMode,
+    default_gamemode, default_sync_mode, discover_installed_games, find_existing_doors_config,
+    DoorsGameConfig, InstallPlan, SyncMode,
 };
 use crate::disks::discover_disks;
 use crate::i18n::tr;
@@ -305,9 +306,11 @@ pub fn present_install_window(
     about_btn.set_tooltip_text(Some(&tr("About")));
     header.pack_start(&about_btn);
 
-    let win_for_about = window.clone();
+    let win_for_about = window.downgrade();
     about_btn.connect_clicked(move |_| {
-        present_about_dialog(&win_for_about);
+        if let Some(w) = win_for_about.upgrade() {
+            present_about_dialog(&w);
+        }
     });
 
     toolbar_view.add_top_bar(&header);
@@ -455,24 +458,38 @@ pub fn present_install_window(
     window.set_content(Some(&toolbar_view));
 
     let window_weak = window.downgrade();
-    let disk_row_clone = disk_row.clone();
-    let proton_row_clone = proton_row.clone();
-    let umu_row_clone = umu_row.clone();
+    let disk_row_weak = disk_row.downgrade();
+    let proton_row_weak = proton_row.downgrade();
+    let umu_row_weak = umu_row.as_ref().map(|r| r.downgrade());
     let umu_id_clone = umu_matched_id.clone();
-    let run_after_clone = run_after_row.clone();
-    let desktop_shortcut_clone = desktop_shortcut_row.clone();
-    let progress_box_clone = progress_box.clone();
-    let progress_bar_clone = progress_bar.clone();
-    let status_label_clone = status_label.clone();
+    let run_after_weak = run_after_row.downgrade();
+    let desktop_shortcut_weak = desktop_shortcut_row.downgrade();
+    let progress_box_weak = progress_box.downgrade();
+    let progress_bar_weak = progress_bar.downgrade();
+    let status_label_weak = status_label.downgrade();
 
     let on_installed_for_click = on_installed.clone();
     install_btn.connect_clicked(move |btn| {
+        let Some(disk_row_obj) = disk_row_weak.upgrade() else {
+            return;
+        };
+        let Some(proton_row_obj) = proton_row_weak.upgrade() else {
+            return;
+        };
+        let Some(run_after_obj) = run_after_weak.upgrade() else {
+            return;
+        };
+        let Some(desktop_shortcut_obj) = desktop_shortcut_weak.upgrade() else {
+            return;
+        };
+        let umu_row_obj = umu_row_weak.as_ref().and_then(|w| w.upgrade());
+
         let on_installed_clone = on_installed_for_click.clone();
-        let disk_idx = disk_row_clone.selected() as usize;
-        let proton_idx = proton_row_clone.selected() as usize;
-        let run_after = run_after_clone.is_active();
-        let create_desktop = desktop_shortcut_clone.is_active();
-        let use_umu = umu_row_clone.as_ref().map(|r| r.is_active()).unwrap_or(false);
+        let disk_idx = disk_row_obj.selected() as usize;
+        let proton_idx = proton_row_obj.selected() as usize;
+        let run_after = run_after_obj.is_active();
+        let create_desktop = desktop_shortcut_obj.is_active();
+        let use_umu = umu_row_obj.as_ref().map(|r| r.is_active()).unwrap_or(false);
         let umu_id = if use_umu { umu_id_clone.clone() } else { None };
 
         let Some(selected_disk) = disks.get(disk_idx).cloned() else {
@@ -483,16 +500,22 @@ pub fn present_install_window(
         };
 
         btn.set_visible(false);
-        if let Some(ref r) = umu_row_clone {
+        if let Some(ref r) = umu_row_obj {
             r.set_sensitive(false);
         }
-        run_after_clone.set_sensitive(false);
-        desktop_shortcut_clone.set_sensitive(false);
-        disk_row_clone.set_sensitive(false);
-        proton_row_clone.set_sensitive(false);
-        progress_box_clone.set_visible(true);
-        progress_bar_clone.set_fraction(0.02);
-        status_label_clone.set_text(&tr("Starting..."));
+        run_after_obj.set_sensitive(false);
+        desktop_shortcut_obj.set_sensitive(false);
+        disk_row_obj.set_sensitive(false);
+        proton_row_obj.set_sensitive(false);
+        if let Some(pb) = progress_box_weak.upgrade() {
+            pb.set_visible(true);
+        }
+        if let Some(pbar) = progress_bar_weak.upgrade() {
+            pbar.set_fraction(0.02);
+        }
+        if let Some(lbl) = status_label_weak.upgrade() {
+            lbl.set_text(&tr("Starting..."));
+        }
 
         let (tx, rx) = mpsc::channel::<WorkerMessage>();
         let plan_for_thread = plan.clone();
@@ -521,27 +544,35 @@ pub fn present_install_window(
             }
         });
 
-        let progress_bar_ui = progress_bar_clone.clone();
-        let status_label_ui = status_label_clone.clone();
-        let btn_ui = btn.clone();
-        let umu_row_ui = umu_row_clone.clone();
-        let run_after_ui = run_after_clone.clone();
-        let desktop_shortcut_ui = desktop_shortcut_clone.clone();
-        let disk_row_ui = disk_row_clone.clone();
-        let proton_row_ui = proton_row_clone.clone();
+        let progress_bar_ui = progress_bar_weak.clone();
+        let status_label_ui = status_label_weak.clone();
+        let btn_ui = btn.downgrade();
+        let umu_row_ui = umu_row_weak.clone();
+        let run_after_ui = run_after_weak.clone();
+        let desktop_shortcut_ui = desktop_shortcut_weak.clone();
+        let disk_row_ui = disk_row_weak.clone();
+        let proton_row_ui = proton_row_weak.clone();
         let win_weak = window_weak.clone();
 
         glib::timeout_add_local(Duration::from_millis(50), move || {
             while let Ok(msg) = rx.try_recv() {
                 match msg {
                     WorkerMessage::Progress(frac, text) => {
-                        progress_bar_ui.set_fraction(frac.clamp(0.0, 1.0));
-                        progress_bar_ui.set_text(Some(&format!("{:.0}%", frac * 100.0)));
-                        status_label_ui.set_text(&text);
+                        if let Some(pbar) = progress_bar_ui.upgrade() {
+                            pbar.set_fraction(frac.clamp(0.0, 1.0));
+                            pbar.set_text(Some(&format!("{:.0}%", frac * 100.0)));
+                        }
+                        if let Some(lbl) = status_label_ui.upgrade() {
+                            lbl.set_text(&text);
+                        }
                     }
                     WorkerMessage::Finished(Ok(_cfg)) => {
-                        progress_bar_ui.set_fraction(1.0);
-                        status_label_ui.set_text(&tr("Completed!"));
+                        if let Some(pbar) = progress_bar_ui.upgrade() {
+                            pbar.set_fraction(1.0);
+                        }
+                        if let Some(lbl) = status_label_ui.upgrade() {
+                            lbl.set_text(&tr("Completed!"));
+                        }
                         if let Some(win) = win_weak.upgrade() {
                             win.close();
                         }
@@ -552,15 +583,27 @@ pub fn present_install_window(
                         return glib::ControlFlow::Break;
                     }
                     WorkerMessage::Finished(Err(err_msg)) => {
-                        status_label_ui.set_text(&format!("{} {}", tr("Error:"), err_msg));
-                        btn_ui.set_visible(true);
-                        if let Some(ref r) = umu_row_ui {
+                        if let Some(lbl) = status_label_ui.upgrade() {
+                            lbl.set_text(&format!("{} {}", tr("Error:"), err_msg));
+                        }
+                        if let Some(b) = btn_ui.upgrade() {
+                            b.set_visible(true);
+                        }
+                        if let Some(r) = umu_row_ui.as_ref().and_then(|w| w.upgrade()) {
                             r.set_sensitive(true);
                         }
-                        run_after_ui.set_sensitive(true);
-                        desktop_shortcut_ui.set_sensitive(true);
-                        disk_row_ui.set_sensitive(true);
-                        proton_row_ui.set_sensitive(true);
+                        if let Some(r) = run_after_ui.upgrade() {
+                            r.set_sensitive(true);
+                        }
+                        if let Some(r) = desktop_shortcut_ui.upgrade() {
+                            r.set_sensitive(true);
+                        }
+                        if let Some(r) = disk_row_ui.upgrade() {
+                            r.set_sensitive(true);
+                        }
+                        if let Some(r) = proton_row_ui.upgrade() {
+                            r.set_sensitive(true);
+                        }
                         return glib::ControlFlow::Break;
                     }
                 }
@@ -637,9 +680,11 @@ pub fn present_library_window(app: &adw::Application) {
     about_btn.set_tooltip_text(Some(&tr("About")));
     header.pack_end(&about_btn);
 
-    let win_for_about = window.clone();
+    let win_for_about = window.downgrade();
     about_btn.connect_clicked(move |_| {
-        present_about_dialog(&win_for_about);
+        if let Some(w) = win_for_about.upgrade() {
+            present_about_dialog(&w);
+        }
     });
 
     // ViewStack for Games and Protons tabs
@@ -700,47 +745,62 @@ pub fn present_library_window(app: &adw::Application) {
     );
 
     {
-        let win_for_search = window.clone();
-        let cont_for_search = content_holder.clone();
-        let title_stack_for_search = title_stack.clone();
+        let win_for_search = window.downgrade();
+        let cont_for_search = content_holder.borrow().downgrade();
+        let title_stack_for_search = title_stack.downgrade();
         search_entry.connect_search_changed(move |entry| {
-            if entry.text().is_empty()
-                && title_stack_for_search.visible_child_name().as_deref() == Some("search")
-            {
-                title_stack_for_search.set_visible_child_name("switcher");
+            if entry.text().is_empty() {
+                if let Some(ts) = title_stack_for_search.upgrade() {
+                    if ts.visible_child_name().as_deref() == Some("search") {
+                        ts.set_visible_child_name("switcher");
+                    }
+                }
             }
-            rebuild_library_list(&win_for_search, &cont_for_search.borrow());
+            if let (Some(w), Some(c)) = (win_for_search.upgrade(), cont_for_search.upgrade()) {
+                rebuild_library_list(&w, &c);
+            }
         });
     }
 
     {
-        let title_stack_for_stop = title_stack.clone();
+        let title_stack_for_stop = title_stack.downgrade();
         search_entry.connect_stop_search(move |entry| {
             entry.set_text("");
-            title_stack_for_stop.set_visible_child_name("switcher");
+            if let Some(ts) = title_stack_for_stop.upgrade() {
+                ts.set_visible_child_name("switcher");
+            }
         });
     }
 
     {
         let key_ctrl = gtk4::EventControllerKey::new();
         key_ctrl.set_propagation_phase(gtk4::PropagationPhase::Capture);
-        let title_stack_for_key = title_stack.clone();
-        let search_entry_for_key = search_entry.clone();
-        let view_stack_for_key = view_stack.clone();
+        let title_stack_for_key = title_stack.downgrade();
+        let search_entry_for_key = search_entry.downgrade();
+        let view_stack_for_key = view_stack.downgrade();
         key_ctrl.connect_key_pressed(move |_, keyval, _, state| {
-            let in_search = title_stack_for_key.visible_child_name().as_deref() == Some("search");
+            let Some(ts) = title_stack_for_key.upgrade() else {
+                return glib::Propagation::Proceed;
+            };
+            let Some(se) = search_entry_for_key.upgrade() else {
+                return glib::Propagation::Proceed;
+            };
+            let Some(vs) = view_stack_for_key.upgrade() else {
+                return glib::Propagation::Proceed;
+            };
+            let in_search = ts.visible_child_name().as_deref() == Some("search");
             if keyval == gtk4::gdk::Key::Escape && in_search {
-                search_entry_for_key.set_text("");
-                title_stack_for_key.set_visible_child_name("switcher");
+                se.set_text("");
+                ts.set_visible_child_name("switcher");
                 return glib::Propagation::Stop;
             }
 
             if state.contains(gtk4::gdk::ModifierType::CONTROL_MASK)
                 && (keyval == gtk4::gdk::Key::f || keyval == gtk4::gdk::Key::F)
             {
-                view_stack_for_key.set_visible_child_name("games");
-                title_stack_for_key.set_visible_child_name("search");
-                search_entry_for_key.grab_focus();
+                vs.set_visible_child_name("games");
+                ts.set_visible_child_name("search");
+                se.grab_focus();
                 return glib::Propagation::Stop;
             }
 
@@ -753,11 +813,11 @@ pub fn present_library_window(app: &adw::Application) {
             {
                 if let Some(ch) = keyval.to_unicode() {
                     if !ch.is_control() && !ch.is_whitespace() {
-                        view_stack_for_key.set_visible_child_name("games");
-                        title_stack_for_key.set_visible_child_name("search");
-                        search_entry_for_key.set_text(&ch.to_string());
-                        search_entry_for_key.grab_focus();
-                        search_entry_for_key.set_position(-1);
+                        vs.set_visible_child_name("games");
+                        ts.set_visible_child_name("search");
+                        se.set_text(&ch.to_string());
+                        se.grab_focus();
+                        se.set_position(-1);
                         return glib::Propagation::Stop;
                     }
                 }
@@ -769,19 +829,24 @@ pub fn present_library_window(app: &adw::Application) {
     }
 
     {
-        let win_for_hidden = window.clone();
-        let cont_for_hidden = content_holder.clone();
+        let win_for_hidden = window.downgrade();
+        let cont_for_hidden = content_holder.borrow().downgrade();
         show_hidden_btn.connect_toggled(move |_| {
-            rebuild_library_list(&win_for_hidden, &cont_for_hidden.borrow());
+            if let (Some(w), Some(c)) = (win_for_hidden.upgrade(), cont_for_hidden.upgrade()) {
+                rebuild_library_list(&w, &c);
+            }
         });
     }
 
     let app_clone = app.clone();
-    let window_clone = window.clone();
-    let container_clone = content_holder.clone();
-    let stack_clone = view_stack.clone();
+    let window_weak_add = window.downgrade();
+    let container_weak_add = content_holder.borrow().downgrade();
+    let stack_weak_add = view_stack.downgrade();
 
     add_btn.connect_clicked(move |_| {
+        let Some(win_curr) = window_weak_add.upgrade() else {
+            return;
+        };
         let dialog = gtk4::FileDialog::builder()
             .title(tr("Select Executable (.exe)"))
             .modal(true)
@@ -798,25 +863,29 @@ pub fn present_library_window(app: &adw::Application) {
         dialog.set_filters(Some(&filters));
 
         let app_inner = app_clone.clone();
-        let win_for_install = window_clone.clone();
-        let cont_for_install = container_clone.clone();
-        let stack_for_install = stack_clone.clone();
+        let win_for_install = window_weak_add.clone();
+        let cont_for_install = container_weak_add.clone();
+        let stack_for_install = stack_weak_add.clone();
 
         dialog.open(
-            Some(&window_clone),
+            Some(&win_curr),
             gio::Cancellable::NONE,
             move |res| {
                 if let Ok(file) = res {
                     if let Some(path) = file.path() {
-                        let w = win_for_install.clone();
-                        let c = cont_for_install.clone();
-                        let s = stack_for_install.clone();
+                        let w_weak = win_for_install.clone();
+                        let c_weak = cont_for_install.clone();
+                        let s_weak = stack_for_install.clone();
                         present_install_window(
                             &app_inner,
                             path,
                             Some(Rc::new(move || {
-                                s.set_visible_child_name("games");
-                                rebuild_library_list(&w, &c.borrow());
+                                if let Some(s) = s_weak.upgrade() {
+                                    s.set_visible_child_name("games");
+                                }
+                                if let (Some(w), Some(c)) = (w_weak.upgrade(), c_weak.upgrade()) {
+                                    rebuild_library_list(&w, &c);
+                                }
                             })),
                         );
                     }
@@ -951,16 +1020,21 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
         settings_btn.set_tooltip_text(Some(&tr("Settings")));
 
         let prog_settings = prog.clone();
-        let parent_win_clone = parent_win.clone();
-        let container_for_settings = container.clone();
+        let parent_win_weak = parent_win.downgrade();
+        let container_weak = container.downgrade();
         settings_btn.connect_clicked(move |_| {
-            let p_win = parent_win_clone.clone();
-            let c_box = container_for_settings.clone();
+            let Some(p_win) = parent_win_weak.upgrade() else {
+                return;
+            };
+            let p_win_saved = parent_win_weak.clone();
+            let c_box_saved = container_weak.clone();
             present_program_settings_window(
-                &parent_win_clone,
+                &p_win,
                 prog_settings.clone(),
                 Rc::new(move || {
-                    rebuild_library_list(&p_win, &c_box);
+                    if let (Some(w), Some(c)) = (p_win_saved.upgrade(), c_box_saved.upgrade()) {
+                        rebuild_library_list(&w, &c);
+                    }
                 }),
             );
         });
@@ -972,9 +1046,12 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
         del_btn.set_tooltip_text(Some(&tr("Delete Game and Prefix")));
 
         let prog_del = prog.clone();
-        let parent_win_del = parent_win.clone();
-        let container_clone = container.clone();
+        let parent_win_del = parent_win.downgrade();
+        let container_del = container.downgrade();
         del_btn.connect_clicked(move |_| {
+            let Some(p_win) = parent_win_del.upgrade() else {
+                return;
+            };
             let body_text = format!(
                 "\"{}\"\n\n{}",
                 prog_del.name,
@@ -992,15 +1069,17 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
 
             let prog = prog_del.clone();
             let parent_win = parent_win_del.clone();
-            let container = container_clone.clone();
-            dialog.choose(&parent_win_del, gio::Cancellable::NONE, move |response| {
+            let container = container_del.clone();
+            dialog.choose(&p_win, gio::Cancellable::NONE, move |response| {
                 if response == "delete" {
                     if running_game_state(&prog.container_dir).is_some() {
                         request_stop_game(&prog.container_dir);
                     }
                     remove_desktop_shortcut(&prog);
                     let _ = fs::remove_dir_all(&prog.container_dir);
-                    rebuild_library_list(&parent_win, &container);
+                    if let (Some(w), Some(c)) = (parent_win.upgrade(), container.upgrade()) {
+                        rebuild_library_list(&w, &c);
+                    }
                 }
             });
         });
@@ -1115,10 +1194,13 @@ fn build_protons_page(parent_win: &adw::ApplicationWindow, container: &gtk4::Box
 
         refresh_row();
 
-        let parent_win_del = parent_win.clone();
+        let parent_win_del = parent_win.downgrade();
         let refresh_for_click = refresh_row.clone();
         action_btn.connect_clicked(move |btn| {
             if let Some((ver, _)) = runner.installed_version() {
+                let Some(p_win) = parent_win_del.upgrade() else {
+                    return;
+                };
                 let dialog = adw::AlertDialog::builder()
                     .heading(tr("Delete Proton?"))
                     .body(&format!(
@@ -1136,7 +1218,7 @@ fn build_protons_page(parent_win: &adw::ApplicationWindow, container: &gtk4::Box
                 dialog.set_close_response("cancel");
 
                 let refresh_del = refresh_for_click.clone();
-                dialog.choose(&parent_win_del, gio::Cancellable::NONE, move |resp| {
+                dialog.choose(&p_win, gio::Cancellable::NONE, move |resp| {
                     if resp == "delete" {
                         let _ = runner.delete_installed();
                         refresh_del();
@@ -1216,6 +1298,18 @@ fn build_protons_page(parent_win: &adw::ApplicationWindow, container: &gtk4::Box
     container.append(&scrolled);
 }
 
+/// Subtle accent dot indicating that a tunable setting differs from its default.
+fn make_modified_dot() -> gtk4::Label {
+    let dot = gtk4::Label::new(Some("●"));
+    dot.add_css_class("accent");
+    dot.add_css_class("caption");
+    dot.set_valign(gtk4::Align::Center);
+    dot.set_margin_end(2);
+    dot.set_visible(false);
+    dot.set_tooltip_text(Some(&tr("Modified from default")));
+    dot
+}
+
 /// Per-program Settings Window opened via the gear button.
 fn present_program_settings_window(
     parent: &adw::ApplicationWindow,
@@ -1241,6 +1335,17 @@ fn present_program_settings_window(
 
     let toolbar_view = adw::ToolbarView::new();
     let header = adw::HeaderBar::new();
+    let window_title = adw::WindowTitle::new(
+        &format!("{} — {}", loaded_cfg.name, tr("Settings")),
+        &tr("Default"),
+    );
+    header.set_title_widget(Some(&window_title));
+
+    let reset_defaults_btn = gtk4::Button::from_icon_name("edit-undo-symbolic");
+    reset_defaults_btn.add_css_class("flat");
+    reset_defaults_btn.set_valign(gtk4::Align::Center);
+    reset_defaults_btn.set_tooltip_text(Some(&tr("Reset settings to defaults")));
+    header.pack_start(&reset_defaults_btn);
     toolbar_view.add_top_bar(&header);
 
     let scrolled = gtk4::ScrolledWindow::builder()
@@ -1353,11 +1458,13 @@ fn present_program_settings_window(
     let slr_icon = gtk4::Image::from_icon_name("package-x-generic-symbolic");
     slr_row.add_prefix(&slr_icon);
 
+    let slr_dot = make_modified_dot();
     let slr_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.steam_runtime && slr_can_enable)
         .sensitive(slr_can_enable)
         .build();
+    slr_row.add_suffix(&slr_dot);
     slr_row.add_suffix(&slr_switch);
     slr_row.set_activatable_widget(Some(&slr_switch));
 
@@ -1396,6 +1503,8 @@ fn present_program_settings_window(
         .build();
     let args_icon = gtk4::Image::from_icon_name("utilities-terminal-symbolic");
     args_row.add_prefix(&args_icon);
+    let args_dot = make_modified_dot();
+    args_row.add_suffix(&args_dot);
 
     // Synchronization Mode ComboRow
     let sync_labels = ["FSync", "NTSync", "ESync", &tr("Disabled")];
@@ -1412,6 +1521,8 @@ fn present_program_settings_window(
         SyncMode::None => 3,
     };
     sync_row.set_selected(sync_idx);
+    let sync_dot = make_modified_dot();
+    sync_row.add_suffix(&sync_dot);
 
     runner_group.add(&name_row);
     runner_group.add(&folder_row);
@@ -1429,33 +1540,70 @@ fn present_program_settings_window(
         .title(tr("Display & Performance"))
         .build();
 
-    // Native Wayland SwitchRow
-    let wayland_row = adw::SwitchRow::builder()
+    // Native Wayland row
+    let wayland_row = adw::ActionRow::builder()
         .title(tr("Native Wayland"))
         .subtitle(tr("Force running directly on Wayland instead of Xwayland."))
+        .build();
+    let wayland_dot = make_modified_dot();
+    let wayland_switch = gtk4::Switch::builder()
+        .valign(gtk4::Align::Center)
         .active(loaded_cfg.wayland)
         .build();
+    wayland_row.add_suffix(&wayland_dot);
+    wayland_row.add_suffix(&wayland_switch);
+    wayland_row.set_activatable_widget(Some(&wayland_switch));
 
-    // High Dynamic Range (HDR) SwitchRow
-    let hdr_row = adw::SwitchRow::builder()
+    // High Dynamic Range (HDR) row
+    let hdr_row = adw::ActionRow::builder()
         .title(tr("High Dynamic Range"))
         .subtitle(tr("Expose HDR using DXVK. Requires native Wayland or Gamescope. Older NVIDIA drivers also need HdrWsi and ENABLE_HDR_WSI=1."))
+        .build();
+    let hdr_dot = make_modified_dot();
+    let hdr_switch = gtk4::Switch::builder()
+        .valign(gtk4::Align::Center)
         .active(loaded_cfg.hdr)
         .build();
+    hdr_row.add_suffix(&hdr_dot);
+    hdr_row.add_suffix(&hdr_switch);
+    hdr_row.set_activatable_widget(Some(&hdr_switch));
 
-    // Discrete GPU SwitchRow
-    let dgpu_row = adw::SwitchRow::builder()
+    // Discrete GPU row
+    let dgpu_row = adw::ActionRow::builder()
         .title(tr("Use Discrete GPU"))
         .subtitle(tr("Prefer dedicated NVIDIA/AMD graphics card over integrated GPU."))
+        .build();
+    let dgpu_dot = make_modified_dot();
+    let dgpu_switch = gtk4::Switch::builder()
+        .valign(gtk4::Align::Center)
         .active(loaded_cfg.discrete_gpu)
         .build();
+    dgpu_row.add_suffix(&dgpu_dot);
+    dgpu_row.add_suffix(&dgpu_switch);
+    dgpu_row.set_activatable_widget(Some(&dgpu_switch));
 
-    // NVIDIA DLSS / NVAPI SwitchRow
-    let nvapi_row = adw::SwitchRow::builder()
+    // NVIDIA DLSS / NVAPI row with gear button and switch
+    let nvapi_row = adw::ActionRow::builder()
         .title(tr("NVIDIA DLSS / NVAPI"))
         .subtitle(tr("Enable NVAPI, DLSS, and Reflex support (PROTON_ENABLE_NVAPI=1)."))
+        .build();
+
+    let nvapi_dot = make_modified_dot();
+    let nvapi_gear_btn = gtk4::MenuButton::builder()
+        .icon_name("emblem-system-symbolic")
+        .valign(gtk4::Align::Center)
+        .build();
+    nvapi_gear_btn.add_css_class("flat");
+
+    let nvapi_switch = gtk4::Switch::builder()
+        .valign(gtk4::Align::Center)
         .active(loaded_cfg.nvapi)
         .build();
+
+    nvapi_row.add_suffix(&nvapi_dot);
+    nvapi_row.add_suffix(&nvapi_gear_btn);
+    nvapi_row.add_suffix(&nvapi_switch);
+    nvapi_row.set_activatable_widget(Some(&nvapi_switch));
 
     // AMD FSR row with gear button and switch
     let fsr_row = adw::ActionRow::builder()
@@ -1463,48 +1611,77 @@ fn present_program_settings_window(
         .subtitle(tr("Enable fullscreen FSR upscaling in supported Proton builds."))
         .build();
 
+    let fsr_dot = make_modified_dot();
     let fsr_gear_btn = gtk4::MenuButton::builder()
         .icon_name("emblem-system-symbolic")
         .valign(gtk4::Align::Center)
         .build();
     fsr_gear_btn.add_css_class("flat");
 
-    let fsr4_main_warn = gtk4::Image::from_icon_name("dialog-warning-symbolic");
-    fsr4_main_warn.set_tooltip_text(Some(&tr("FSR 4 officially requires an AMD Radeon RX 6000 series or newer GPU (RDNA 2+). Older AMD, NVIDIA, or Intel GPUs are not officially supported.")));
-    fsr4_main_warn.set_valign(gtk4::Align::Center);
-    fsr4_main_warn.set_visible(!has_fsr4_supported_gpu() && loaded_cfg.fsr4);
-
-    let fsr4_warn_weak = fsr4_main_warn.downgrade();
-    let fsr_popover = build_fsr_popover(
-        cfg_state.clone(),
-        on_saved.clone(),
-        Some(Rc::new(move |active| {
-            if let Some(w) = fsr4_warn_weak.upgrade() {
-                w.set_visible(!has_fsr4_supported_gpu() && active);
-            }
-        })),
-    );
-    fsr_gear_btn.set_popover(Some(&fsr_popover));
-
     let fsr_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.fsr)
         .build();
 
+    fsr_row.add_suffix(&fsr_dot);
     fsr_row.add_suffix(&fsr_gear_btn);
     fsr_row.add_suffix(&fsr_switch);
-    fsr_row.add_suffix(&fsr4_main_warn);
     fsr_row.set_activatable_widget(Some(&fsr_switch));
+
+    // FSR 4 Upgrade standalone row
+    let fsr4_row = adw::ActionRow::builder()
+        .title(tr("FSR 4 Upgrade"))
+        .subtitle(tr("Force FSR 4 upgrade in supported games and Proton builds."))
+        .build();
+
+    let fsr4_dot = make_modified_dot();
+    let fsr4_warn_icon = gtk4::Image::from_icon_name("dialog-warning-symbolic");
+    fsr4_warn_icon.set_tooltip_text(Some(&tr("FSR 4 officially requires an AMD Radeon RX 6000 series or newer GPU (RDNA 2+). Older AMD, NVIDIA, or Intel GPUs are not officially supported.")));
+    fsr4_warn_icon.set_valign(gtk4::Align::Center);
+    fsr4_warn_icon.set_visible(!has_fsr4_supported_gpu() && loaded_cfg.fsr4);
+
+    let fsr4_gear_btn = gtk4::MenuButton::builder()
+        .icon_name("emblem-system-symbolic")
+        .valign(gtk4::Align::Center)
+        .build();
+    fsr4_gear_btn.add_css_class("flat");
+
+    let fsr4_switch = gtk4::Switch::builder()
+        .valign(gtk4::Align::Center)
+        .active(loaded_cfg.fsr4)
+        .build();
+
+    fsr4_row.add_suffix(&fsr4_dot);
+    fsr4_row.add_suffix(&fsr4_warn_icon);
+    fsr4_row.add_suffix(&fsr4_gear_btn);
+    fsr4_row.add_suffix(&fsr4_switch);
+    fsr4_row.set_activatable_widget(Some(&fsr4_switch));
+
+    // Intel XeSS Upgrade row
+    let xess_row = adw::ActionRow::builder()
+        .title(tr("Intel XeSS Upgrade"))
+        .subtitle(tr("Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."))
+        .build();
+    let xess_dot = make_modified_dot();
+    let xess_switch = gtk4::Switch::builder()
+        .valign(gtk4::Align::Center)
+        .active(loaded_cfg.xess_upgrade)
+        .build();
+    xess_row.add_suffix(&xess_dot);
+    xess_row.add_suffix(&xess_switch);
+    xess_row.set_activatable_widget(Some(&xess_switch));
 
     // Ray Tracing (DXR) row
     let rt_row = adw::ActionRow::builder()
         .title(tr("Ray Tracing (DXR)"))
         .subtitle(tr("Enable DirectX Raytracing support in supported DirectX 12 games."))
         .build();
+    let rt_dot = make_modified_dot();
     let rt_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.ray_tracing)
         .build();
+    rt_row.add_suffix(&rt_dot);
     rt_row.add_suffix(&rt_switch);
     rt_row.set_activatable_widget(Some(&rt_switch));
 
@@ -1513,10 +1690,12 @@ fn present_program_settings_window(
         .title(tr("DXVK Async (Async Shaders)"))
         .subtitle(tr("Eliminate shader compilation stutter in DirectX 9/10/11 games using dxvk-gplasync."))
         .build();
+    let async_dot = make_modified_dot();
     let async_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.dxvk_async)
         .build();
+    async_row.add_suffix(&async_dot);
     async_row.add_suffix(&async_switch);
     async_row.set_activatable_widget(Some(&async_switch));
 
@@ -1526,11 +1705,13 @@ fn present_program_settings_window(
         .title("vkBasalt")
         .subtitle(tr("Enable Vulkan post-processing and sharpening layer."))
         .build();
+    let vkbasalt_dot = make_modified_dot();
     let vkbasalt_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.vkbasalt && vkbasalt_installed)
         .sensitive(vkbasalt_installed)
         .build();
+    vkbasalt_row.add_suffix(&vkbasalt_dot);
     vkbasalt_row.add_suffix(&vkbasalt_switch);
     vkbasalt_row.set_activatable_widget(Some(&vkbasalt_switch));
     if !vkbasalt_installed {
@@ -1545,11 +1726,13 @@ fn present_program_settings_window(
         .title("GameMode")
         .subtitle(tr("Optimize system performance on demand using Feral GameMode."))
         .build();
+    let gamemode_dot = make_modified_dot();
     let gamemode_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.gamemode && gamemode_installed)
         .sensitive(gamemode_installed)
         .build();
+    gamemode_row.add_suffix(&gamemode_dot);
     gamemode_row.add_suffix(&gamemode_switch);
     gamemode_row.set_activatable_widget(Some(&gamemode_switch));
     if !gamemode_installed {
@@ -1564,11 +1747,13 @@ fn present_program_settings_window(
         .title("MangoHud")
         .subtitle(tr("Display FPS, temperatures, and frame timing overlay."))
         .build();
+    let mangohud_dot = make_modified_dot();
     let mangohud_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.mangohud && mangohud_installed)
         .sensitive(mangohud_installed)
         .build();
+    mangohud_row.add_suffix(&mangohud_dot);
     mangohud_row.add_suffix(&mangohud_switch);
     mangohud_row.set_activatable_widget(Some(&mangohud_switch));
     if !mangohud_installed {
@@ -1582,10 +1767,12 @@ fn present_program_settings_window(
         .title(tr("DXVK HUD (Built-in FPS Overlay)"))
         .subtitle(tr("Display built-in DXVK frame rate and GPU load counter without third-party tools."))
         .build();
+    let dxvk_hud_dot = make_modified_dot();
     let dxvk_hud_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.dxvk_hud)
         .build();
+    dxvk_hud_row.add_suffix(&dxvk_hud_dot);
     dxvk_hud_row.add_suffix(&dxvk_hud_switch);
     dxvk_hud_row.set_activatable_widget(Some(&dxvk_hud_switch));
 
@@ -1596,6 +1783,7 @@ fn present_program_settings_window(
         .subtitle(tr("Manage how games are displayed on screen using Gamescope."))
         .build();
 
+    let gamescope_dot = make_modified_dot();
     let gs_gear_btn = gtk4::MenuButton::builder()
         .icon_name("emblem-system-symbolic")
         .valign(gtk4::Align::Center)
@@ -1603,15 +1791,13 @@ fn present_program_settings_window(
         .build();
     gs_gear_btn.add_css_class("flat");
 
-    let gs_popover = build_gamescope_popover(cfg_state.clone(), on_saved.clone());
-    gs_gear_btn.set_popover(Some(&gs_popover));
-
     let gamescope_switch = gtk4::Switch::builder()
         .valign(gtk4::Align::Center)
         .active(loaded_cfg.gamescope && gamescope_installed)
         .sensitive(gamescope_installed)
         .build();
 
+    gamescope_row.add_suffix(&gamescope_dot);
     gamescope_row.add_suffix(&gs_gear_btn);
     gamescope_row.add_suffix(&gamescope_switch);
     gamescope_row.set_activatable_widget(Some(&gamescope_switch));
@@ -1626,6 +1812,8 @@ fn present_program_settings_window(
     perf_group.add(&dgpu_row);
     perf_group.add(&nvapi_row);
     perf_group.add(&fsr_row);
+    perf_group.add(&fsr4_row);
+    perf_group.add(&xess_row);
     perf_group.add(&rt_row);
     perf_group.add(&async_row);
     perf_group.add(&vkbasalt_row);
@@ -1711,24 +1899,267 @@ fn present_program_settings_window(
     nav_view.add(&main_page);
     win.set_content(Some(&nav_view));
 
-    // Helper closure to save config
+    let refresh_indicators: Rc<dyn Fn()> = {
+        let cfg_state = cfg_state.clone();
+        let slr_dot_w = slr_dot.downgrade();
+        let args_dot_w = args_dot.downgrade();
+        let sync_dot_w = sync_dot.downgrade();
+        let wayland_dot_w = wayland_dot.downgrade();
+        let hdr_dot_w = hdr_dot.downgrade();
+        let dgpu_dot_w = dgpu_dot.downgrade();
+        let nvapi_dot_w = nvapi_dot.downgrade();
+        let fsr_dot_w = fsr_dot.downgrade();
+        let fsr4_dot_w = fsr4_dot.downgrade();
+        let xess_dot_w = xess_dot.downgrade();
+        let rt_dot_w = rt_dot.downgrade();
+        let async_dot_w = async_dot.downgrade();
+        let vkbasalt_dot_w = vkbasalt_dot.downgrade();
+        let gamemode_dot_w = gamemode_dot.downgrade();
+        let mangohud_dot_w = mangohud_dot.downgrade();
+        let dxvk_hud_dot_w = dxvk_hud_dot.downgrade();
+        let gamescope_dot_w = gamescope_dot.downgrade();
+        let nvapi_gear_w = nvapi_gear_btn.downgrade();
+        let fsr_gear_w = fsr_gear_btn.downgrade();
+        let fsr4_gear_w = fsr4_gear_btn.downgrade();
+        let gs_gear_w = gs_gear_btn.downgrade();
+        let window_title_w = window_title.downgrade();
+        let reset_btn_w = reset_defaults_btn.downgrade();
+        Rc::new(move || {
+            let cfg = cfg_state.borrow();
+            let def_sync = default_sync_mode();
+            let set_dot = |w: &glib::WeakRef<gtk4::Label>, vis: bool| {
+                if let Some(d) = w.upgrade() {
+                    d.set_visible(vis);
+                }
+            };
+            let set_accent = |w: &glib::WeakRef<gtk4::MenuButton>, active: bool| {
+                if let Some(b) = w.upgrade() {
+                    if active {
+                        b.add_css_class("accent");
+                    } else {
+                        b.remove_css_class("accent");
+                    }
+                }
+            };
+
+            set_dot(&slr_dot_w, cfg.steam_runtime);
+            set_dot(&args_dot_w, !cfg.launch_args.trim().is_empty());
+            set_dot(&sync_dot_w, cfg.sync_mode != def_sync);
+            set_dot(&wayland_dot_w, cfg.wayland);
+            set_dot(&hdr_dot_w, cfg.hdr);
+            set_dot(&dgpu_dot_w, !cfg.discrete_gpu);
+            set_dot(&nvapi_dot_w, cfg.nvapi || cfg.is_dlss_sub_modified());
+            set_dot(&fsr_dot_w, cfg.fsr || cfg.is_fsr_sub_modified());
+            set_dot(&fsr4_dot_w, cfg.fsr4 || cfg.is_fsr4_sub_modified());
+            set_dot(&xess_dot_w, cfg.xess_upgrade);
+            set_dot(&rt_dot_w, cfg.ray_tracing);
+            set_dot(&async_dot_w, cfg.dxvk_async);
+            set_dot(&vkbasalt_dot_w, cfg.vkbasalt);
+            set_dot(&gamemode_dot_w, gamemode_installed && !cfg.gamemode);
+            set_dot(&mangohud_dot_w, cfg.mangohud);
+            set_dot(&dxvk_hud_dot_w, cfg.dxvk_hud);
+            set_dot(&gamescope_dot_w, cfg.gamescope || cfg.is_gamescope_sub_modified());
+
+            set_accent(&nvapi_gear_w, cfg.is_dlss_sub_modified());
+            set_accent(&fsr_gear_w, cfg.is_fsr_sub_modified());
+            set_accent(&fsr4_gear_w, cfg.is_fsr4_sub_modified());
+            set_accent(&gs_gear_w, cfg.is_gamescope_sub_modified());
+
+            let count = cfg.count_modified_settings(gamemode_installed);
+            if let Some(wt) = window_title_w.upgrade() {
+                if count == 0 {
+                    wt.set_subtitle(&tr("Default"));
+                } else {
+                    wt.set_subtitle(&format!("{} ({})", tr("Modified"), count));
+                }
+            }
+            if let Some(btn) = reset_btn_w.upgrade() {
+                btn.set_visible(count > 0);
+            }
+        })
+    };
+
+    // Helper closure to save config and update modified indicators
     let save_now = {
         let cfg_state = cfg_state.clone();
         let on_saved = on_saved.clone();
+        let refresh = refresh_indicators.clone();
         Rc::new(move || {
             let cfg = cfg_state.borrow().clone();
             let _ = save_config_and_create_desktop_entry(&cfg);
+            refresh();
             on_saved();
         })
     };
+
+    let on_saved_pop: Rc<dyn Fn()> = {
+        let refresh = refresh_indicators.clone();
+        let on_saved = on_saved.clone();
+        Rc::new(move || {
+            refresh();
+            on_saved();
+        })
+    };
+
+    let attach_popovers = {
+        let cfg_state = cfg_state.clone();
+        let on_saved_pop = on_saved_pop.clone();
+        let nvapi_gear_w = nvapi_gear_btn.downgrade();
+        let fsr_gear_w = fsr_gear_btn.downgrade();
+        let fsr4_gear_w = fsr4_gear_btn.downgrade();
+        let gs_gear_w = gs_gear_btn.downgrade();
+        Rc::new(move || {
+            if let Some(b) = nvapi_gear_w.upgrade() {
+                let pop = build_dlss_popover(cfg_state.clone(), on_saved_pop.clone());
+                b.set_popover(Some(&pop));
+            }
+            if let Some(b) = fsr_gear_w.upgrade() {
+                let pop = build_fsr_popover(cfg_state.clone(), on_saved_pop.clone());
+                b.set_popover(Some(&pop));
+            }
+            if let Some(b) = fsr4_gear_w.upgrade() {
+                let pop = build_fsr4_popover(cfg_state.clone(), on_saved_pop.clone());
+                b.set_popover(Some(&pop));
+            }
+            if let Some(b) = gs_gear_w.upgrade() {
+                let pop = build_gamescope_popover(cfg_state.clone(), on_saved_pop.clone());
+                b.set_popover(Some(&pop));
+            }
+        })
+    };
+
+    attach_popovers();
+    refresh_indicators();
+
+    let resetting = Rc::new(Cell::new(false));
+    {
+        let resetting = resetting.clone();
+        let cfg_state = cfg_state.clone();
+        let save_now = save_now.clone();
+        let attach_popovers = attach_popovers.clone();
+        let slr_w = slr_switch.downgrade();
+        let args_w = args_row.downgrade();
+        let sync_w = sync_row.downgrade();
+        let wayland_w = wayland_switch.downgrade();
+        let hdr_w = hdr_switch.downgrade();
+        let dgpu_w = dgpu_switch.downgrade();
+        let nvapi_w = nvapi_switch.downgrade();
+        let fsr_w = fsr_switch.downgrade();
+        let fsr4_w = fsr4_switch.downgrade();
+        let fsr4_warn_w = fsr4_warn_icon.downgrade();
+        let xess_w = xess_switch.downgrade();
+        let rt_w = rt_switch.downgrade();
+        let async_w = async_switch.downgrade();
+        let vkbasalt_w = vkbasalt_switch.downgrade();
+        let gamemode_w = gamemode_switch.downgrade();
+        let mangohud_w = mangohud_switch.downgrade();
+        let dxvk_hud_w = dxvk_hud_switch.downgrade();
+        let gamescope_w = gamescope_switch.downgrade();
+        let do_reset: Rc<dyn Fn()> = Rc::new(move || {
+            resetting.set(true);
+            cfg_state.borrow_mut().reset_tunable_settings_to_defaults();
+            let def = cfg_state.borrow().clone();
+
+            if let Some(sw) = slr_w.upgrade() {
+                sw.set_active(def.steam_runtime && slr_can_enable);
+            }
+            if let Some(e) = args_w.upgrade() {
+                e.set_text(&def.launch_args);
+            }
+            if let Some(r) = sync_w.upgrade() {
+                let idx = match def.sync_mode {
+                    SyncMode::Fsync => 0,
+                    SyncMode::Ntsync => 1,
+                    SyncMode::Esync => 2,
+                    SyncMode::None => 3,
+                };
+                r.set_selected(idx);
+            }
+            if let Some(sw) = wayland_w.upgrade() {
+                sw.set_active(def.wayland);
+            }
+            if let Some(sw) = hdr_w.upgrade() {
+                sw.set_active(def.hdr);
+            }
+            if let Some(sw) = dgpu_w.upgrade() {
+                sw.set_active(def.discrete_gpu);
+            }
+            if let Some(sw) = nvapi_w.upgrade() {
+                sw.set_active(def.nvapi);
+            }
+            if let Some(sw) = fsr_w.upgrade() {
+                sw.set_active(def.fsr);
+            }
+            if let Some(sw) = fsr4_w.upgrade() {
+                sw.set_active(def.fsr4);
+            }
+            if let Some(w) = fsr4_warn_w.upgrade() {
+                w.set_visible(false);
+            }
+            if let Some(sw) = xess_w.upgrade() {
+                sw.set_active(def.xess_upgrade);
+            }
+            if let Some(sw) = rt_w.upgrade() {
+                sw.set_active(def.ray_tracing);
+            }
+            if let Some(sw) = async_w.upgrade() {
+                sw.set_active(def.dxvk_async);
+            }
+            if let Some(sw) = vkbasalt_w.upgrade() {
+                sw.set_active(def.vkbasalt && vkbasalt_installed);
+            }
+            if let Some(sw) = gamemode_w.upgrade() {
+                sw.set_active(default_gamemode() && gamemode_installed);
+            }
+            if let Some(sw) = mangohud_w.upgrade() {
+                sw.set_active(def.mangohud && mangohud_installed);
+            }
+            if let Some(sw) = dxvk_hud_w.upgrade() {
+                sw.set_active(def.dxvk_hud);
+            }
+            if let Some(sw) = gamescope_w.upgrade() {
+                sw.set_active(def.gamescope && gamescope_installed);
+            }
+
+            attach_popovers();
+            resetting.set(false);
+            save_now();
+        });
+
+        let win_weak = win.downgrade();
+        reset_defaults_btn.connect_clicked(move |_| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
+            let dialog = adw::AlertDialog::builder()
+                .heading(&tr("Reset Settings?"))
+                .body(&tr("Are you sure you want to reset all settings for this game to their defaults?"))
+                .build();
+            dialog.add_response("cancel", &tr("Cancel"));
+            dialog.add_response("reset", &tr("Reset"));
+            dialog.set_response_appearance("reset", adw::ResponseAppearance::Destructive);
+            dialog.set_default_response(Some("cancel"));
+            dialog.set_close_response("cancel");
+
+            let do_reset_cb = do_reset.clone();
+            dialog.choose(&win_curr, gio::Cancellable::NONE, move |resp| {
+                if resp == "reset" {
+                    do_reset_cb();
+                }
+            });
+        });
+    }
 
     // Change Main .exe button handler
     {
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
-        let main_exe_row_clone = main_exe_row.clone();
-        let win_clone = win.clone();
+        let main_exe_row_weak = main_exe_row.downgrade();
+        let win_weak = win.downgrade();
         change_exe_btn.connect_clicked(move |_| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
             let dialog = gtk4::FileDialog::builder()
                 .title(tr("Select Executable (.exe)"))
                 .modal(true)
@@ -1751,8 +2182,8 @@ fn present_program_settings_window(
 
             let cfg_inner = cfg_state.clone();
             let save_inner = save_now.clone();
-            let row_inner = main_exe_row_clone.clone();
-            dialog.open(Some(&win_clone), gio::Cancellable::NONE, move |res| {
+            let row_inner = main_exe_row_weak.clone();
+            dialog.open(Some(&win_curr), gio::Cancellable::NONE, move |res| {
                 if let Ok(file) = res {
                     if let Some(new_exe) = file.path() {
                         let mut cfg = cfg_inner.borrow_mut();
@@ -1762,7 +2193,9 @@ fn present_program_settings_window(
                             cfg.icon_png = Some(icon_png_path);
                         }
                         if let Some(fname) = new_exe.file_name().and_then(|s| s.to_str()) {
-                            row_inner.set_subtitle(fname);
+                            if let Some(row) = row_inner.upgrade() {
+                                row.set_subtitle(fname);
+                            }
                         }
                         drop(cfg);
                         save_inner();
@@ -1785,8 +2218,11 @@ fn present_program_settings_window(
     {
         let cfg_state = cfg_state.clone();
         let protons_clone = protons.clone();
-        let win_clone = win.clone();
+        let win_weak = win.downgrade();
         run_in_pfx_btn.connect_clicked(move |_| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
             let dialog = gtk4::FileDialog::builder()
                 .title(tr("Select Executable (.exe)"))
                 .modal(true)
@@ -1804,7 +2240,7 @@ fn present_program_settings_window(
 
             let cfg_inner = cfg_state.clone();
             let protons_inner = protons_clone.clone();
-            dialog.open(Some(&win_clone), gio::Cancellable::NONE, move |res| {
+            dialog.open(Some(&win_curr), gio::Cancellable::NONE, move |res| {
                 if let Ok(file) = res {
                     if let Some(chosen_exe) = file.path() {
                         let cfg = cfg_inner.borrow().clone();
@@ -1870,17 +2306,19 @@ fn present_program_settings_window(
 
     // Dependencies subpage handler (pushes onto NavigationView)
     {
-        let nav_view_clone = nav_view.clone();
+        let nav_view_weak = nav_view.downgrade();
         let cfg_state = cfg_state.clone();
         let protons_clone = protons.clone();
         let save_now = save_now.clone();
         deps_row.connect_activated(move |_| {
-            let page = build_dependencies_page(
-                cfg_state.clone(),
-                protons_clone.clone(),
-                save_now.clone(),
-            );
-            nav_view_clone.push(&page);
+            if let Some(nv) = nav_view_weak.upgrade() {
+                let page = build_dependencies_page(
+                    cfg_state.clone(),
+                    protons_clone.clone(),
+                    save_now.clone(),
+                );
+                nv.push(&page);
+            }
         });
     }
 
@@ -1941,9 +2379,13 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         slr_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().steam_runtime = state;
             save_now();
             glib::Propagation::Proceed
@@ -1951,18 +2393,26 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         args_row.connect_changed(move |entry| {
+            if resetting.get() {
+                return;
+            }
             cfg_state.borrow_mut().launch_args = entry.text().to_string();
             save_now();
         });
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         sync_row.connect_selected_notify(move |row| {
+            if resetting.get() {
+                return;
+            }
             let mode = match row.selected() {
                 0 => SyncMode::Fsync,
                 1 => SyncMode::Ntsync,
@@ -1975,45 +2425,69 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
-        wayland_row.connect_active_notify(move |row| {
-            cfg_state.borrow_mut().wayland = row.is_active();
+        wayland_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
+            cfg_state.borrow_mut().wayland = state;
             save_now();
+            glib::Propagation::Proceed
         });
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
-        hdr_row.connect_active_notify(move |row| {
-            cfg_state.borrow_mut().hdr = row.is_active();
+        hdr_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
+            cfg_state.borrow_mut().hdr = state;
             save_now();
+            glib::Propagation::Proceed
         });
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
-        dgpu_row.connect_active_notify(move |row| {
-            cfg_state.borrow_mut().discrete_gpu = row.is_active();
+        dgpu_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
+            cfg_state.borrow_mut().discrete_gpu = state;
             save_now();
+            glib::Propagation::Proceed
         });
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
-        nvapi_row.connect_active_notify(move |row| {
-            cfg_state.borrow_mut().nvapi = row.is_active();
+        nvapi_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
+            cfg_state.borrow_mut().nvapi = state;
             save_now();
+            glib::Propagation::Proceed
         });
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         fsr_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().fsr = state;
             save_now();
             glib::Propagation::Proceed
@@ -2021,9 +2495,45 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
+        let cfg_state = cfg_state.clone();
+        let save_now = save_now.clone();
+        let fsr4_warn_weak = fsr4_warn_icon.downgrade();
+        fsr4_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
+            cfg_state.borrow_mut().fsr4 = state;
+            if let Some(w) = fsr4_warn_weak.upgrade() {
+                w.set_visible(!has_fsr4_supported_gpu() && state);
+            }
+            save_now();
+            glib::Propagation::Proceed
+        });
+    }
+
+    {
+        let resetting = resetting.clone();
+        let cfg_state = cfg_state.clone();
+        let save_now = save_now.clone();
+        xess_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
+            cfg_state.borrow_mut().xess_upgrade = state;
+            save_now();
+            glib::Propagation::Proceed
+        });
+    }
+
+    {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         rt_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().ray_tracing = state;
             save_now();
             glib::Propagation::Proceed
@@ -2031,9 +2541,13 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         async_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().dxvk_async = state;
             save_now();
             glib::Propagation::Proceed
@@ -2041,9 +2555,13 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         vkbasalt_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().vkbasalt = state;
             save_now();
             glib::Propagation::Proceed
@@ -2051,9 +2569,13 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         gamemode_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().gamemode = state;
             save_now();
             glib::Propagation::Proceed
@@ -2061,9 +2583,13 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         mangohud_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().mangohud = state;
             save_now();
             glib::Propagation::Proceed
@@ -2071,9 +2597,13 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         dxvk_hud_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().dxvk_hud = state;
             save_now();
             glib::Propagation::Proceed
@@ -2081,9 +2611,13 @@ fn present_program_settings_window(
     }
 
     {
+        let resetting = resetting.clone();
         let cfg_state = cfg_state.clone();
         let save_now = save_now.clone();
         gamescope_switch.connect_state_set(move |_, state| {
+            if resetting.get() {
+                return glib::Propagation::Proceed;
+            }
             cfg_state.borrow_mut().gamescope = state;
             save_now();
             glib::Propagation::Proceed
@@ -2096,6 +2630,7 @@ fn present_program_settings_window(
         let save_now = save_now.clone();
         let win_weak = win.downgrade();
         let page_weak = main_page.downgrade();
+        let wt_weak = window_title.downgrade();
         Rc::new(move |raw_text: &str| {
             let trimmed = raw_text.trim();
             if trimmed.is_empty() {
@@ -2112,6 +2647,9 @@ fn present_program_settings_window(
                 }
                 if let Some(p) = page_weak.upgrade() {
                     p.set_title(&new_title);
+                }
+                if let Some(wt) = wt_weak.upgrade() {
+                    wt.set_title(&new_title);
                 }
                 drop(cfg);
                 save_now();
@@ -2173,11 +2711,15 @@ fn present_program_settings_window(
     {
         let apply_name = apply_name_change.clone();
         let apply_folder = apply_folder_change.clone();
-        let name_row_close = name_row.clone();
-        let folder_row_close = folder_row.clone();
+        let name_row_close = name_row.downgrade();
+        let folder_row_close = folder_row.downgrade();
         win.connect_close_request(move |_| {
-            apply_name(&name_row_close.text());
-            apply_folder(&folder_row_close.text());
+            if let Some(r) = name_row_close.upgrade() {
+                apply_name(&r.text());
+            }
+            if let Some(r) = folder_row_close.upgrade() {
+                apply_folder(&r.text());
+            }
             glib::Propagation::Proceed
         });
     }
@@ -2271,7 +2813,7 @@ fn build_dependencies_page(
         .visible(false)
         .build();
 
-    let mut filterable_rows: Vec<(bool, String, adw::ActionRow)> = Vec::new();
+    let mut filterable_rows: Vec<(bool, String, glib::WeakRef<adw::ActionRow>)> = Vec::new();
 
     for &pkg in crate::runtimes::OFFICIAL_RUNTIMES {
         let subtitle = tr(pkg.description_key);
@@ -2447,7 +2989,7 @@ fn build_dependencies_page(
             pkg.name, subtitle, pkg.keywords, pkg.id
         )
         .to_lowercase();
-        filterable_rows.push((pkg.popular, search_haystack, row));
+        filterable_rows.push((pkg.popular, search_haystack, row.downgrade()));
     }
 
     groups_box.append(&popular_group);
@@ -2455,17 +2997,19 @@ fn build_dependencies_page(
     groups_box.append(&empty_status);
 
     {
-        let pop_clone = popular_group.clone();
-        let more_clone = more_group.clone();
-        let empty_clone = empty_status.clone();
+        let pop_weak = popular_group.downgrade();
+        let more_weak = more_group.downgrade();
+        let empty_weak = empty_status.downgrade();
         search_entry.connect_search_changed(move |entry| {
             let query = entry.text().trim().to_lowercase();
             let mut pop_visible = 0usize;
             let mut more_visible = 0usize;
 
-            for (is_pop, haystack, row) in &filterable_rows {
+            for (is_pop, haystack, row_weak) in &filterable_rows {
                 let matched = query.is_empty() || haystack.contains(&query);
-                row.set_visible(matched);
+                if let Some(row) = row_weak.upgrade() {
+                    row.set_visible(matched);
+                }
                 if matched {
                     if *is_pop {
                         pop_visible += 1;
@@ -2475,9 +3019,15 @@ fn build_dependencies_page(
                 }
             }
 
-            pop_clone.set_visible(pop_visible > 0);
-            more_clone.set_visible(more_visible > 0);
-            empty_clone.set_visible(pop_visible == 0 && more_visible == 0);
+            if let Some(pop) = pop_weak.upgrade() {
+                pop.set_visible(pop_visible > 0);
+            }
+            if let Some(more) = more_weak.upgrade() {
+                more.set_visible(more_visible > 0);
+            }
+            if let Some(empty) = empty_weak.upgrade() {
+                empty.set_visible(pop_visible == 0 && more_visible == 0);
+            }
         });
     }
 
@@ -2493,11 +3043,284 @@ fn build_dependencies_page(
         .build()
 }
 
-/// Popover attached to the FSR gear icon (`⚙`) for quality mode, sharpness strength, and FSR 4 upgrade.
+/// Popover attached to the NVIDIA DLSS / NVAPI gear icon (`⚙`) for DLSS preset selection,
+/// forced DLAA, and the on-screen DLSS debug indicator.
+fn build_dlss_popover(
+    cfg_state: Rc<RefCell<DoorsGameConfig>>,
+    on_saved: Rc<dyn Fn()>,
+) -> gtk4::Popover {
+    let popover = gtk4::Popover::new();
+    popover.set_autohide(true);
+
+    let vbox = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    vbox.set_margin_top(14);
+    vbox.set_margin_bottom(14);
+    vbox.set_margin_start(14);
+    vbox.set_margin_end(14);
+    vbox.set_width_request(280);
+
+    let cfg_init = cfg_state.borrow().clone();
+
+    let preset_options: [(&str, String); 12] = [
+        ("", tr("Default")),
+        ("latest", tr("Latest")),
+        ("m", "Preset M (Transformer)".to_string()),
+        ("l", "Preset L (Transformer)".to_string()),
+        ("k", "Preset K (Transformer)".to_string()),
+        ("j", "Preset J (Transformer)".to_string()),
+        ("f", "Preset F (CNN)".to_string()),
+        ("e", "Preset E (CNN)".to_string()),
+        ("d", "Preset D (CNN)".to_string()),
+        ("c", "Preset C (CNN)".to_string()),
+        ("b", "Preset B (CNN)".to_string()),
+        ("a", "Preset A (CNN)".to_string()),
+    ];
+
+    let preset_labels: Vec<&str> = preset_options.iter().map(|(_, lbl)| lbl.as_str()).collect();
+    let preset_model = gtk4::StringList::new(&preset_labels);
+
+    let preset_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    let preset_lbl = gtk4::Label::new(Some(&tr("DLSS Preset")));
+    preset_lbl.set_hexpand(true);
+    preset_lbl.set_xalign(0.0);
+    let preset_dropdown = gtk4::DropDown::new(Some(preset_model), gtk4::Expression::NONE);
+
+    let normalized_cur = cfg_init.dlss_preset.trim().to_ascii_lowercase();
+    let cur_key = normalized_cur
+        .strip_prefix("render_preset_")
+        .unwrap_or(&normalized_cur);
+    let init_idx = preset_options
+        .iter()
+        .position(|(val, _)| *val == cur_key)
+        .unwrap_or(0) as u32;
+    preset_dropdown.set_selected(init_idx);
+
+    preset_box.append(&preset_lbl);
+    preset_box.append(&preset_dropdown);
+
+    let dlaa_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    let dlaa_lbl = gtk4::Label::new(Some(&tr("Force DLAA")));
+    dlaa_lbl.set_hexpand(true);
+    dlaa_lbl.set_xalign(0.0);
+    let dlaa_switch = gtk4::Switch::builder()
+        .active(cfg_init.dlss_dlaa)
+        .valign(gtk4::Align::Center)
+        .build();
+    dlaa_box.append(&dlaa_lbl);
+    dlaa_box.append(&dlaa_switch);
+
+    let indicator_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    let indicator_lbl = gtk4::Label::new(Some(&tr("DLSS Indicator")));
+    indicator_lbl.set_hexpand(true);
+    indicator_lbl.set_xalign(0.0);
+    let indicator_switch = gtk4::Switch::builder()
+        .active(cfg_init.dlss_indicator)
+        .valign(gtk4::Align::Center)
+        .build();
+    indicator_box.append(&indicator_lbl);
+    indicator_box.append(&indicator_switch);
+
+    let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
+    sep.set_margin_top(4);
+
+    let done_btn = gtk4::Button::builder()
+        .label(&tr("Done"))
+        .valign(gtk4::Align::Center)
+        .halign(gtk4::Align::End)
+        .width_request(80)
+        .build();
+    done_btn.add_css_class("suggested-action");
+
+    let pop_weak = popover.downgrade();
+    done_btn.connect_clicked(move |_| {
+        if let Some(p) = pop_weak.upgrade() {
+            p.popdown();
+        }
+    });
+
+    let btn_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    btn_box.set_halign(gtk4::Align::End);
+    btn_box.append(&done_btn);
+
+    vbox.append(&preset_box);
+    vbox.append(&dlaa_box);
+    vbox.append(&indicator_box);
+    vbox.append(&sep);
+    vbox.append(&btn_box);
+    popover.set_child(Some(&vbox));
+
+    let preset_values: Vec<&'static str> = preset_options.iter().map(|(val, _)| *val).collect();
+    let save_dlss = {
+        let cfg_state = cfg_state.clone();
+        let on_saved = on_saved.clone();
+        let dd_weak = preset_dropdown.downgrade();
+        let dlaa_weak = dlaa_switch.downgrade();
+        let ind_weak = indicator_switch.downgrade();
+        Rc::new(move || {
+            let mut cfg = cfg_state.borrow_mut();
+            if let Some(dd) = dd_weak.upgrade() {
+                if let Some(&val) = preset_values.get(dd.selected() as usize) {
+                    cfg.dlss_preset = val.to_string();
+                }
+            }
+            if let Some(sw) = dlaa_weak.upgrade() {
+                cfg.dlss_dlaa = sw.is_active();
+            }
+            if let Some(sw) = ind_weak.upgrade() {
+                cfg.dlss_indicator = sw.is_active();
+            }
+            let cloned = cfg.clone();
+            drop(cfg);
+            let _ = save_config_and_create_desktop_entry(&cloned);
+            on_saved();
+        })
+    };
+
+    {
+        let s = save_dlss.clone();
+        preset_dropdown.connect_selected_notify(move |_| s());
+    }
+    {
+        let s = save_dlss.clone();
+        dlaa_switch.connect_active_notify(move |_| s());
+    }
+    {
+        let s = save_dlss.clone();
+        indicator_switch.connect_active_notify(move |_| s());
+    }
+
+    let key_ctrl = gtk4::EventControllerKey::new();
+    let pop_weak2 = popover.downgrade();
+    key_ctrl.connect_key_pressed(move |_, keyval, _, _| {
+        if keyval == gtk4::gdk::Key::Escape {
+            if let Some(p) = pop_weak2.upgrade() {
+                p.popdown();
+                return glib::Propagation::Stop;
+            }
+        }
+        glib::Propagation::Proceed
+    });
+    popover.add_controller(key_ctrl);
+
+    popover
+}
+
+/// Popover attached to the FSR 4 gear icon (`⚙`) for RDNA 3 compatibility mode and indicator overlay.
+fn build_fsr4_popover(
+    cfg_state: Rc<RefCell<DoorsGameConfig>>,
+    on_saved: Rc<dyn Fn()>,
+) -> gtk4::Popover {
+    let popover = gtk4::Popover::new();
+    popover.set_autohide(true);
+
+    let vbox = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    vbox.set_margin_top(14);
+    vbox.set_margin_bottom(14);
+    vbox.set_margin_start(14);
+    vbox.set_margin_end(14);
+    vbox.set_width_request(280);
+
+    let cfg_init = cfg_state.borrow().clone();
+
+    let rdna3_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    let rdna3_lbl = gtk4::Label::new(Some(&tr("RDNA 3 Compatibility Mode")));
+    rdna3_lbl.set_hexpand(true);
+    rdna3_lbl.set_xalign(0.0);
+    let rdna3_switch = gtk4::Switch::builder()
+        .active(cfg_init.fsr4_rdna3)
+        .valign(gtk4::Align::Center)
+        .build();
+    rdna3_box.append(&rdna3_lbl);
+    rdna3_box.append(&rdna3_switch);
+
+    let ind_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    let ind_lbl = gtk4::Label::new(Some(&tr("FSR 4 Indicator")));
+    ind_lbl.set_hexpand(true);
+    ind_lbl.set_xalign(0.0);
+    let ind_switch = gtk4::Switch::builder()
+        .active(cfg_init.fsr4_indicator)
+        .valign(gtk4::Align::Center)
+        .build();
+    ind_box.append(&ind_lbl);
+    ind_box.append(&ind_switch);
+
+    let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
+    sep.set_margin_top(4);
+
+    let done_btn = gtk4::Button::builder()
+        .label(&tr("Done"))
+        .valign(gtk4::Align::Center)
+        .halign(gtk4::Align::End)
+        .width_request(80)
+        .build();
+    done_btn.add_css_class("suggested-action");
+
+    let pop_weak = popover.downgrade();
+    done_btn.connect_clicked(move |_| {
+        if let Some(p) = pop_weak.upgrade() {
+            p.popdown();
+        }
+    });
+
+    let btn_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    btn_box.set_halign(gtk4::Align::End);
+    btn_box.append(&done_btn);
+
+    vbox.append(&rdna3_box);
+    vbox.append(&ind_box);
+    vbox.append(&sep);
+    vbox.append(&btn_box);
+    popover.set_child(Some(&vbox));
+
+    let save_fsr4 = {
+        let cfg_state = cfg_state.clone();
+        let on_saved = on_saved.clone();
+        let rdna3_weak = rdna3_switch.downgrade();
+        let ind_weak = ind_switch.downgrade();
+        Rc::new(move || {
+            let mut cfg = cfg_state.borrow_mut();
+            if let Some(sw) = rdna3_weak.upgrade() {
+                cfg.fsr4_rdna3 = sw.is_active();
+            }
+            if let Some(sw) = ind_weak.upgrade() {
+                cfg.fsr4_indicator = sw.is_active();
+            }
+            let cloned = cfg.clone();
+            drop(cfg);
+            let _ = save_config_and_create_desktop_entry(&cloned);
+            on_saved();
+        })
+    };
+
+    {
+        let s = save_fsr4.clone();
+        rdna3_switch.connect_active_notify(move |_| s());
+    }
+    {
+        let s = save_fsr4.clone();
+        ind_switch.connect_active_notify(move |_| s());
+    }
+
+    let key_ctrl = gtk4::EventControllerKey::new();
+    let pop_weak2 = popover.downgrade();
+    key_ctrl.connect_key_pressed(move |_, keyval, _, _| {
+        if keyval == gtk4::gdk::Key::Escape {
+            if let Some(p) = pop_weak2.upgrade() {
+                p.popdown();
+                return glib::Propagation::Stop;
+            }
+        }
+        glib::Propagation::Proceed
+    });
+    popover.add_controller(key_ctrl);
+
+    popover
+}
+
+/// Popover attached to the FSR gear icon (`⚙`) for quality mode and sharpness strength.
 fn build_fsr_popover(
     cfg_state: Rc<RefCell<DoorsGameConfig>>,
     on_saved: Rc<dyn Fn()>,
-    on_fsr4_changed: Option<Rc<dyn Fn(bool)>>,
 ) -> gtk4::Popover {
     let popover = gtk4::Popover::new();
     popover.set_autohide(true);
@@ -2574,42 +3397,7 @@ fn build_fsr_popover(
     strength_box.append(&scale);
     strength_box.append(&strength_hint);
 
-    // 3. FSR 4 Upgrade Switch
-    let fsr4_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
-    fsr4_box.set_margin_top(4);
-    let fsr4_text_box = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
-    fsr4_text_box.set_hexpand(true);
-
-    let fsr4_lbl = gtk4::Label::new(Some(&tr("FSR 4 Upgrade")));
-    fsr4_lbl.set_xalign(0.0);
-    fsr4_lbl.add_css_class("heading");
-
-    let fsr4_sub = gtk4::Label::new(Some(&tr("Force FSR 4 upgrade in supported games and Proton builds.")));
-    fsr4_sub.set_xalign(0.0);
-    fsr4_sub.set_wrap(true);
-    fsr4_sub.set_max_width_chars(26);
-    fsr4_sub.add_css_class("dim-label");
-    fsr4_sub.add_css_class("caption");
-
-    fsr4_text_box.append(&fsr4_lbl);
-    fsr4_text_box.append(&fsr4_sub);
-
-    let fsr4_switch = gtk4::Switch::builder()
-        .active(cfg_init.fsr4)
-        .valign(gtk4::Align::Center)
-        .build();
-
-    fsr4_box.append(&fsr4_text_box);
-    fsr4_box.append(&fsr4_switch);
-
-    if !has_fsr4_supported_gpu() {
-        let warn_icon = gtk4::Image::from_icon_name("dialog-warning-symbolic");
-        warn_icon.set_tooltip_text(Some(&tr("FSR 4 officially requires an AMD Radeon RX 6000 series or newer GPU (RDNA 2+). Older AMD, NVIDIA, or Intel GPUs are not officially supported.")));
-        warn_icon.set_valign(gtk4::Align::Center);
-        fsr4_box.append(&warn_icon);
-    }
-
-    // 4. Separator & Done Button
+    // 3. Separator & Done Button
     let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
     sep.set_margin_top(4);
 
@@ -2634,7 +3422,6 @@ fn build_fsr_popover(
 
     vbox.append(&mode_box);
     vbox.append(&strength_box);
-    vbox.append(&fsr4_box);
     vbox.append(&sep);
     vbox.append(&btn_box);
     popover.set_child(Some(&vbox));
@@ -2642,19 +3429,24 @@ fn build_fsr_popover(
     let save_fsr = {
         let cfg_state = cfg_state.clone();
         let on_saved = on_saved.clone();
-        let radios = radios.clone();
-        let scale = scale.clone();
-        let fsr4_switch = fsr4_switch.clone();
+        let radios_weak: Vec<(String, glib::WeakRef<gtk4::CheckButton>)> = radios
+            .iter()
+            .map(|(m, r)| (m.clone(), r.downgrade()))
+            .collect();
+        let scale_weak = scale.downgrade();
         Rc::new(move || {
             let mut cfg = cfg_state.borrow_mut();
-            for (mode_val, r) in &radios {
-                if r.is_active() {
-                    cfg.fsr_mode = mode_val.clone();
-                    break;
+            for (mode_val, r_weak) in &radios_weak {
+                if let Some(r) = r_weak.upgrade() {
+                    if r.is_active() {
+                        cfg.fsr_mode = mode_val.clone();
+                        break;
+                    }
                 }
             }
-            cfg.fsr_strength = scale.value().round() as u32;
-            cfg.fsr4 = fsr4_switch.is_active();
+            if let Some(s) = scale_weak.upgrade() {
+                cfg.fsr_strength = s.value().round() as u32;
+            }
             let cloned = cfg.clone();
             drop(cfg);
             let _ = save_config_and_create_desktop_entry(&cloned);
@@ -2673,16 +3465,6 @@ fn build_fsr_popover(
 
     let s_scale = save_fsr.clone();
     scale.connect_value_changed(move |_| s_scale());
-
-    let s_fsr4 = save_fsr.clone();
-    let fsr4_cb = on_fsr4_changed.clone();
-    fsr4_switch.connect_state_set(move |_, state| {
-        s_fsr4();
-        if let Some(ref cb) = fsr4_cb {
-            cb(state);
-        }
-        glib::Propagation::Proceed
-    });
 
     let key_ctrl = gtk4::EventControllerKey::new();
     let pop_weak2 = popover.downgrade();
@@ -2986,18 +3768,28 @@ fn build_gamescope_popover(
     let save_gs = {
         let cfg_state = cfg_state.clone();
         let on_saved = on_saved.clone();
-        let w_entry = w_entry.clone();
-        let h_entry = h_entry.clone();
-        let fps_entry = fps_entry.clone();
-        let fs_switch = fs_switch.clone();
-        let use_display_switch = use_display_switch.clone();
+        let w_weak = w_entry.downgrade();
+        let h_weak = h_entry.downgrade();
+        let fps_weak = fps_entry.downgrade();
+        let fs_weak = fs_switch.downgrade();
+        let use_disp_weak = use_display_switch.downgrade();
         Rc::new(move || {
             let mut cfg = cfg_state.borrow_mut();
-            cfg.gamescope_width = w_entry.text().trim().parse::<u32>().unwrap_or(0);
-            cfg.gamescope_height = h_entry.text().trim().parse::<u32>().unwrap_or(0);
-            cfg.gamescope_fps = fps_entry.text().trim().parse::<u32>().unwrap_or(0);
-            cfg.gamescope_fullscreen = fs_switch.is_active();
-            cfg.gamescope_use_display = use_display_switch.is_active();
+            if let Some(e) = w_weak.upgrade() {
+                cfg.gamescope_width = e.text().trim().parse::<u32>().unwrap_or(0);
+            }
+            if let Some(e) = h_weak.upgrade() {
+                cfg.gamescope_height = e.text().trim().parse::<u32>().unwrap_or(0);
+            }
+            if let Some(e) = fps_weak.upgrade() {
+                cfg.gamescope_fps = e.text().trim().parse::<u32>().unwrap_or(0);
+            }
+            if let Some(sw) = fs_weak.upgrade() {
+                cfg.gamescope_fullscreen = sw.is_active();
+            }
+            if let Some(sw) = use_disp_weak.upgrade() {
+                cfg.gamescope_use_display = sw.is_active();
+            }
             let cloned = cfg.clone();
             drop(cfg);
             let _ = save_config_and_create_desktop_entry(&cloned);
@@ -3016,42 +3808,56 @@ fn build_gamescope_popover(
 
     {
         let updating = updating.clone();
-        let w_entry = w_entry.clone();
-        let h_entry = h_entry.clone();
-        let fps_entry = fps_entry.clone();
-        let preset_dropdown = preset_dropdown.clone();
+        let w_weak = w_entry.downgrade();
+        let h_weak = h_entry.downgrade();
+        let fps_weak = fps_entry.downgrade();
+        let dd_weak = preset_dropdown.downgrade();
         let save_gs = save_gs.clone();
-        use_display_switch.connect_state_set(move |_, active| {
+        use_display_switch.connect_active_notify(move |sw| {
             if updating.get() {
-                return glib::Propagation::Proceed;
+                return;
             }
+            let active = sw.is_active();
             updating.set(true);
             if active {
-                w_entry.set_text(&native_w.to_string());
-                h_entry.set_text(&native_h.to_string());
-                fps_entry.set_text(&native_hz.to_string());
-                w_entry.set_sensitive(false);
-                h_entry.set_sensitive(false);
-                fps_entry.set_sensitive(false);
-                preset_dropdown.set_selected(1);
+                if let Some(e) = w_weak.upgrade() {
+                    e.set_text(&native_w.to_string());
+                    e.set_sensitive(false);
+                }
+                if let Some(e) = h_weak.upgrade() {
+                    e.set_text(&native_h.to_string());
+                    e.set_sensitive(false);
+                }
+                if let Some(e) = fps_weak.upgrade() {
+                    e.set_text(&native_hz.to_string());
+                    e.set_sensitive(false);
+                }
+                if let Some(dd) = dd_weak.upgrade() {
+                    dd.set_selected(1);
+                }
             } else {
-                w_entry.set_sensitive(true);
-                h_entry.set_sensitive(true);
-                fps_entry.set_sensitive(true);
+                if let Some(e) = w_weak.upgrade() {
+                    e.set_sensitive(true);
+                }
+                if let Some(e) = h_weak.upgrade() {
+                    e.set_sensitive(true);
+                }
+                if let Some(e) = fps_weak.upgrade() {
+                    e.set_sensitive(true);
+                }
             }
             updating.set(false);
             save_gs();
-            glib::Propagation::Proceed
         });
     }
 
     {
         let updating = updating.clone();
         let presets_for_dd = presets.clone();
-        let w_entry = w_entry.clone();
-        let h_entry = h_entry.clone();
-        let fps_entry = fps_entry.clone();
-        let use_display_switch = use_display_switch.clone();
+        let w_weak = w_entry.downgrade();
+        let h_weak = h_entry.downgrade();
+        let fps_weak = fps_entry.downgrade();
+        let use_disp_weak = use_display_switch.downgrade();
         let save_gs = save_gs.clone();
         preset_dropdown.connect_selected_notify(move |dd| {
             if updating.get() {
@@ -3061,20 +3867,36 @@ fn build_gamescope_popover(
             let idx = dd.selected() as usize;
             if idx >= 1 {
                 if let Some(&(_, pw, ph, phz)) = presets_for_dd.get(idx - 1) {
-                    w_entry.set_text(&pw.to_string());
-                    h_entry.set_text(&ph.to_string());
-                    fps_entry.set_text(&phz.to_string());
                     let is_native = idx == 1;
-                    use_display_switch.set_active(is_native);
-                    w_entry.set_sensitive(!is_native);
-                    h_entry.set_sensitive(!is_native);
-                    fps_entry.set_sensitive(!is_native);
+                    if let Some(e) = w_weak.upgrade() {
+                        e.set_text(&pw.to_string());
+                        e.set_sensitive(!is_native);
+                    }
+                    if let Some(e) = h_weak.upgrade() {
+                        e.set_text(&ph.to_string());
+                        e.set_sensitive(!is_native);
+                    }
+                    if let Some(e) = fps_weak.upgrade() {
+                        e.set_text(&phz.to_string());
+                        e.set_sensitive(!is_native);
+                    }
+                    if let Some(sw) = use_disp_weak.upgrade() {
+                        sw.set_active(is_native);
+                    }
                 }
             } else {
-                use_display_switch.set_active(false);
-                w_entry.set_sensitive(true);
-                h_entry.set_sensitive(true);
-                fps_entry.set_sensitive(true);
+                if let Some(sw) = use_disp_weak.upgrade() {
+                    sw.set_active(false);
+                }
+                if let Some(e) = w_weak.upgrade() {
+                    e.set_sensitive(true);
+                }
+                if let Some(e) = h_weak.upgrade() {
+                    e.set_sensitive(true);
+                }
+                if let Some(e) = fps_weak.upgrade() {
+                    e.set_sensitive(true);
+                }
             }
             updating.set(false);
             save_gs();
@@ -3084,25 +3906,36 @@ fn build_gamescope_popover(
     let on_manual_edit = {
         let updating = updating.clone();
         let presets_for_edit = presets.clone();
-        let w_entry = w_entry.clone();
-        let h_entry = h_entry.clone();
-        let fps_entry = fps_entry.clone();
-        let preset_dropdown = preset_dropdown.clone();
+        let w_weak = w_entry.downgrade();
+        let h_weak = h_entry.downgrade();
+        let fps_weak = fps_entry.downgrade();
+        let dd_weak = preset_dropdown.downgrade();
         let save_gs = save_gs.clone();
         Rc::new(move || {
             if updating.get() {
                 return;
             }
             updating.set(true);
-            let w_val = w_entry.text().trim().parse::<u32>().unwrap_or(0);
-            let h_val = h_entry.text().trim().parse::<u32>().unwrap_or(0);
-            let fps_val = fps_entry.text().trim().parse::<u32>().unwrap_or(0);
+            let w_val = w_weak
+                .upgrade()
+                .and_then(|e| e.text().trim().parse::<u32>().ok())
+                .unwrap_or(0);
+            let h_val = h_weak
+                .upgrade()
+                .and_then(|e| e.text().trim().parse::<u32>().ok())
+                .unwrap_or(0);
+            let fps_val = fps_weak
+                .upgrade()
+                .and_then(|e| e.text().trim().parse::<u32>().ok())
+                .unwrap_or(0);
             let matched = presets_for_edit
                 .iter()
                 .position(|&(_, pw, ph, phz)| pw == w_val && ph == h_val && phz == fps_val)
                 .map(|i| (i + 1) as u32)
                 .unwrap_or(0);
-            preset_dropdown.set_selected(matched);
+            if let Some(dd) = dd_weak.upgrade() {
+                dd.set_selected(matched);
+            }
             updating.set(false);
             save_gs();
         })
@@ -3115,10 +3948,7 @@ fn build_gamescope_popover(
     let s3 = on_manual_edit.clone();
     fps_entry.connect_changed(move |_| s3());
     let s4 = save_gs.clone();
-    fs_switch.connect_state_set(move |_, _| {
-        s4();
-        glib::Propagation::Proceed
-    });
+    fs_switch.connect_active_notify(move |_| s4());
 
     let key_ctrl = gtk4::EventControllerKey::new();
     let pop_weak2 = popover.downgrade();

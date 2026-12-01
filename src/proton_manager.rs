@@ -16,6 +16,7 @@ pub enum ManagedProton {
     DwProton,
     ProtonCachyos,
     ProtonRtsp,
+    WineStagingTkg,
 }
 
 #[derive(Debug, Clone)]
@@ -27,11 +28,12 @@ pub struct ProtonReleaseInfo {
 }
 
 impl ManagedProton {
-    pub const ALL: [ManagedProton; 4] = [
+    pub const ALL: [ManagedProton; 5] = [
         ManagedProton::GeProton,
         ManagedProton::DwProton,
         ManagedProton::ProtonCachyos,
         ManagedProton::ProtonRtsp,
+        ManagedProton::WineStagingTkg,
     ];
 
     #[allow(dead_code)]
@@ -41,6 +43,7 @@ impl ManagedProton {
             ManagedProton::DwProton => "dw-proton",
             ManagedProton::ProtonCachyos => "proton-cachyos",
             ManagedProton::ProtonRtsp => "proton-rtsp",
+            ManagedProton::WineStagingTkg => "kron4ek-staging-tkg",
         }
     }
 
@@ -50,6 +53,7 @@ impl ManagedProton {
             ManagedProton::DwProton => "DW-Proton",
             ManagedProton::ProtonCachyos => "Proton-CachyOS",
             ManagedProton::ProtonRtsp => "Proton-RTSP",
+            ManagedProton::WineStagingTkg => "Kron4ek Wine-Staging-TkG",
         }
     }
 
@@ -59,6 +63,7 @@ impl ManagedProton {
             ManagedProton::DwProton => tr("Tailored for anime and gacha games with DXVK-gplasync."),
             ManagedProton::ProtonCachyos => tr("CachyOS bleeding-edge performance and Wine core optimizations."),
             ManagedProton::ProtonRtsp => tr("Live video streaming (RTSP/MPEG-TS) support, tailored for VRChat and media players."),
+            ManagedProton::WineStagingTkg => tr("Standalone Wine-Staging-TkG (WoW64) build for Windows apps and classic games without Proton layers."),
         }
     }
 
@@ -67,7 +72,11 @@ impl ManagedProton {
         let clean = lower.split(" (steam)").next().unwrap_or(&lower).trim();
         match self {
             ManagedProton::GeProton => {
-                if clean.contains("rtsp") || clean.contains("dwproton") || clean.contains("cachyos")
+                if clean.contains("rtsp")
+                    || clean.contains("dwproton")
+                    || clean.contains("cachyos")
+                    || clean.contains("staging-tkg")
+                    || clean.contains("wine-tkg")
                 {
                     return false;
                 }
@@ -97,6 +106,11 @@ impl ManagedProton {
             }
             ManagedProton::ProtonRtsp => {
                 clean.starts_with("proton-rtsp") || clean.contains("rtsp")
+            }
+            ManagedProton::WineStagingTkg => {
+                clean.contains("staging-tkg")
+                    || (clean.contains("kron4ek") && clean.contains("tkg"))
+                    || clean.contains("wine-tkg")
             }
         }
     }
@@ -158,6 +172,32 @@ impl ManagedProton {
                     (name.starts_with("proton-rtsp") || name.starts_with("Proton-RTSP"))
                         && is_compatible_host_archive(name)
                 })
+            }
+            ManagedProton::WineStagingTkg => {
+                if cfg!(target_arch = "aarch64") {
+                    fetch_github_latest_matching_release("Kron4ek/Wine-Builds", |name| {
+                        let l = name.to_ascii_lowercase();
+                        l.contains("staging-tkg")
+                            && (l.contains("arm64") || l.contains("aarch64"))
+                            && is_compatible_host_archive(name)
+                    })
+                } else {
+                    fetch_github_latest_matching_release("Kron4ek/Wine-Builds", |name| {
+                        let l = name.to_ascii_lowercase();
+                        l.contains("staging-tkg")
+                            && l.contains("amd64-wow64")
+                            && is_compatible_host_archive(name)
+                    })
+                    .or_else(|_| {
+                        fetch_github_latest_matching_release("Kron4ek/Wine-Builds", |name| {
+                            let l = name.to_ascii_lowercase();
+                            l.contains("staging-tkg")
+                                && l.contains("amd64")
+                                && !l.contains("wow64")
+                                && is_compatible_host_archive(name)
+                        })
+                    })
+                }
             }
         }
     }
@@ -253,6 +293,18 @@ impl ManagedProton {
                             break;
                         }
                     }
+                }
+            }
+        }
+
+        if matches!(self, ManagedProton::WineStagingTkg) {
+            let pretty_name = format!("Kron4ek-Staging-TkG-{}", rel.tag_name);
+            let old_path = dest_dir.join(&installed_name);
+            let new_path = dest_dir.join(&pretty_name);
+            if old_path.is_dir() && old_path != new_path {
+                let _ = fs::remove_dir_all(&new_path);
+                if fs::rename(&old_path, &new_path).is_ok() {
+                    installed_name = pretty_name;
                 }
             }
         }
@@ -433,6 +485,63 @@ where
                 asset_name: name.to_string(),
                 size,
             });
+        }
+    }
+
+    anyhow::bail!("No matching release archive found in {repo}")
+}
+
+fn fetch_github_latest_matching_release<F>(
+    repo: &str,
+    asset_matcher: F,
+) -> anyhow::Result<ProtonReleaseInfo>
+where
+    F: Fn(&str) -> bool,
+{
+    let url = format!("https://api.github.com/repos/{repo}/releases?per_page=10");
+    let mut cmd = build_command("curl");
+    cmd.arg("-sSL")
+        .arg("-H")
+        .arg("User-Agent: Doors-App")
+        .arg("-H")
+        .arg("Accept: application/vnd.github.v3+json")
+        .arg(&url);
+
+    let output = cmd.output()?;
+    if !output.status.success() {
+        anyhow::bail!("Failed to query GitHub releases for {repo}");
+    }
+
+    let json_text = String::from_utf8_lossy(&output.stdout);
+    let releases: Vec<serde_json::Value> = serde_json::from_str(&json_text)?;
+
+    for val in releases {
+        if val["draft"].as_bool().unwrap_or(false) || val["prerelease"].as_bool().unwrap_or(false)
+        {
+            continue;
+        }
+        let Some(tag_name) = val["tag_name"].as_str().map(|s| s.to_string()) else {
+            continue;
+        };
+        let Some(assets) = val["assets"].as_array() else {
+            continue;
+        };
+
+        for asset in assets {
+            let name = asset["name"].as_str().unwrap_or("");
+            if asset_matcher(name) {
+                let asset_url = asset["browser_download_url"]
+                    .as_str()
+                    .ok_or_else(|| anyhow::anyhow!("Missing browser_download_url"))?
+                    .to_string();
+                let size = asset["size"].as_u64().unwrap_or(0);
+                return Ok(ProtonReleaseInfo {
+                    tag_name,
+                    asset_url,
+                    asset_name: name.to_string(),
+                    size,
+                });
+            }
         }
     }
 
@@ -737,6 +846,12 @@ mod tests {
         assert!(!ManagedProton::ProtonRtsp.matches_folder_name("GE-Proton9-25"));
         assert!(!ManagedProton::GeProton.matches_folder_name("proton-rtsp-GE-Proton9-20"));
         assert!(!ManagedProton::GeProton.matches_folder_name("GE-Proton9-22-rtsp17-1"));
+
+        assert!(ManagedProton::WineStagingTkg.matches_folder_name("Kron4ek-Staging-TkG-11.23"));
+        assert!(ManagedProton::WineStagingTkg.matches_folder_name("wine-11.23-staging-tkg-amd64-wow64"));
+        assert!(ManagedProton::WineStagingTkg.matches_folder_name("wine-11.22-staging-tkg-amd64"));
+        assert!(!ManagedProton::WineStagingTkg.matches_folder_name("GE-Proton9-25"));
+        assert!(!ManagedProton::GeProton.matches_folder_name("wine-11.23-staging-tkg-amd64-wow64"));
     }
 
     #[test]

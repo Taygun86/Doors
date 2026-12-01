@@ -557,3 +557,48 @@ msgstr "Tùy chỉnh"
 
 msgid "Native"
 msgstr "Gốc"
+
+msgid "Standalone Wine-Staging-TkG (WoW64) build for Windows apps and classic games without Proton layers."
+msgstr "Bản dựng Wine-Staging-TkG (WoW64) độc lập cho ứng dụng Windows và game cổ điển không cần lớp Proton."
+
+msgid "DLSS Preset"
+msgstr "Thiết lập sẵn DLSS"
+
+msgid "Default"
+msgstr "Mặc định"
+
+msgid "Latest"
+msgstr "Mới nhất"
+
+msgid "Force DLAA"
+msgstr "Ép buộc DLAA"
+
+msgid "DLSS Indicator"
+msgstr "Chỉ báo DLSS"
+
+msgid "Modified"
+msgstr "Đã thay đổi"
+
+msgid "Modified from default"
+msgstr "Đã thay đổi so với mặc định"
+
+msgid "Reset settings to defaults"
+msgstr "Đặt lại cài đặt về mặc định"
+
+msgid "Reset Settings?"
+msgstr "Đặt lại cài đặt?"
+
+msgid "Are you sure you want to reset all settings for this game to their defaults?"
+msgstr "Bạn có chắc chắn muốn đặt lại tất cả cài đặt của trò chơi này về mặc định không?"
+
+msgid "RDNA 3 Compatibility Mode"
+msgstr "Chế độ tương thích RDNA 3"
+
+msgid "FSR 4 Indicator"
+msgstr "Chỉ báo FSR 4"
+
+msgid "Intel XeSS Upgrade"
+msgstr "Nâng cấp Intel XeSS"
+
+msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
+msgstr "Tự động nâng cấp các tệp DLL Intel XeSS đi kèm trong các trò chơi và bản dựng Proton được hỗ trợ."

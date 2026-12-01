@@ -557,3 +557,48 @@ msgstr "Aangepast"
 
 msgid "Native"
 msgstr "Standaard"
+
+msgid "Standalone Wine-Staging-TkG (WoW64) build for Windows apps and classic games without Proton layers."
+msgstr "Zelfstandige Wine-Staging-TkG (WoW64)-build voor Windows-apps en klassieke games zonder Proton-lagen."
+
+msgid "DLSS Preset"
+msgstr "DLSS-voorinstelling"
+
+msgid "Default"
+msgstr "Standaard"
+
+msgid "Latest"
+msgstr "Nieuwste"
+
+msgid "Force DLAA"
+msgstr "DLAA forceren"
+
+msgid "DLSS Indicator"
+msgstr "DLSS-indicator"
+
+msgid "Modified"
+msgstr "Gewijzigd"
+
+msgid "Modified from default"
+msgstr "Gewijzigd ten opzichte van standaard"
+
+msgid "Reset settings to defaults"
+msgstr "Instellingen terugzetten naar standaard"
+
+msgid "Reset Settings?"
+msgstr "Instellingen resetten?"
+
+msgid "Are you sure you want to reset all settings for this game to their defaults?"
+msgstr "Weet u zeker dat u alle instellingen voor deze game wilt terugzetten naar de standaardwaarden?"
+
+msgid "RDNA 3 Compatibility Mode"
+msgstr "RDNA 3-compatibiliteitsmodus"
+
+msgid "FSR 4 Indicator"
+msgstr "FSR 4-indicator"
+
+msgid "Intel XeSS Upgrade"
+msgstr "Intel XeSS-upgrade"
+
+msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
+msgstr "Meegeleverde Intel XeSS-DLL's automatisch bijwerken in ondersteunde games en Proton-builds."

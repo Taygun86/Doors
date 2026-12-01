@@ -557,3 +557,48 @@ msgstr "Kustom"
 
 msgid "Native"
 msgstr "Asli"
+
+msgid "Standalone Wine-Staging-TkG (WoW64) build for Windows apps and classic games without Proton layers."
+msgstr "Build Wine-Staging-TkG (WoW64) mandiri untuk aplikasi Windows dan game klasik tanpa lapisan Proton."
+
+msgid "DLSS Preset"
+msgstr "Preset DLSS"
+
+msgid "Default"
+msgstr "Default"
+
+msgid "Latest"
+msgstr "Terbaru"
+
+msgid "Force DLAA"
+msgstr "Paksa DLAA"
+
+msgid "DLSS Indicator"
+msgstr "Indikator DLSS"
+
+msgid "Modified"
+msgstr "Diubah"
+
+msgid "Modified from default"
+msgstr "Diubah dari pengaturan default"
+
+msgid "Reset settings to defaults"
+msgstr "Atur ulang pengaturan ke default"
+
+msgid "Reset Settings?"
+msgstr "Atur Ulang Pengaturan?"
+
+msgid "Are you sure you want to reset all settings for this game to their defaults?"
+msgstr "Apakah Anda yakin ingin mengatur ulang semua pengaturan game ini ke nilai default?"
+
+msgid "RDNA 3 Compatibility Mode"
+msgstr "Mode Kompatibilitas RDNA 3"
+
+msgid "FSR 4 Indicator"
+msgstr "Indikator FSR 4"
+
+msgid "Intel XeSS Upgrade"
+msgstr "Peningkatan Intel XeSS"
+
+msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
+msgstr "Tingkatkan otomatis DLL Intel XeSS bawaan di game dan build Proton yang didukung."

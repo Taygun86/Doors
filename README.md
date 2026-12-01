@@ -43,7 +43,7 @@
 
 ## Built-in Proton Manager & Steam Discovery
 
-Doors includes a **built-in Compatibility Tools manager** that lets you download, manage, and automatically update **Proton-GE**, **Proton-CachyOS**, and **Proton-EM** directly from the app (`~/.local/share/doors/compatibilitytools.d`), complete with a background `systemd --user` auto-updater for Latest channels and the UMU database.
+Doors includes a **built-in Compatibility Tools manager** that lets you download, manage, and automatically update **Proton-GE**, **DW-Proton**, **Proton-CachyOS**, **Proton-RTSP**, and standalone **Kron4ek Wine-Staging-TkG (WoW64)** directly from the app (`~/.local/share/doors/compatibilitytools.d`), complete with a background `systemd --user` auto-updater for Latest channels and the UMU database.
 
 In addition to its own runners, Doors automatically discovers existing Proton tools and **Steam Linux Runtime (`sniper`)** installed via **Steam**:
 
@@ -63,17 +63,18 @@ In addition to its own runners, Doors automatically discovers existing Proton to
   - **Portable / Pre-installed Folders:** Automatically detects when an `.exe` is inside a portable game directory, moves or links the folder into `<Disk>/Doors/<Game>/game/` (with byte-level cross-drive copy progress), and configures the prefix.
   - **Setup Installers (`setup.exe`, `*install*.exe`, `.msi`):** Runs the installer inside `<Disk>/Doors/<Game>/pfx`, waits for detached child setup processes via `wineserver`, and inspects Windows Desktop/Start Menu `.lnk` shortcuts and Wine Registry entries to bind the installed executable and preserve game-specific icons.
   - **Single Standalone `.exe`:** Runs standalone executables inside an isolated prefix and organizes single-file games into `<Disk>/Doors/<Game>/game/`.
-- **Built-in Proton & UMU Manager:** Download Proton-GE, Proton-CachyOS, and Proton-EM directly inside Doors and automatically detect per-game `UMU_ID` fixes from the UMU database.
+- **Built-in Proton & UMU Manager:** Download **Proton-GE**, **DW-Proton**, **Proton-CachyOS**, **Proton-RTSP**, and **Kron4ek Wine-Staging-TkG (WoW64)** directly inside Doors and automatically detect per-game `UMU_ID` fixes from the UMU database.
+- **Library Management:** Track running games with live **Run / Stop** process controls (`wineserver -k`), filter instantly with **type-to-search** (`Ctrl+F` or typing directly), and hide games from the library via the eye toggle (automatically hiding/restoring `.desktop` menu shortcuts).
 - **Multi-Disk Support:** Automatically detects your main disk (`~/Doors`) as well as secondary drives mounted under `/mnt/*`, `/var/mnt/*`, `/run/media/$USER/*`, and `/media/$USER/*` with available free space indicators.
 - **Automatic Metadata, Icon & `.desktop` Shortcut Generation:** Parses PE `VS_VERSION_INFO` resources (`ProductName` / `FileDescription`) and `.lnk` shortcut icon locations directly to extract the highest-resolution icon and create native desktop shortcuts.
 - **Per-Game Settings & Prefix Management:**
-  - Switch Proton version, toggle **Steam Linux Runtime**, or toggle **UMU Game Fixes** at any time
+  - Switch Proton/Wine runner or toggle **Steam Linux Runtime** at any time
   - Custom launch arguments / environment variables (supports `%command%`)
-  - Manually change the target main `.exe` or rename the game title (updates `.desktop` shortcut instantly)
+  - Manually change the target main `.exe`, rename the game title or container folder (updating `.desktop` shortcuts instantly), inspect **modified-from-default** indicators (`●` row markers, accented gear icons, `Default` / `Modified (N)` header status), and **Reset Settings to Defaults** with confirmation
   - **Synchronization:** `NTSYNC` (auto-selected when `/dev/ntsync` is available), `FSYNC`, `ESYNC`, or Disabled
-  - **Display & Graphics:** Native Wayland (`PROTON_ENABLE_WAYLAND=1`), HDR (`PROTON_ENABLE_HDR=1`), Discrete GPU offload (`DRI_PRIME=1` & NVIDIA Prime), NVIDIA DLSS / NVAPI (`PROTON_ENABLE_NVAPI=1`), AMD FSR 1.0 (`WINE_FULLSCREEN_FSR=1`), AMD FSR 4 (`PROTON_FSR4_UPGRADE=1` on supported RDNA GPUs), Ray Tracing (`DXR`), DXVK Async (`DXVK_ASYNC=1`), and **vkBasalt**
-  - **Performance & Overlay:** **Feral GameMode** (auto-enabled if installed), **MangoHud**, **DXVK HUD**, and **Gamescope** (with custom resolution, FPS limit, and fullscreen controls)
-  - **Prefix Tools:** Open game/prefix folder, run an installer/patch/update `.exe` inside the prefix, open `winecfg` or `Winetricks`, or **Reset Prefix** (`pfx`) without deleting game files.
+  - **Display & Graphics:** Native Wayland (`PROTON_ENABLE_WAYLAND=1`), HDR (`PROTON_ENABLE_HDR=1`), Discrete GPU offload (`DRI_PRIME=1` & NVIDIA Prime), NVIDIA DLSS / NVAPI (`PROTON_ENABLE_NVAPI=1`, `PROTON_ENABLE_NGX_UPDATER=1`, DLSS Presets `A`–`M` / `Latest`, **Force DLAA**, and **DLSS Indicator**), AMD FSR 1.0 (`WINE_FULLSCREEN_FSR=1`), standalone **AMD FSR 4 Upgrade** (`PROTON_FSR4_UPGRADE=1` with **RDNA 3 Compatibility Mode** and **FSR 4 Indicator**), **Intel XeSS Upgrade** (`PROTON_XESS_UPGRADE=1`), Ray Tracing (`DXR`), DXVK Async (`DXVK_ASYNC=1`), and **vkBasalt**
+  - **Performance & Overlay:** **Feral GameMode** (auto-enabled if installed), **MangoHud**, **DXVK HUD**, and **Gamescope** (automatic primary display resolution & refresh-rate detection, same-aspect-ratio presets, custom resolution/FPS/fullscreen controls, and Flatpak/Wayland compatibility)
+  - **Prefix Tools & Dependencies:** Install official vendor runtimes via the built-in **Dependencies** subpage (Microsoft VC++ 2010–2022, DirectX June 2010, .NET 6/8/9 & 4.8, Edge WebView2, NVIDIA PhysX, OpenAL), open game/prefix folder, run a patch/update `.exe` inside the prefix, launch `winecfg` or `Winetricks`, or **Reset Prefix** (`pfx`) without deleting game files.
 - **Multilingual UI:** English default in source code with built-in translations for 25 additional languages (`tr`, `de`, `fr`, `es`, `it`, `pt`, `ru`, `uk`, `pl`, `nl`, `cs`, `hu`, `ro`, `el`, `sv`, `az`, `kk`, `ar`, `fa`, `hi`, `id`, `vi`, `ja`, `ko`, `zh`).
 
 ---

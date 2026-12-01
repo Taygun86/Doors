@@ -77,9 +77,14 @@
   </screenshots>
 
   <releases>
-    <release version="0.5.0" date="2026-11-28">
+    <release version="0.5.0" date="2026-12-01">
       <description>
-        <p>Release 0.5.0 with Run/Stop game process tracking, game hiding with shortcut management, type-to-search in the library, and improved nested portable folder detection.</p>
+        <p>Release 0.5.0 with Run/Stop game process tracking, official game runtime Dependencies installer, Kron4ek Wine-Staging-TkG (WoW64) support, Gamescope display-mode presets and Wayland/Flatpak fixes, DLSS preset/DLAA/indicator options, standalone FSR 4 with RDNA 3 mode and indicator, Intel XeSS upgrade, modified-setting indicators with reset to defaults, and GTK memory leak fixes.</p>
+      </description>
+    </release>
+    <release version="0.4.0" date="2026-11-04">
+      <description>
+        <p>Release 0.4.0 with game hiding and shortcut management, type-to-search in the library, and improved nested portable folder detection.</p>
       </description>
     </release>
     <release version="0.3.0" date="2026-11-02">
