@@ -791,6 +791,7 @@ pub fn lookup_umu_game(game_name: &str, exe_name: &str) -> Option<UmuEntry> {
 }
 
 /// Lookup a game in the UMU database inspecting embedded PE metadata of `exe_path` + `game_name`.
+#[allow(dead_code)]
 pub fn lookup_umu_for_exe(game_name: &str, exe_path: &Path) -> Option<UmuEntry> {
     let meta = crate::icon::extract_exe_metadata(exe_path);
     let meta_signals = meta.candidate_signals();

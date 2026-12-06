@@ -602,3 +602,189 @@ msgstr "Intel XeSS अपग्रेड"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "समर्थित गेम्स और Proton बिल्ड में बंडल किए गए Intel XeSS DLL को स्वचालित रूप से अपग्रेड करें।"
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "पिछला डिस्क स्थानांतरण बाधित हो गया था। क्या आप सत्यापित करके वहीं से जारी रखना चाहते हैं, या रद्द करके अधूरी प्रति हटाना चाहते हैं?"
+
+msgid "Available"
+msgstr "उपलब्ध"
+
+msgid "Calculating game size..."
+msgstr "गेम के आकार की गणना हो रही है..."
+
+msgid "Cancel & Clean Up"
+msgstr "रद्द करें और साफ़ करें"
+
+msgid "Cancelling..."
+msgstr "रद्द किया जा रहा है..."
+
+msgid "Cannot Move Game"
+msgstr "गेम स्थानांतरित नहीं किया जा सकता"
+
+msgid "Clean Up Copy"
+msgstr "प्रति हटाएं"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "इस गेम को स्थानांतरित करने के लिए कोई अन्य डिस्क कनेक्ट या माउंट करें।"
+
+msgid "Copying files..."
+msgstr "फ़ाइलें कॉपी हो रही हैं..."
+
+msgid "Current Disk"
+msgstr "वर्तमान डिस्क"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "क्या आप लक्ष्य डिस्क पर अधूरी प्रति हटाना चाहते हैं, या बाद में जारी रखने के लिए रखना चाहते हैं?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "अंतिम रूप दिया जा रहा है और पुरानी फ़ाइलें हटाई जा रही हैं..."
+
+msgid "Game is Running"
+msgstr "गेम चल रहा है"
+
+msgid "Incomplete Disk Move"
+msgstr "अधूरा डिस्क स्थानांतरण"
+
+msgid "Keep for Later"
+msgstr "बाद के लिए रखें"
+
+msgid "Move"
+msgstr "स्थानांतरित करें"
+
+msgid "Move Cancelled"
+msgstr "स्थानांतरण रद्द"
+
+msgid "Move Failed"
+msgstr "स्थानांतरण विफल"
+
+msgid "Move complete!"
+msgstr "स्थानांतरण पूर्ण!"
+
+msgid "Move to Another Disk"
+msgstr "दूसरी डिस्क पर ले जाएं"
+
+msgid "Moving Game"
+msgstr "गेम स्थानांतरित हो रहा है"
+
+msgid "No Other Disks Found"
+msgstr "कोई अन्य डिस्क नहीं मिली"
+
+msgid "Not enough free space on the selected disk."
+msgstr "चयनित डिस्क पर पर्याप्त खाली स्थान नहीं है।"
+
+msgid "OK"
+msgstr "ठीक है"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "दूसरी डिस्क पर ले जाने से पहले कृपया गेम बंद करें।"
+
+msgid "Required"
+msgstr "आवश्यक"
+
+msgid "Resume Move"
+msgstr "स्थानांतरण जारी रखें"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "इस गेम और इसके प्रीफ़िक्स को सुरक्षित रूप से दूसरी डिस्क पर ले जाएं।"
+
+msgid "Size"
+msgstr "आकार"
+
+msgid "Target Disk"
+msgstr "लक्ष्य डिस्क"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "जब तक सभी फ़ाइलें कॉपी और सत्यापित नहीं हो जातीं, मूल गेम में कोई बदलाव नहीं किया जाएगा।"
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "स्रोत या लक्ष्य डिस्क वर्तमान में माउंट नहीं है। जारी रखने या रद्द करने के लिए डिस्क को पुनः कनेक्ट करें और Doors खोलें।"
+
+msgid "Verifying copied files..."
+msgstr "कॉपी की गई फ़ाइलों का सत्यापन हो रहा है..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "क्या इस गेम का स्थानांतरण वहीं से जारी रखा जाए?"
+
+msgid "Resume"
+msgstr "जारी रखें"
+
+msgid "Deleting Game"
+msgstr "गेम हटाया जा रहा है"
+
+msgid "Scanning files..."
+msgstr "फ़ाइलें स्कैन हो रही हैं..."
+
+msgid "Deleting files..."
+msgstr "फ़ाइलें हटाई जा रही हैं..."
+
+msgid "Game Icon"
+msgstr "गेम आइकन"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "एक छवि (.png, .jpg, .svg, .ico) चुनें या .exe से निकालें।"
+
+msgid "Select Game Icon"
+msgstr "गेम आइकन चुनें"
+
+msgid "Images & Executables"
+msgstr "छवियाँ और निष्पादन योग्य फ़ाइलें"
+
+msgid "Images"
+msgstr "छवियाँ"
+
+msgid "Could Not Change Icon"
+msgstr "आइकन बदला नहीं जा सका"
+
+msgid "No icon found in the selected file."
+msgstr "चयनित फ़ाइल में कोई आइकन नहीं मिला।"
+
+msgid "Could not load the selected image."
+msgstr "चयनित छवि लोड नहीं की जा सकी।"
+
+msgid "Could not save the icon."
+msgstr "आइकन सहेजा नहीं जा सका।"
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "कस्टम आइकन चुनें (.png, .jpg, .svg, .ico, .exe)।"
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "स्वचालित गेम सुधार के लिए UMU डेटाबेस जांचें।"
+
+msgid "Check"
+msgstr "जांचें"
+
+msgid "Enabled"
+msgstr "सक्षम"
+
+msgid "Enable"
+msgstr "सक्षम करें"
+
+msgid "Game Fixes Found"
+msgstr "गेम सुधार मिले"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "क्या इस गेम के लिए स्वचालित UMU सुधार सक्षम करें?"
+
+msgid "No Game Fixes Found"
+msgstr "कोई गेम सुधार नहीं मिला"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "इस गेम के लिए कोई UMU सुधार नहीं मिला।"
+
+msgid "Select Shortcut"
+msgstr "शॉर्टकट चुनें"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "इस इंस्टॉलेशन के लिए कौन सा शॉर्टकट उपयोग किया जाए?"
+
+msgid "Confirm"
+msgstr "पुष्टि करें"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "कई UMU गेम सुधार मिले। किसे सक्षम किया जाए?"
+
+msgid "Checking UMU database..."
+msgstr "UMU डेटाबेस जांचा जा रहा है..."
+
+msgid "Installation Failed"
+msgstr "इंस्टॉलेशन विफल"

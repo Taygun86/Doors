@@ -314,20 +314,28 @@ fn resolve_post_install_title(
     discovered_title: Option<String>,
     main_exe: &Path,
 ) -> String {
-    if !is_generic_metadata_boilerplate(initial_name) {
-        return initial_name.to_string();
-    }
-
+    // 1. Prefer the real title created by the installer (Windows .lnk shortcut or Uninstall Registry DisplayName)
     if let Some(title) = discovered_title {
-        if !title.is_empty() && !is_generic_metadata_boilerplate(&title) {
-            return title;
+        let cleaned = clean_game_title(&title);
+        if !cleaned.is_empty() && !is_generic_metadata_boilerplate(&cleaned) {
+            return cleaned;
         }
     }
 
+    // 2. Next, prefer embedded PE metadata (ProductName / FileDescription) of the installed game executable
     if let Some(meta_title) = extract_exe_metadata(main_exe).best_title() {
-        return meta_title;
+        let cleaned = clean_game_title(&meta_title);
+        if !cleaned.is_empty() && !is_generic_metadata_boilerplate(&cleaned) {
+            return cleaned;
+        }
     }
 
+    // 3. Fall back to the pre-install name derived from the setup binary
+    if !initial_name.is_empty() && !is_generic_metadata_boilerplate(initial_name) {
+        return initial_name.to_string();
+    }
+
+    // 4. Final fallback: installed main executable filename
     main_exe
         .file_stem()
         .and_then(|s| s.to_str())
@@ -351,8 +359,8 @@ fn apply_post_install_umu(
                 cfg.umu_store = umu_store.to_string();
             }
         }
-    } else if let Some(post_match) = crate::umu::lookup_umu_for_exe(&cfg.name, &cfg.main_exe) {
-        // Pre-install setup binary was completely anonymous, so detect UMU from the installed executable
+    } else if let Some(post_match) = crate::detector::lookup_umu_for_installed_game(cfg) {
+        // Pre-install setup binary was completely anonymous, so detect UMU from the installed game container
         cfg.umu = true;
         cfg.umu_id = post_match.umu_id;
         cfg.umu_store = post_match.store;
@@ -429,11 +437,14 @@ where
             if total_bytes > 0 {
                 let ratio = (copied_bytes as f64 / total_bytes as f64).clamp(0.0, 1.0);
                 let ui_progress = 0.05 + ratio * 0.75;
-                let copied_gb = copied_bytes as f64 / (1024.0 * 1024.0 * 1024.0);
-                let total_gb = total_bytes as f64 / (1024.0 * 1024.0 * 1024.0);
                 on_progress(
                     ui_progress,
-                    format!("{} {:.2} / {:.2} GB", moving_label, copied_gb, total_gb),
+                    format!(
+                        "{} {} / {}",
+                        moving_label,
+                        crate::disks::format_size_si(copied_bytes),
+                        crate::disks::format_size_si(total_bytes)
+                    ),
                 );
             }
         }

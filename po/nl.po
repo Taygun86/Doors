@@ -602,3 +602,189 @@ msgstr "Intel XeSS-upgrade"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Meegeleverde Intel XeSS-DLL's automatisch bijwerken in ondersteunde games en Proton-builds."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Een eerdere schijfverplaatsing is onderbroken. Wilt u controleren en hervatten, of annuleren en de onvolledige kopie verwijderen?"
+
+msgid "Available"
+msgstr "Beschikbaar"
+
+msgid "Calculating game size..."
+msgstr "Spelgrootte berekenen..."
+
+msgid "Cancel & Clean Up"
+msgstr "Annuleren en opruimen"
+
+msgid "Cancelling..."
+msgstr "Annuleren..."
+
+msgid "Cannot Move Game"
+msgstr "Kan spel niet verplaatsen"
+
+msgid "Clean Up Copy"
+msgstr "Kopie opruimen"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Sluit een andere schijf aan of koppel deze aan om dit spel te verplaatsen."
+
+msgid "Copying files..."
+msgstr "Bestanden kopiëren..."
+
+msgid "Current Disk"
+msgstr "Huidige schijf"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Wilt u de onvolledige kopie op de doelschijf verwijderen of bewaren om later te hervatten?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Afronden en oude bestanden opruimen..."
+
+msgid "Game is Running"
+msgstr "Spel wordt uitgevoerd"
+
+msgid "Incomplete Disk Move"
+msgstr "Onvolledige schijfverplaatsing"
+
+msgid "Keep for Later"
+msgstr "Bewaren voor later"
+
+msgid "Move"
+msgstr "Verplaatsen"
+
+msgid "Move Cancelled"
+msgstr "Verplaatsing geannuleerd"
+
+msgid "Move Failed"
+msgstr "Verplaatsen mislukt"
+
+msgid "Move complete!"
+msgstr "Verplaatsing voltooid!"
+
+msgid "Move to Another Disk"
+msgstr "Naar andere schijf verplaatsen"
+
+msgid "Moving Game"
+msgstr "Spel verplaatsen"
+
+msgid "No Other Disks Found"
+msgstr "Geen andere schijven gevonden"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Niet genoeg vrije ruimte op de geselecteerde schijf."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Stop het spel voordat u het naar een andere schijf verplaatst."
+
+msgid "Required"
+msgstr "Vereist"
+
+msgid "Resume Move"
+msgstr "Verplaatsing hervatten"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Verplaats dit spel en zijn prefix veilig naar een andere schijf."
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "Target Disk"
+msgstr "Doelschijf"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Het originele spel wordt niet gewijzigd totdat alle bestanden zijn gekopieerd en geverifieerd."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "De bron- of doelschijf is momenteel niet aangekoppeld. Sluit de schijf opnieuw aan en heropen Doors."
+
+msgid "Verifying copied files..."
+msgstr "Gekopieerde bestanden verifiëren..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Verplaatsen van dit spel hervatten waar het was gebleven?"
+
+msgid "Resume"
+msgstr "Hervatten"
+
+msgid "Deleting Game"
+msgstr "Spel verwijderen"
+
+msgid "Scanning files..."
+msgstr "Bestanden scannen..."
+
+msgid "Deleting files..."
+msgstr "Bestanden verwijderen..."
+
+msgid "Game Icon"
+msgstr "Spelpictogram"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Kies een afbeelding (.png, .jpg, .svg, .ico) of haal er een uit een .exe."
+
+msgid "Select Game Icon"
+msgstr "Spelpictogram selecteren"
+
+msgid "Images & Executables"
+msgstr "Afbeeldingen en uitvoerbare bestanden"
+
+msgid "Images"
+msgstr "Afbeeldingen"
+
+msgid "Could Not Change Icon"
+msgstr "Kan pictogram niet wijzigen"
+
+msgid "No icon found in the selected file."
+msgstr "Geen pictogram gevonden in het geselecteerde bestand."
+
+msgid "Could not load the selected image."
+msgstr "Kan de geselecteerde afbeelding niet laden."
+
+msgid "Could not save the icon."
+msgstr "Kan het pictogram niet opslaan."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Kies een aangepast pictogram (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Controleer de UMU-database op automatische spelfixes."
+
+msgid "Check"
+msgstr "Controleren"
+
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+msgid "Enable"
+msgstr "Inschakelen"
+
+msgid "Game Fixes Found"
+msgstr "Spelfixes gevonden"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Automatische UMU-spelfixes voor dit spel inschakelen?"
+
+msgid "No Game Fixes Found"
+msgstr "Geen spelfixes gevonden"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Er zijn geen UMU-fixes gevonden voor dit spel."
+
+msgid "Select Shortcut"
+msgstr "Snelkoppeling kiezen"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Welke snelkoppeling moet voor deze installatie worden gebruikt?"
+
+msgid "Confirm"
+msgstr "Bevestigen"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Er zijn meerdere UMU-spelfixes gevonden. Welke wilt u inschakelen?"
+
+msgid "Checking UMU database..."
+msgstr "UMU-database controleren..."
+
+msgid "Installation Failed"
+msgstr "Installatie mislukt"

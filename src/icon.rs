@@ -328,27 +328,49 @@ pub fn icon_source_dimensions(path: &Path) -> Option<(u32, u32)> {
 }
 
 fn extract_best_icon_from_ico_file(ico_path: &Path) -> Option<CandidateIcon> {
-    let file = File::open(ico_path).ok()?;
-    let icon_dir = ico::IconDir::read(file).ok()?;
-    let mut best: Option<CandidateIcon> = None;
+    if let Ok(file) = File::open(ico_path) {
+        if let Ok(icon_dir) = ico::IconDir::read(file) {
+            let mut best: Option<CandidateIcon> = None;
 
-    for entry in icon_dir.entries() {
-        if let Ok(image) = entry.decode() {
-            let mut png_buf = Vec::new();
-            if image.write_png(&mut png_buf).is_ok() {
-                let cand = CandidateIcon {
-                    width: image.width(),
-                    height: image.height(),
-                    bpp: entry.bits_per_pixel(),
-                    png_bytes: png_buf,
-                };
-                if best.as_ref().map_or(true, |b| cand.score() > b.score()) {
-                    best = Some(cand);
+            for entry in icon_dir.entries() {
+                if let Ok(image) = entry.decode() {
+                    let mut png_buf = Vec::new();
+                    if image.write_png(&mut png_buf).is_ok() {
+                        let cand = CandidateIcon {
+                            width: image.width(),
+                            height: image.height(),
+                            bpp: entry.bits_per_pixel(),
+                            png_bytes: png_buf,
+                        };
+                        if best.as_ref().map_or(true, |b| cand.score() > b.score()) {
+                            best = Some(cand);
+                        }
+                    }
                 }
+            }
+            if best.is_some() {
+                return best;
             }
         }
     }
-    best
+
+    // Fallback: some games/launchers save a raw PNG file with a `.ico` extension
+    if let Ok(raw) = fs::read(ico_path) {
+        if raw.len() > 24 && &raw[0..8] == b"\x89PNG\r\n\x1a\n" {
+            let w = u32::from_be_bytes([raw[16], raw[17], raw[18], raw[19]]);
+            let h = u32::from_be_bytes([raw[20], raw[21], raw[22], raw[23]]);
+            if w > 0 && h > 0 {
+                return Some(CandidateIcon {
+                    width: w,
+                    height: h,
+                    bpp: 32,
+                    png_bytes: raw,
+                });
+            }
+        }
+    }
+
+    None
 }
 
 /// Extract an embedded `.ico` stream from a Windows Installer (`.msi` OLE2 Compound Document) if one is present.

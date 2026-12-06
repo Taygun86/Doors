@@ -602,3 +602,189 @@ msgstr "Intel XeSS 업그레이드"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "지원되는 게임 및 Proton 빌드에서 번들된 Intel XeSS DLL을 자동으로 업그레이드합니다."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "이전 디스크 이동이 중단되었습니다. 확인 후 이어서 진행하시겠습니까, 아니면 취소하고 미완료 복사본을 삭제하시겠습니까?"
+
+msgid "Available"
+msgstr "사용 가능"
+
+msgid "Calculating game size..."
+msgstr "게임 크기 계산 중..."
+
+msgid "Cancel & Clean Up"
+msgstr "취소 및 정리"
+
+msgid "Cancelling..."
+msgstr "취소 중..."
+
+msgid "Cannot Move Game"
+msgstr "게임을 이동할 수 없음"
+
+msgid "Clean Up Copy"
+msgstr "복사본 정리"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "이 게임을 이동하려면 다른 디스크를 연결하거나 마운트하세요."
+
+msgid "Copying files..."
+msgstr "파일 복사 중..."
+
+msgid "Current Disk"
+msgstr "현재 디스크"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "대상 디스크의 미완료 복사본을 삭제하시겠습니까, 아니면 나중에 이어서 하도록 유지하시겠습니까?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "마무리 및 이전 파일 정리 중..."
+
+msgid "Game is Running"
+msgstr "게임 실행 중"
+
+msgid "Incomplete Disk Move"
+msgstr "미완료된 디스크 이동"
+
+msgid "Keep for Later"
+msgstr "나중을 위해 유지"
+
+msgid "Move"
+msgstr "이동"
+
+msgid "Move Cancelled"
+msgstr "이동 취소됨"
+
+msgid "Move Failed"
+msgstr "이동 실패"
+
+msgid "Move complete!"
+msgstr "이동 완료!"
+
+msgid "Move to Another Disk"
+msgstr "다른 디스크로 이동"
+
+msgid "Moving Game"
+msgstr "게임 이동 중"
+
+msgid "No Other Disks Found"
+msgstr "다른 디스크를 찾을 수 없음"
+
+msgid "Not enough free space on the selected disk."
+msgstr "선택한 디스크에 여유 공간이 부족합니다."
+
+msgid "OK"
+msgstr "확인"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "다른 디스크로 이동하기 전에 게임을 종료해 주세요."
+
+msgid "Required"
+msgstr "필요"
+
+msgid "Resume Move"
+msgstr "이동 재개"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "이 게임과 프리픽스를 다른 디스크로 안전하게 이동합니다."
+
+msgid "Size"
+msgstr "크기"
+
+msgid "Target Disk"
+msgstr "대상 디스크"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "모든 파일이 복사되고 검증될 때까지 원본 게임은 변경되지 않습니다."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "원본 또는 대상 디스크가 마운트되어 있지 않습니다. 디스크를 다시 연결하고 Doors를 다시 열어 주세요."
+
+msgid "Verifying copied files..."
+msgstr "복사된 파일 검증 중..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "이 게임의 이동을 중단된 위치부터 이어서 진행할까요?"
+
+msgid "Resume"
+msgstr "재개"
+
+msgid "Deleting Game"
+msgstr "게임 삭제 중"
+
+msgid "Scanning files..."
+msgstr "파일 검색 중..."
+
+msgid "Deleting files..."
+msgstr "파일 삭제 중..."
+
+msgid "Game Icon"
+msgstr "게임 아이콘"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "이미지(.png, .jpg, .svg, .ico)를 선택하거나 .exe에서 추출합니다."
+
+msgid "Select Game Icon"
+msgstr "게임 아이콘 선택"
+
+msgid "Images & Executables"
+msgstr "이미지 및 실행 파일"
+
+msgid "Images"
+msgstr "이미지"
+
+msgid "Could Not Change Icon"
+msgstr "아이콘을 변경할 수 없음"
+
+msgid "No icon found in the selected file."
+msgstr "선택한 파일에서 아이콘을 찾을 수 없습니다."
+
+msgid "Could not load the selected image."
+msgstr "선택한 이미지를 불러올 수 없습니다."
+
+msgid "Could not save the icon."
+msgstr "아이콘을 저장할 수 없습니다."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "사용자 지정 아이콘 선택 (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "자동 게임 수정 사항이 있는지 UMU 데이터베이스를 확인합니다."
+
+msgid "Check"
+msgstr "확인"
+
+msgid "Enabled"
+msgstr "활성화됨"
+
+msgid "Enable"
+msgstr "활성화"
+
+msgid "Game Fixes Found"
+msgstr "게임 수정 사항을 찾았습니다"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "이 게임에 자동 UMU 수정 사항을 활성화할까요?"
+
+msgid "No Game Fixes Found"
+msgstr "게임 수정 사항을 찾을 수 없음"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "이 게임에 대한 UMU 수정 사항을 찾을 수 없습니다."
+
+msgid "Select Shortcut"
+msgstr "바로가기 선택"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "이 설치에 어떤 바로가기를 사용할까요?"
+
+msgid "Confirm"
+msgstr "확인"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "여러 개의 UMU 게임 수정 사항이 발견되었습니다. 어떤 것을 활성화할까요?"
+
+msgid "Checking UMU database..."
+msgstr "UMU 데이터베이스 확인 중..."
+
+msgid "Installation Failed"
+msgstr "설치 실패"

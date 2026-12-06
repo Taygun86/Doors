@@ -602,3 +602,189 @@ msgstr "Intel XeSS-uppgradering"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Uppgradera inbyggda Intel XeSS DLL-filer automatiskt i spel och Proton-byggen som stöds."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "En tidigare diskflytt avbröts. Vill du verifiera och fortsätta där den slutade, eller avbryta och ta bort den ofullständiga kopian?"
+
+msgid "Available"
+msgstr "Tillgängligt"
+
+msgid "Calculating game size..."
+msgstr "Beräknar spelstorlek..."
+
+msgid "Cancel & Clean Up"
+msgstr "Avbryt och rensa"
+
+msgid "Cancelling..."
+msgstr "Avbryter..."
+
+msgid "Cannot Move Game"
+msgstr "Kan inte flytta spelet"
+
+msgid "Clean Up Copy"
+msgstr "Rensa kopia"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Anslut eller montera en annan disk för att flytta detta spel."
+
+msgid "Copying files..."
+msgstr "Kopierar filer..."
+
+msgid "Current Disk"
+msgstr "Nuvarande disk"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Vill du ta bort den ofullständiga kopian på måldisken, eller behålla den för att fortsätta senare?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Slutför och rensar gamla filer..."
+
+msgid "Game is Running"
+msgstr "Spelet körs"
+
+msgid "Incomplete Disk Move"
+msgstr "Ofullständig diskflytt"
+
+msgid "Keep for Later"
+msgstr "Behåll för senare"
+
+msgid "Move"
+msgstr "Flytta"
+
+msgid "Move Cancelled"
+msgstr "Flytt avbruten"
+
+msgid "Move Failed"
+msgstr "Flytten misslyckades"
+
+msgid "Move complete!"
+msgstr "Flytten är klar!"
+
+msgid "Move to Another Disk"
+msgstr "Flytta till en annan disk"
+
+msgid "Moving Game"
+msgstr "Flyttar spel"
+
+msgid "No Other Disks Found"
+msgstr "Inga andra diskar hittades"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Inte tillräckligt med ledigt utrymme på den valda disken."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Stoppa spelet innan du flyttar det till en annan disk."
+
+msgid "Required"
+msgstr "Krävs"
+
+msgid "Resume Move"
+msgstr "Återuppta flytt"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Flytta spelet och dess prefix säkert till en annan disk."
+
+msgid "Size"
+msgstr "Storlek"
+
+msgid "Target Disk"
+msgstr "Måldisk"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Originalspelet ändras inte förrän alla filer har kopierats och verifierats."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Käll- eller måldisken är inte monterad. Anslut disken igen och öppna Doors på nytt för att fortsätta eller avbryta."
+
+msgid "Verifying copied files..."
+msgstr "Verifierar kopierade filer..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Fortsätta flytta detta spel där det slutade?"
+
+msgid "Resume"
+msgstr "Återuppta"
+
+msgid "Deleting Game"
+msgstr "Tar bort spel"
+
+msgid "Scanning files..."
+msgstr "Skannar filer..."
+
+msgid "Deleting files..."
+msgstr "Tar bort filer..."
+
+msgid "Game Icon"
+msgstr "Spelikon"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Välj en bild (.png, .jpg, .svg, .ico) eller extrahera från en .exe."
+
+msgid "Select Game Icon"
+msgstr "Välj spelikon"
+
+msgid "Images & Executables"
+msgstr "Bilder och körbara filer"
+
+msgid "Images"
+msgstr "Bilder"
+
+msgid "Could Not Change Icon"
+msgstr "Kunde inte ändra ikon"
+
+msgid "No icon found in the selected file."
+msgstr "Ingen ikon hittades i den valda filen."
+
+msgid "Could not load the selected image."
+msgstr "Kunde inte läsa in den valda bilden."
+
+msgid "Could not save the icon."
+msgstr "Kunde inte spara ikonen."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Välj en egen ikon (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Sök i UMU-databasen efter automatiska spelfixar."
+
+msgid "Check"
+msgstr "Sök"
+
+msgid "Enabled"
+msgstr "Aktiverad"
+
+msgid "Enable"
+msgstr "Aktivera"
+
+msgid "Game Fixes Found"
+msgstr "Spelfixar hittades"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Aktivera automatiska UMU-spelfixar för detta spel?"
+
+msgid "No Game Fixes Found"
+msgstr "Inga spelfixar hittades"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Inga UMU-fixar hittades för detta spel."
+
+msgid "Select Shortcut"
+msgstr "Välj genväg"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Vilken genväg ska användas för den här installationen?"
+
+msgid "Confirm"
+msgstr "Bekräfta"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Flera UMU-spelfixar hittades. Vilken ska aktiveras?"
+
+msgid "Checking UMU database..."
+msgstr "Kontrollerar UMU-databasen..."
+
+msgid "Installation Failed"
+msgstr "Installationen misslyckades"

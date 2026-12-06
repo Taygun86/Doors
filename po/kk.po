@@ -602,3 +602,189 @@ msgstr "Intel XeSS жаңартуы"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Қолдау көрсетілетін ойындар мен Proton нұсқаларында кіріктірілген Intel XeSS DLL файлдарын автоматты түрде жаңарту."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Алдыңғы дискіге көшіру үзілді. Файлдарды тексеріп жалғастырасыз ба, әлде бас тартып аяқталмаған көшірмені өшіресіз бе?"
+
+msgid "Available"
+msgstr "Қолжетімді"
+
+msgid "Calculating game size..."
+msgstr "Ойын өлшемі есептелуде..."
+
+msgid "Cancel & Clean Up"
+msgstr "Бас тарту және тазалау"
+
+msgid "Cancelling..."
+msgstr "Бас тартылуда..."
+
+msgid "Cannot Move Game"
+msgstr "Ойынды көшіру мүмкін емес"
+
+msgid "Clean Up Copy"
+msgstr "Көшірмені өшіру"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Бұл ойынды көшіру үшін басқа дискіні қосыңыз."
+
+msgid "Copying files..."
+msgstr "Файлдар көшірілуде..."
+
+msgid "Current Disk"
+msgstr "Ағымдағы диск"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Мақсатты дискідегі аяқталмаған көшірмені өшіресіз бе, әлде кейін жалғастыру үшін қалдырасыз ба?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Аяқтау және ескі файлдарды тазалау..."
+
+msgid "Game is Running"
+msgstr "Ойын іске қосулы"
+
+msgid "Incomplete Disk Move"
+msgstr "Аяқталмаған көшіру"
+
+msgid "Keep for Later"
+msgstr "Кейінге қалдыру"
+
+msgid "Move"
+msgstr "Көшіру"
+
+msgid "Move Cancelled"
+msgstr "Көшіру тоқтатылды"
+
+msgid "Move Failed"
+msgstr "Көшіру сәтсіз аяқталды"
+
+msgid "Move complete!"
+msgstr "Көшіру аяқталды!"
+
+msgid "Move to Another Disk"
+msgstr "Басқа дискіге көшіру"
+
+msgid "Moving Game"
+msgstr "Ойын көшірілуде"
+
+msgid "No Other Disks Found"
+msgstr "Басқа дискілер табылмады"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Таңдалған дискіде бос орын жеткіліксіз."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Басқа дискіге көшірмес бұрын ойынды тоқтатыңыз."
+
+msgid "Required"
+msgstr "Қажет"
+
+msgid "Resume Move"
+msgstr "Көшіруді жалғастыру"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Бұл ойынды және оның префиксін басқа дискіге қауіпсіз көшіріңіз."
+
+msgid "Size"
+msgstr "Өлшемі"
+
+msgid "Target Disk"
+msgstr "Мақсатты диск"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Барлық файлдар көшіріліп тексерілгенше бастапқы ойын өзгертілмейді."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Бастапқы немесе мақсатты диск қосылмаған. Жалғастыру немесе бас тарту үшін дискіні қайта қосып Doors-ты ашыңыз."
+
+msgid "Verifying copied files..."
+msgstr "Көшірілген файлдар тексерілуде..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Бұл ойынды көшіруді тоқтаған жерінен жалғастыру керек пе?"
+
+msgid "Resume"
+msgstr "Жалғастыру"
+
+msgid "Deleting Game"
+msgstr "Ойын өшірілуде"
+
+msgid "Scanning files..."
+msgstr "Файлдар тексерілуде..."
+
+msgid "Deleting files..."
+msgstr "Файлдар өшірілуде..."
+
+msgid "Game Icon"
+msgstr "Ойын белгішесі"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Суретті (.png, .jpg, .svg, .ico) таңдаңыз немесе .exe файлынан алыңыз."
+
+msgid "Select Game Icon"
+msgstr "Ойын белгішесін таңдау"
+
+msgid "Images & Executables"
+msgstr "Суреттер және орындалатын файлдар"
+
+msgid "Images"
+msgstr "Суреттер"
+
+msgid "Could Not Change Icon"
+msgstr "Белгішені өзгерту мүмкін болмады"
+
+msgid "No icon found in the selected file."
+msgstr "Таңдалған файлда белгіше табылмады."
+
+msgid "Could not load the selected image."
+msgstr "Таңдалған суретті жүктеу мүмкін болмады."
+
+msgid "Could not save the icon."
+msgstr "Белгішені сақтау мүмкін болмады."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Арнайы белгіше таңдаңыз (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Автоматты ойын түзетулері үшін UMU дерекқорын тексеру."
+
+msgid "Check"
+msgstr "Тексеру"
+
+msgid "Enabled"
+msgstr "Қосулы"
+
+msgid "Enable"
+msgstr "Қосу"
+
+msgid "Game Fixes Found"
+msgstr "Ойын түзетулері табылды"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Бұл ойын үшін автоматты UMU түзетулерін қосу керек пе?"
+
+msgid "No Game Fixes Found"
+msgstr "Ойын түзетулері табылмады"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Бұл ойын үшін UMU түзетулері табылмады."
+
+msgid "Select Shortcut"
+msgstr "Таңбашаны таңдау"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Бұл орнату үшін қай таңбаша қолданылуы керек?"
+
+msgid "Confirm"
+msgstr "Растау"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Бірнеше UMU ойын түзетуі табылды. Қайсысын қосу керек?"
+
+msgid "Checking UMU database..."
+msgstr "UMU дерекқоры тексерілуде..."
+
+msgid "Installation Failed"
+msgstr "Орнату сәтсіз аяқталды"

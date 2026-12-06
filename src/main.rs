@@ -4,6 +4,7 @@ mod disks;
 mod i18n;
 mod icon;
 mod installer;
+mod mover;
 mod proton;
 mod proton_manager;
 mod runtimes;
@@ -82,6 +83,11 @@ mod tests {
         );
         assert_eq!(clean_game_title("Space_Quest_2_1.4.0"), "Space Quest 2");
         assert_eq!(clean_game_title("İzmir_Yarış_setup"), "İzmir Yarış");
+        assert_eq!(
+            clean_game_title("Sample Adventure Windows Setup"),
+            "Sample Adventure"
+        );
+        assert_eq!(clean_game_title("Windows Simulator"), "Windows Simulator");
         assert_eq!(
             sanitize_folder_name("Nebula Odyssey: Horizon"),
             "Nebula Odyssey - Horizon"

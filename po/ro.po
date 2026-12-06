@@ -602,3 +602,189 @@ msgstr "Actualizare Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Actualizează automat bibliotecile DLL Intel XeSS incluse în jocurile și versiunile Proton acceptate."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "O mutare anterioară pe alt disc a fost întreruptă. Doriți să verificați și să continuați, sau să anulați și să ștergeți copia incompletă?"
+
+msgid "Available"
+msgstr "Disponibil"
+
+msgid "Calculating game size..."
+msgstr "Se calculează dimensiunea jocului..."
+
+msgid "Cancel & Clean Up"
+msgstr "Anulează și curăță"
+
+msgid "Cancelling..."
+msgstr "Se anulează..."
+
+msgid "Cannot Move Game"
+msgstr "Jocul nu poate fi mutat"
+
+msgid "Clean Up Copy"
+msgstr "Curăță copia"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Conectați sau montați un alt disc pentru a muta acest joc."
+
+msgid "Copying files..."
+msgstr "Se copiază fișierele..."
+
+msgid "Current Disk"
+msgstr "Discul curent"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Doriți să ștergeți copia incompletă de pe discul țintă sau să o păstrați pentru a continua mai târziu?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Se finalizează și se șterg fișierele vechi..."
+
+msgid "Game is Running"
+msgstr "Jocul rulează"
+
+msgid "Incomplete Disk Move"
+msgstr "Mutare incompletă pe disc"
+
+msgid "Keep for Later"
+msgstr "Păstrează pentru mai târziu"
+
+msgid "Move"
+msgstr "Mută"
+
+msgid "Move Cancelled"
+msgstr "Mutare anulată"
+
+msgid "Move Failed"
+msgstr "Mutarea a eșuat"
+
+msgid "Move complete!"
+msgstr "Mutare finalizată!"
+
+msgid "Move to Another Disk"
+msgstr "Mută pe alt disc"
+
+msgid "Moving Game"
+msgstr "Se mută jocul"
+
+msgid "No Other Disks Found"
+msgstr "Nu s-au găsit alte discuri"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Nu există suficient spațiu liber pe discul selectat."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Opriți jocul înainte de a-l muta pe un alt disc."
+
+msgid "Required"
+msgstr "Necesar"
+
+msgid "Resume Move"
+msgstr "Continuă mutarea"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Mutați în siguranță acest joc și prefixul său pe un alt disc."
+
+msgid "Size"
+msgstr "Dimensiune"
+
+msgid "Target Disk"
+msgstr "Disc țintă"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Jocul original nu va fi modificat până când toate fișierele nu sunt copiate și verificate."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Discul sursă sau țintă nu este montat. Reconectați discul și redeschideți Doors pentru a continua sau anula."
+
+msgid "Verifying copied files..."
+msgstr "Se verifică fișierele copiate..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Continuați mutarea acestui joc de unde a rămas?"
+
+msgid "Resume"
+msgstr "Continuă"
+
+msgid "Deleting Game"
+msgstr "Se șterge jocul"
+
+msgid "Scanning files..."
+msgstr "Se scanează fișierele..."
+
+msgid "Deleting files..."
+msgstr "Se șterg fișierele..."
+
+msgid "Game Icon"
+msgstr "Pictograma jocului"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Alegeți o imagine (.png, .jpg, .svg, .ico) sau extrageți dintr-un .exe."
+
+msgid "Select Game Icon"
+msgstr "Selectați pictograma jocului"
+
+msgid "Images & Executables"
+msgstr "Imagini și executabile"
+
+msgid "Images"
+msgstr "Imagini"
+
+msgid "Could Not Change Icon"
+msgstr "Nu s-a putut schimba pictograma"
+
+msgid "No icon found in the selected file."
+msgstr "Nu s-a găsit nicio pictogramă în fișierul selectat."
+
+msgid "Could not load the selected image."
+msgstr "Nu s-a putut încărca imaginea selectată."
+
+msgid "Could not save the icon."
+msgstr "Nu s-a putut salva pictograma."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Alegeți o pictogramă personalizată (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Verificați baza de date UMU pentru corecții automate."
+
+msgid "Check"
+msgstr "Verifică"
+
+msgid "Enabled"
+msgstr "Activat"
+
+msgid "Enable"
+msgstr "Activează"
+
+msgid "Game Fixes Found"
+msgstr "Corecții găsite"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Activați corecțiile automate UMU pentru acest joc?"
+
+msgid "No Game Fixes Found"
+msgstr "Nu s-au găsit corecții"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Nu au fost găsite corecții UMU pentru acest joc."
+
+msgid "Select Shortcut"
+msgstr "Selectați comanda rapidă"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Ce comandă rapidă să fie folosită pentru această instalare?"
+
+msgid "Confirm"
+msgstr "Confirmă"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Au fost găsite mai multe corecții UMU. Pe care doriți să o activați?"
+
+msgid "Checking UMU database..."
+msgstr "Se verifică baza de date UMU..."
+
+msgid "Installation Failed"
+msgstr "Instalarea a eșuat"

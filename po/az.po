@@ -602,3 +602,189 @@ msgstr "Intel XeSS Yüksəltməsi"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Dəstəklənən oyunlarda və Proton buraxılışlarında daxili Intel XeSS DLL-lərini avtomatik yeniləyin."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Əvvəlki disk köçürməsi yarımçıq qalıb. Faylları yoxlayıb qaldığı yerdən davam etmək, yoxsa ləğv edib yarımçıq nüsxəni silmək istəyirsiniz?"
+
+msgid "Available"
+msgstr "Mövcud"
+
+msgid "Calculating game size..."
+msgstr "Oyunun ölçüsü hesablanır..."
+
+msgid "Cancel & Clean Up"
+msgstr "Ləğv et və təmizlə"
+
+msgid "Cancelling..."
+msgstr "Ləğv edilir..."
+
+msgid "Cannot Move Game"
+msgstr "Oyunu köçürmək mümkün deyil"
+
+msgid "Clean Up Copy"
+msgstr "Nüsxəni təmizlə"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Bu oyunu köçürmək üçün başqa bir disk qoşun."
+
+msgid "Copying files..."
+msgstr "Fayllar köçürülür..."
+
+msgid "Current Disk"
+msgstr "Cari disk"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Hədəf diskdəki yarımçıq nüsxəni silmək, yoxsa sonra davam etmək üçün saxlamaq istəyirsiniz?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Tamamlanır və köhnə fayllar silinir..."
+
+msgid "Game is Running"
+msgstr "Oyun işləyir"
+
+msgid "Incomplete Disk Move"
+msgstr "Yarımçıq disk köçürməsi"
+
+msgid "Keep for Later"
+msgstr "Sonra üçün saxla"
+
+msgid "Move"
+msgstr "Köçür"
+
+msgid "Move Cancelled"
+msgstr "Köçürmə ləğv edildi"
+
+msgid "Move Failed"
+msgstr "Köçürmə uğursuz oldu"
+
+msgid "Move complete!"
+msgstr "Köçürmə tamamlandı!"
+
+msgid "Move to Another Disk"
+msgstr "Başqa diskə köçür"
+
+msgid "Moving Game"
+msgstr "Oyun köçürülür"
+
+msgid "No Other Disks Found"
+msgstr "Başqa disk tapılmadı"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Seçilmiş diskdə kifayət qədər boş yer yoxdur."
+
+msgid "OK"
+msgstr "Oldu"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Oyunu başqa diskə köçürməzdən əvvəl dayandırın."
+
+msgid "Required"
+msgstr "Tələb olunan"
+
+msgid "Resume Move"
+msgstr "Köçürməyə davam et"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Bu oyunu və prefiksini təhlükəsiz şəkildə başqa diskə köçürün."
+
+msgid "Size"
+msgstr "Ölçü"
+
+msgid "Target Disk"
+msgstr "Hədəf disk"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Bütün fayllar köçürülüb yoxlanılana qədər orijinal oyuna toxunulmur."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Mənbə və ya hədəf disk qoşulu deyil. Davam etmək və ya ləğv etmək üçün diski yenidən qoşub Doors-u açın."
+
+msgid "Verifying copied files..."
+msgstr "Köçürülən fayllar yoxlanılır..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Bu oyunun köçürülməsinə qaldığı yerdən davam edilsin?"
+
+msgid "Resume"
+msgstr "Davam et"
+
+msgid "Deleting Game"
+msgstr "Oyun silinir"
+
+msgid "Scanning files..."
+msgstr "Fayllar yoxlanılır..."
+
+msgid "Deleting files..."
+msgstr "Fayllar silinir..."
+
+msgid "Game Icon"
+msgstr "Oyun ikonu"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Şəkil (.png, .jpg, .svg, .ico) seçin və ya .exe faylından çıxarın."
+
+msgid "Select Game Icon"
+msgstr "Oyun ikonunu seçin"
+
+msgid "Images & Executables"
+msgstr "Şəkillər və icra faylları"
+
+msgid "Images"
+msgstr "Şəkillər"
+
+msgid "Could Not Change Icon"
+msgstr "İkon dəyişdirilə bilmədi"
+
+msgid "No icon found in the selected file."
+msgstr "Seçilmiş faylda ikon tapılmadı."
+
+msgid "Could not load the selected image."
+msgstr "Seçilmiş şəkil yüklənə bilmədi."
+
+msgid "Could not save the icon."
+msgstr "İkon yadda saxlanıla bilmədi."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Fərdi ikon seçin (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Avtomatik oyun düzəlişləri üçün UMU bazasını yoxlayın."
+
+msgid "Check"
+msgstr "Yoxla"
+
+msgid "Enabled"
+msgstr "Aktivdir"
+
+msgid "Enable"
+msgstr "Aktiv et"
+
+msgid "Game Fixes Found"
+msgstr "Oyun düzəlişləri tapıldı"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Bu oyun üçün avtomatik UMU düzəlişləri aktiv edilsin?"
+
+msgid "No Game Fixes Found"
+msgstr "Oyun düzəlişi tapılmadı"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Bu oyun üçün UMU düzəlişi tapılmadı."
+
+msgid "Select Shortcut"
+msgstr "Qısayol seçin"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Bu quraşdırma üçün hansı qısayol istifadə edilsin?"
+
+msgid "Confirm"
+msgstr "Təsdiqlə"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Birdən çox UMU oyun düzəlişi tapıldı. Hansı aktiv edilsin?"
+
+msgid "Checking UMU database..."
+msgstr "UMU bazası yoxlanılır..."
+
+msgid "Installation Failed"
+msgstr "Quraşdırma uğursuz oldu"

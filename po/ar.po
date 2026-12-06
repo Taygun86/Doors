@@ -602,3 +602,189 @@ msgstr "ترقية Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "ترقية مكتبات Intel XeSS المدمجة تلقائيًا في الألعاب وإصدارات Proton المدعومة."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "تمت مقاطعة عملية نقل قرص سابقة. هل تريد التحقق والمتابعة من حيث توقفت، أم الإلغاء وحذف النسخة غير المكتملة؟"
+
+msgid "Available"
+msgstr "المتاح"
+
+msgid "Calculating game size..."
+msgstr "جارٍ حساب حجم اللعبة..."
+
+msgid "Cancel & Clean Up"
+msgstr "إلغاء وتنظيف"
+
+msgid "Cancelling..."
+msgstr "جارٍ الإلغاء..."
+
+msgid "Cannot Move Game"
+msgstr "لا يمكن نقل اللعبة"
+
+msgid "Clean Up Copy"
+msgstr "حذف النسخة"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "قم بتوصيل أو تركيب قرص آخر لنقل هذه اللعبة."
+
+msgid "Copying files..."
+msgstr "جارٍ نسخ الملفات..."
+
+msgid "Current Disk"
+msgstr "القرص الحالي"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "هل تريد إزالة النسخة غير المكتملة على القرص الهدف أم الاحتفاظ بها للمتابعة لاحقاً؟"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "جارٍ الإنهاء وتنظيف الملفات القديمة..."
+
+msgid "Game is Running"
+msgstr "اللعبة قيد التشغيل"
+
+msgid "Incomplete Disk Move"
+msgstr "نقل قرص غير مكتمل"
+
+msgid "Keep for Later"
+msgstr "الاحتفاظ لاحقاً"
+
+msgid "Move"
+msgstr "نقل"
+
+msgid "Move Cancelled"
+msgstr "تم إلغاء النقل"
+
+msgid "Move Failed"
+msgstr "فشل النقل"
+
+msgid "Move complete!"
+msgstr "اكتمل النقل!"
+
+msgid "Move to Another Disk"
+msgstr "نقل إلى قرص آخر"
+
+msgid "Moving Game"
+msgstr "جارٍ نقل اللعبة"
+
+msgid "No Other Disks Found"
+msgstr "لم يتم العثور على أقراص أخرى"
+
+msgid "Not enough free space on the selected disk."
+msgstr "لا توجد مساحة فارغة كافية على القرص المحدد."
+
+msgid "OK"
+msgstr "حسناً"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "يرجى إيقاف اللعبة قبل نقلها إلى قرص آخر."
+
+msgid "Required"
+msgstr "المطلوب"
+
+msgid "Resume Move"
+msgstr "متابعة النقل"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "انقل هذه اللعبة وبادئتها بأمان إلى قرص آخر."
+
+msgid "Size"
+msgstr "الحجم"
+
+msgid "Target Disk"
+msgstr "القرص الهدف"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "لن يتم تعديل اللعبة الأصلية حتى يتم نسخ جميع الملفات والتحقق منها."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "القرص المصدر أو الهدف غير متصل حالياً. أعد توصيله وأعد فتح Doors للمتابعة أو الإلغاء."
+
+msgid "Verifying copied files..."
+msgstr "جارٍ التحقق من الملفات المنسوخة..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "هل تريد متابعة نقل هذه اللعبة من حيث توقفت؟"
+
+msgid "Resume"
+msgstr "متابعة"
+
+msgid "Deleting Game"
+msgstr "جارٍ حذف اللعبة"
+
+msgid "Scanning files..."
+msgstr "جارٍ فحص الملفات..."
+
+msgid "Deleting files..."
+msgstr "جارٍ حذف الملفات..."
+
+msgid "Game Icon"
+msgstr "أيقونة اللعبة"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "اختر صورة (.png, .jpg, .svg, .ico) أو استخرجها من ملف .exe."
+
+msgid "Select Game Icon"
+msgstr "اختر أيقونة اللعبة"
+
+msgid "Images & Executables"
+msgstr "الصور والملفات التنفيذية"
+
+msgid "Images"
+msgstr "الصور"
+
+msgid "Could Not Change Icon"
+msgstr "تعذر تغيير الأيقونة"
+
+msgid "No icon found in the selected file."
+msgstr "لم يتم العثور على أيقونة في الملف المحدد."
+
+msgid "Could not load the selected image."
+msgstr "تعذر تحميل الصورة المحددة."
+
+msgid "Could not save the icon."
+msgstr "تعذر حفظ الأيقونة."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "اختر أيقونة مخصصة (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "افحص قاعدة بيانات UMU بحثاً عن إصلاحات تلقائية للعبة."
+
+msgid "Check"
+msgstr "فحص"
+
+msgid "Enabled"
+msgstr "مفعّل"
+
+msgid "Enable"
+msgstr "تفعيل"
+
+msgid "Game Fixes Found"
+msgstr "تم العثور على إصلاحات للعبة"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "هل تريد تفعيل إصلاحات UMU التلقائية لهذه اللعبة؟"
+
+msgid "No Game Fixes Found"
+msgstr "لم يتم العثور على إصلاحات"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "لم يتم العثور على إصلاحات UMU لهذه اللعبة."
+
+msgid "Select Shortcut"
+msgstr "اختر الاختصار"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "أي اختصار يجب استخدامه لهذا التثبيت؟"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "تم العثور على عدة إصلاحات UMU. أيها تريد تفعيله؟"
+
+msgid "Checking UMU database..."
+msgstr "جارٍ فحص قاعدة بيانات UMU..."
+
+msgid "Installation Failed"
+msgstr "فشل التثبيت"

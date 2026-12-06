@@ -566,3 +566,189 @@ msgstr "Intel XeSS Yükseltmesi"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Desteklenen oyunlarda ve Proton sürümlerinde dahili Intel XeSS DLL dosyalarını otomatik yükseltir."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Önceki bir disk taşıma işlemi yarım kaldı. Dosyaları doğrulayıp kaldığı yerden devam etmek mi, yoksa iptal edip yarım kalan kopyayı silmek mi istersiniz?"
+
+msgid "Available"
+msgstr "Mevcut"
+
+msgid "Calculating game size..."
+msgstr "Oyun boyutu hesaplanıyor..."
+
+msgid "Cancel & Clean Up"
+msgstr "İptal Et ve Temizle"
+
+msgid "Cancelling..."
+msgstr "İptal ediliyor..."
+
+msgid "Cannot Move Game"
+msgstr "Oyun Taşınamıyor"
+
+msgid "Clean Up Copy"
+msgstr "Kopyayı Temizle"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Bu oyunu taşımak için başka bir disk bağlayın veya sisteme takın."
+
+msgid "Copying files..."
+msgstr "Dosyalar kopyalanıyor..."
+
+msgid "Current Disk"
+msgstr "Mevcut Disk"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Hedef diskteki yarım kalan kopyayı silmek mi, yoksa daha sonra devam etmek için saklamak mı istersiniz?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Tamamlanıyor ve eski dosyalar temizleniyor..."
+
+msgid "Game is Running"
+msgstr "Oyun Çalışıyor"
+
+msgid "Incomplete Disk Move"
+msgstr "Yarım Kalan Disk Taşıma"
+
+msgid "Keep for Later"
+msgstr "Sonra İçin Sakla"
+
+msgid "Move"
+msgstr "Taşı"
+
+msgid "Move Cancelled"
+msgstr "Taşıma İptal Edildi"
+
+msgid "Move Failed"
+msgstr "Taşıma Başarısız"
+
+msgid "Move complete!"
+msgstr "Taşıma tamamlandı!"
+
+msgid "Move to Another Disk"
+msgstr "Başka Diske Taşı"
+
+msgid "Moving Game"
+msgstr "Oyun Taşınıyor"
+
+msgid "No Other Disks Found"
+msgstr "Başka Disk Bulunamadı"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Seçilen diskte yeterli boş alan yok."
+
+msgid "OK"
+msgstr "Tamam"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Oyunu başka bir diske taşımadan önce lütfen durdurun."
+
+msgid "Required"
+msgstr "Gerekli"
+
+msgid "Resume Move"
+msgstr "Taşımaya Devam Et"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Bu oyunu ve prefix klasörünü güvenle başka bir diske taşıyın."
+
+msgid "Size"
+msgstr "Boyut"
+
+msgid "Target Disk"
+msgstr "Hedef Disk"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Tüm dosyalar kopyalanıp doğrulanana kadar orijinal oyuna dokunulmaz."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Kaynak veya hedef disk şu anda bağlı değil. Devam etmek veya iptal etmek için diski tekrar bağlayıp Doors'u yeniden açın."
+
+msgid "Verifying copied files..."
+msgstr "Kopyalanan dosyalar doğrulanıyor..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Bu oyunu kaldığı yerden taşımaya devam edilsin mi?"
+
+msgid "Resume"
+msgstr "Devam Et"
+
+msgid "Deleting Game"
+msgstr "Oyun Siliniyor"
+
+msgid "Scanning files..."
+msgstr "Dosyalar taranıyor..."
+
+msgid "Deleting files..."
+msgstr "Dosyalar siliniyor..."
+
+msgid "Game Icon"
+msgstr "Oyun İkonu"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Bir görsel (.png, .jpg, .svg, .ico) seçin veya bir .exe dosyasından ayıklayın."
+
+msgid "Select Game Icon"
+msgstr "Oyun İkonu Seç"
+
+msgid "Images & Executables"
+msgstr "Görseller ve Çalıştırılabilirler"
+
+msgid "Images"
+msgstr "Görseller"
+
+msgid "Could Not Change Icon"
+msgstr "İkon Değiştirilemedi"
+
+msgid "No icon found in the selected file."
+msgstr "Seçilen dosyada ikon bulunamadı."
+
+msgid "Could not load the selected image."
+msgstr "Seçilen görsel yüklenemedi."
+
+msgid "Could not save the icon."
+msgstr "İkon kaydedilemedi."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Özel bir ikon seçin (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Otomatik oyun düzeltmeleri için UMU veritabanını denetleyin."
+
+msgid "Check"
+msgstr "Denetle"
+
+msgid "Enabled"
+msgstr "Etkin"
+
+msgid "Enable"
+msgstr "Etkinleştir"
+
+msgid "Game Fixes Found"
+msgstr "Oyun Düzeltmesi Bulundu"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Bu oyun için otomatik UMU düzeltmeleri etkinleştirilsin mi?"
+
+msgid "No Game Fixes Found"
+msgstr "Oyun Düzeltmesi Bulunamadı"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Bu oyun için UMU düzeltmesi bulunamadı."
+
+msgid "Select Shortcut"
+msgstr "Kısayol Seçin"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Bu kurulum için hangi kısayol kullanılsın?"
+
+msgid "Confirm"
+msgstr "Onayla"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Birden fazla UMU düzeltmesi bulundu. Hangisi etkinleştirilsin?"
+
+msgid "Checking UMU database..."
+msgstr "UMU veritabanı denetleniyor..."
+
+msgid "Installation Failed"
+msgstr "Kurulum Başarısız"

@@ -602,3 +602,189 @@ msgstr "Peningkatan Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Tingkatkan otomatis DLL Intel XeSS bawaan di game dan build Proton yang didukung."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Pemindahan disk sebelumnya terhenti. Apakah Anda ingin memverifikasi dan melanjutkan, atau membatalkan dan menghapus salinan yang belum selesai?"
+
+msgid "Available"
+msgstr "Tersedia"
+
+msgid "Calculating game size..."
+msgstr "Menghitung ukuran game..."
+
+msgid "Cancel & Clean Up"
+msgstr "Batal & Bersihkan"
+
+msgid "Cancelling..."
+msgstr "Membatalkan..."
+
+msgid "Cannot Move Game"
+msgstr "Tidak Dapat Memindahkan Game"
+
+msgid "Clean Up Copy"
+msgstr "Bersihkan Salinan"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Hubungkan atau pasang disk lain untuk memindahkan game ini."
+
+msgid "Copying files..."
+msgstr "Menyalin file..."
+
+msgid "Current Disk"
+msgstr "Disk Saat Ini"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Apakah Anda ingin menghapus salinan yang belum selesai di disk tujuan, atau menyimpannya untuk dilanjutkan nanti?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Menyelesaikan dan membersihkan file lama..."
+
+msgid "Game is Running"
+msgstr "Game Sedang Berjalan"
+
+msgid "Incomplete Disk Move"
+msgstr "Pemindahan Disk Belum Selesai"
+
+msgid "Keep for Later"
+msgstr "Simpan untuk Nanti"
+
+msgid "Move"
+msgstr "Pindahkan"
+
+msgid "Move Cancelled"
+msgstr "Pemindahan Dibatalkan"
+
+msgid "Move Failed"
+msgstr "Pemindahan Gagal"
+
+msgid "Move complete!"
+msgstr "Pemindahan selesai!"
+
+msgid "Move to Another Disk"
+msgstr "Pindahkan ke Disk Lain"
+
+msgid "Moving Game"
+msgstr "Memindahkan Game"
+
+msgid "No Other Disks Found"
+msgstr "Tidak Ada Disk Lain Ditemukan"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Ruang kosong tidak mencukupi pada disk yang dipilih."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Hentikan game sebelum memindahkannya ke disk lain."
+
+msgid "Required"
+msgstr "Diperlukan"
+
+msgid "Resume Move"
+msgstr "Lanjutkan Pemindahan"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Pindahkan game ini beserta prefix-nya dengan aman ke disk lain."
+
+msgid "Size"
+msgstr "Ukuran"
+
+msgid "Target Disk"
+msgstr "Disk Tujuan"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Game asli tidak akan diubah hingga semua file selesai disalin dan diverifikasi."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Disk sumber atau tujuan saat ini tidak terpasang. Hubungkan kembali disk dan buka ulang Doors."
+
+msgid "Verifying copied files..."
+msgstr "Memverifikasi file yang disalin..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Lanjutkan pemindahan game ini dari bagian terakhir?"
+
+msgid "Resume"
+msgstr "Lanjutkan"
+
+msgid "Deleting Game"
+msgstr "Menghapus Game"
+
+msgid "Scanning files..."
+msgstr "Memindai file..."
+
+msgid "Deleting files..."
+msgstr "Menghapus file..."
+
+msgid "Game Icon"
+msgstr "Ikon Game"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Pilih gambar (.png, .jpg, .svg, .ico) atau ekstrak dari .exe."
+
+msgid "Select Game Icon"
+msgstr "Pilih Ikon Game"
+
+msgid "Images & Executables"
+msgstr "Gambar & File Eksekusi"
+
+msgid "Images"
+msgstr "Gambar"
+
+msgid "Could Not Change Icon"
+msgstr "Tidak Dapat Mengubah Ikon"
+
+msgid "No icon found in the selected file."
+msgstr "Tidak ada ikon ditemukan di file yang dipilih."
+
+msgid "Could not load the selected image."
+msgstr "Tidak dapat memuat gambar yang dipilih."
+
+msgid "Could not save the icon."
+msgstr "Tidak dapat menyimpan ikon."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Pilih ikon khusus (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Periksa basis data UMU untuk perbaikan game otomatis."
+
+msgid "Check"
+msgstr "Periksa"
+
+msgid "Enabled"
+msgstr "Aktif"
+
+msgid "Enable"
+msgstr "Aktifkan"
+
+msgid "Game Fixes Found"
+msgstr "Perbaikan Game Ditemukan"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Aktifkan perbaikan game UMU otomatis untuk game ini?"
+
+msgid "No Game Fixes Found"
+msgstr "Tidak Ada Perbaikan Ditemukan"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Tidak ada perbaikan UMU yang ditemukan untuk game ini."
+
+msgid "Select Shortcut"
+msgstr "Pilih Pintasan"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Pintasan mana yang harus digunakan untuk instalasi ini?"
+
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Beberapa perbaikan game UMU ditemukan. Mana yang ingin diaktifkan?"
+
+msgid "Checking UMU database..."
+msgstr "Memeriksa basis data UMU..."
+
+msgid "Installation Failed"
+msgstr "Instalasi Gagal"

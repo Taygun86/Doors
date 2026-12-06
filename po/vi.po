@@ -602,3 +602,189 @@ msgstr "Nâng cấp Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Tự động nâng cấp các tệp DLL Intel XeSS đi kèm trong các trò chơi và bản dựng Proton được hỗ trợ."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Quá trình di chuyển đĩa trước đó đã bị gián đoạn. Bạn muốn kiểm tra và tiếp tục, hay hủy và xóa bản sao chưa hoàn tất?"
+
+msgid "Available"
+msgstr "Khả dụng"
+
+msgid "Calculating game size..."
+msgstr "Đang tính dung lượng trò chơi..."
+
+msgid "Cancel & Clean Up"
+msgstr "Hủy & Dọn dẹp"
+
+msgid "Cancelling..."
+msgstr "Đang hủy..."
+
+msgid "Cannot Move Game"
+msgstr "Không thể di chuyển trò chơi"
+
+msgid "Clean Up Copy"
+msgstr "Xóa bản sao"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Kết nối hoặc gắn ổ đĩa khác để di chuyển trò chơi này."
+
+msgid "Copying files..."
+msgstr "Đang sao chép tệp..."
+
+msgid "Current Disk"
+msgstr "Ổ đĩa hiện tại"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Bạn muốn xóa bản sao chưa hoàn tất trên ổ đĩa đích hay giữ lại để tiếp tục sau?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Đang hoàn tất và dọn dẹp tệp cũ..."
+
+msgid "Game is Running"
+msgstr "Trò chơi đang chạy"
+
+msgid "Incomplete Disk Move"
+msgstr "Di chuyển đĩa chưa hoàn tất"
+
+msgid "Keep for Later"
+msgstr "Giữ lại để tiếp tục sau"
+
+msgid "Move"
+msgstr "Di chuyển"
+
+msgid "Move Cancelled"
+msgstr "Đã hủy di chuyển"
+
+msgid "Move Failed"
+msgstr "Di chuyển thất bại"
+
+msgid "Move complete!"
+msgstr "Di chuyển hoàn tất!"
+
+msgid "Move to Another Disk"
+msgstr "Di chuyển sang ổ đĩa khác"
+
+msgid "Moving Game"
+msgstr "Đang di chuyển trò chơi"
+
+msgid "No Other Disks Found"
+msgstr "Không tìm thấy ổ đĩa nào khác"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Không đủ dung lượng trống trên ổ đĩa đã chọn."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Vui lòng dừng trò chơi trước khi di chuyển sang ổ đĩa khác."
+
+msgid "Required"
+msgstr "Cần thiết"
+
+msgid "Resume Move"
+msgstr "Tiếp tục di chuyển"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Di chuyển an toàn trò chơi này và prefix của nó sang ổ đĩa khác."
+
+msgid "Size"
+msgstr "Dung lượng"
+
+msgid "Target Disk"
+msgstr "Ổ đĩa đích"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Trò chơi gốc sẽ không bị thay đổi cho đến khi tất cả tệp được sao chép và xác minh."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Ổ đĩa nguồn hoặc đích hiện chưa được gắn. Vui lòng kết nối lại ổ đĩa và mở lại Doors."
+
+msgid "Verifying copied files..."
+msgstr "Đang xác minh các tệp đã sao chép..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Tiếp tục di chuyển trò chơi này từ chỗ đã dừng?"
+
+msgid "Resume"
+msgstr "Tiếp tục"
+
+msgid "Deleting Game"
+msgstr "Đang xóa trò chơi"
+
+msgid "Scanning files..."
+msgstr "Đang quét tệp..."
+
+msgid "Deleting files..."
+msgstr "Đang xóa tệp..."
+
+msgid "Game Icon"
+msgstr "Biểu tượng trò chơi"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Chọn hình ảnh (.png, .jpg, .svg, .ico) hoặc trích xuất từ tệp .exe."
+
+msgid "Select Game Icon"
+msgstr "Chọn biểu tượng trò chơi"
+
+msgid "Images & Executables"
+msgstr "Hình ảnh & Tệp thực thi"
+
+msgid "Images"
+msgstr "Hình ảnh"
+
+msgid "Could Not Change Icon"
+msgstr "Không thể đổi biểu tượng"
+
+msgid "No icon found in the selected file."
+msgstr "Không tìm thấy biểu tượng trong tệp đã chọn."
+
+msgid "Could not load the selected image."
+msgstr "Không thể tải hình ảnh đã chọn."
+
+msgid "Could not save the icon."
+msgstr "Không thể lưu biểu tượng."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Chọn biểu tượng tùy chỉnh (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Kiểm tra cơ sở dữ liệu UMU để tìm bản sửa lỗi tự động."
+
+msgid "Check"
+msgstr "Kiểm tra"
+
+msgid "Enabled"
+msgstr "Đã bật"
+
+msgid "Enable"
+msgstr "Bật"
+
+msgid "Game Fixes Found"
+msgstr "Đã tìm thấy bản sửa lỗi"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Bật bản sửa lỗi UMU tự động cho trò chơi này?"
+
+msgid "No Game Fixes Found"
+msgstr "Không tìm thấy bản sửa lỗi"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Không tìm thấy bản sửa lỗi UMU nào cho trò chơi này."
+
+msgid "Select Shortcut"
+msgstr "Chọn lối tắt"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Nên sử dụng lối tắt nào cho bản cài đặt này?"
+
+msgid "Confirm"
+msgstr "Xác nhận"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Tìm thấy nhiều bản sửa lỗi UMU. Bạn muốn bật bản nào?"
+
+msgid "Checking UMU database..."
+msgstr "Đang kiểm tra cơ sở dữ liệu UMU..."
+
+msgid "Installation Failed"
+msgstr "Cài đặt thất bại"

@@ -602,3 +602,189 @@ msgstr "Intel XeSS 升级"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "在受支持的游戏和 Proton 版本中自动升级内置的 Intel XeSS DLL。"
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "先前的磁盘移动已中断。您想校验并从中断处继续，还是取消并删除未完成的副本？"
+
+msgid "Available"
+msgstr "可用"
+
+msgid "Calculating game size..."
+msgstr "正在计算游戏大小..."
+
+msgid "Cancel & Clean Up"
+msgstr "取消并清理"
+
+msgid "Cancelling..."
+msgstr "正在取消..."
+
+msgid "Cannot Move Game"
+msgstr "无法移动游戏"
+
+msgid "Clean Up Copy"
+msgstr "清理副本"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "请连接或挂载另一块磁盘以移动此游戏。"
+
+msgid "Copying files..."
+msgstr "正在复制文件..."
+
+msgid "Current Disk"
+msgstr "当前磁盘"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "您想删除目标磁盘上未完成的副本，还是保留以便稍后继续？"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "正在完成并清理旧文件..."
+
+msgid "Game is Running"
+msgstr "游戏正在运行"
+
+msgid "Incomplete Disk Move"
+msgstr "未完成的磁盘移动"
+
+msgid "Keep for Later"
+msgstr "保留以便稍后继续"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Move Cancelled"
+msgstr "已取消移动"
+
+msgid "Move Failed"
+msgstr "移动失败"
+
+msgid "Move complete!"
+msgstr "移动完成！"
+
+msgid "Move to Another Disk"
+msgstr "移动到其他磁盘"
+
+msgid "Moving Game"
+msgstr "正在移动游戏"
+
+msgid "No Other Disks Found"
+msgstr "未找到其他磁盘"
+
+msgid "Not enough free space on the selected disk."
+msgstr "所选磁盘的可用空间不足。"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "移动到其他磁盘前请先停止游戏。"
+
+msgid "Required"
+msgstr "需要"
+
+msgid "Resume Move"
+msgstr "继续移动"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "将此游戏及其前缀安全地移动到其他磁盘。"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Target Disk"
+msgstr "目标磁盘"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "在所有文件复制并校验完成之前，不会修改原始游戏。"
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "源磁盘或目标磁盘当前未挂载。请重新连接磁盘并重新打开 Doors 以继续或取消。"
+
+msgid "Verifying copied files..."
+msgstr "正在校验已复制的文件..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "是否从中断处继续移动此游戏？"
+
+msgid "Resume"
+msgstr "继续"
+
+msgid "Deleting Game"
+msgstr "正在删除游戏"
+
+msgid "Scanning files..."
+msgstr "正在扫描文件..."
+
+msgid "Deleting files..."
+msgstr "正在删除文件..."
+
+msgid "Game Icon"
+msgstr "游戏图标"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "选择图片 (.png, .jpg, .svg, .ico) 或从 .exe 中提取。"
+
+msgid "Select Game Icon"
+msgstr "选择游戏图标"
+
+msgid "Images & Executables"
+msgstr "图片和可执行文件"
+
+msgid "Images"
+msgstr "图片"
+
+msgid "Could Not Change Icon"
+msgstr "无法更改图标"
+
+msgid "No icon found in the selected file."
+msgstr "在所选文件中未找到图标。"
+
+msgid "Could not load the selected image."
+msgstr "无法加载所选图片。"
+
+msgid "Could not save the icon."
+msgstr "无法保存图标。"
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "选择自定义图标 (.png, .jpg, .svg, .ico, .exe)。"
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "检查 UMU 数据库以获取自动游戏修复。"
+
+msgid "Check"
+msgstr "检查"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Game Fixes Found"
+msgstr "找到游戏修复"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "是否为此游戏启用自动 UMU 修复？"
+
+msgid "No Game Fixes Found"
+msgstr "未找到游戏修复"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "未找到此游戏的 UMU 修复。"
+
+msgid "Select Shortcut"
+msgstr "选择快捷方式"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "此安装应使用哪个快捷方式？"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "找到多个 UMU 游戏修复。要启用哪一个？"
+
+msgid "Checking UMU database..."
+msgstr "正在检查 UMU 数据库..."
+
+msgid "Installation Failed"
+msgstr "安装失败"

@@ -600,3 +600,189 @@ msgstr ""
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr ""
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Calculating game size..."
+msgstr ""
+
+msgid "Cancel & Clean Up"
+msgstr ""
+
+msgid "Cancelling..."
+msgstr ""
+
+msgid "Cannot Move Game"
+msgstr ""
+
+msgid "Clean Up Copy"
+msgstr ""
+
+msgid "Connect or mount another disk to move this game."
+msgstr ""
+
+msgid "Copying files..."
+msgstr ""
+
+msgid "Current Disk"
+msgstr ""
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr ""
+
+msgid "Finalizing and cleaning up old files..."
+msgstr ""
+
+msgid "Game is Running"
+msgstr ""
+
+msgid "Incomplete Disk Move"
+msgstr ""
+
+msgid "Keep for Later"
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Move Cancelled"
+msgstr ""
+
+msgid "Move Failed"
+msgstr ""
+
+msgid "Move complete!"
+msgstr ""
+
+msgid "Move to Another Disk"
+msgstr ""
+
+msgid "Moving Game"
+msgstr ""
+
+msgid "No Other Disks Found"
+msgstr ""
+
+msgid "Not enough free space on the selected disk."
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Please stop the game before moving it to another disk."
+msgstr ""
+
+msgid "Required"
+msgstr ""
+
+msgid "Resume Move"
+msgstr ""
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Target Disk"
+msgstr ""
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr ""
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr ""
+
+msgid "Verifying copied files..."
+msgstr ""
+
+msgid "Resume moving this game from where it left off?"
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "Deleting Game"
+msgstr ""
+
+msgid "Scanning files..."
+msgstr ""
+
+msgid "Deleting files..."
+msgstr ""
+
+msgid "Game Icon"
+msgstr ""
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr ""
+
+msgid "Select Game Icon"
+msgstr ""
+
+msgid "Images & Executables"
+msgstr ""
+
+msgid "Images"
+msgstr ""
+
+msgid "Could Not Change Icon"
+msgstr ""
+
+msgid "No icon found in the selected file."
+msgstr ""
+
+msgid "Could not load the selected image."
+msgstr ""
+
+msgid "Could not save the icon."
+msgstr ""
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr ""
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Enable"
+msgstr ""
+
+msgid "Game Fixes Found"
+msgstr ""
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr ""
+
+msgid "No Game Fixes Found"
+msgstr ""
+
+msgid "No UMU game fixes were found for this game."
+msgstr ""
+
+msgid "Select Shortcut"
+msgstr ""
+
+msgid "Which shortcut should be used for this installation?"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr ""
+
+msgid "Checking UMU database..."
+msgstr ""
+
+msgid "Installation Failed"
+msgstr ""

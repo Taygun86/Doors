@@ -602,3 +602,189 @@ msgstr "Αναβάθμιση Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Αυτόματη αναβάθμιση των ενσωματωμένων DLL του Intel XeSS σε υποστηριζόμενα παιχνίδια και εκδόσεις Proton."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Μια προηγούμενη μετακίνηση δίσκου διακόπηκε. Θέλετε να γίνει έλεγχος και συνέχιση από εκεί που σταμάτησε ή ακύρωση και διαγραφή του ημιτελούς αντιγράφου;"
+
+msgid "Available"
+msgstr "Διαθέσιμο"
+
+msgid "Calculating game size..."
+msgstr "Υπολογισμός μεγέθους παιχνιδιού..."
+
+msgid "Cancel & Clean Up"
+msgstr "Ακύρωση και καθαρισμός"
+
+msgid "Cancelling..."
+msgstr "Ακύρωση..."
+
+msgid "Cannot Move Game"
+msgstr "Αδυναμία μετακίνησης παιχνιδιού"
+
+msgid "Clean Up Copy"
+msgstr "Καθαρισμός αντιγράφου"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Συνδέστε ή προσαρτήστε έναν άλλο δίσκο για να μετακινήσετε αυτό το παιχνίδι."
+
+msgid "Copying files..."
+msgstr "Αντιγραφή αρχείων..."
+
+msgid "Current Disk"
+msgstr "Τρέχων δίσκος"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Θέλετε να διαγράψετε το ημιτελές αντίγραφο στον δίσκο προορισμού ή να το κρατήσετε για συνέχιση αργότερα;"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Ολοκλήρωση και καθαρισμός παλιών αρχείων..."
+
+msgid "Game is Running"
+msgstr "Το παιχνίδι εκτελείται"
+
+msgid "Incomplete Disk Move"
+msgstr "Ημιτελής μετακίνηση δίσκου"
+
+msgid "Keep for Later"
+msgstr "Διατήρηση για αργότερα"
+
+msgid "Move"
+msgstr "Μετακίνηση"
+
+msgid "Move Cancelled"
+msgstr "Η μετακίνηση ακυρώθηκε"
+
+msgid "Move Failed"
+msgstr "Η μετακίνηση απέτυχε"
+
+msgid "Move complete!"
+msgstr "Η μετακίνηση ολοκληρώθηκε!"
+
+msgid "Move to Another Disk"
+msgstr "Μετακίνηση σε άλλον δίσκο"
+
+msgid "Moving Game"
+msgstr "Μετακίνηση παιχνιδιού"
+
+msgid "No Other Disks Found"
+msgstr "Δεν βρέθηκαν άλλοι δίσκοι"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Δεν υπάρχει αρκετός ελεύθερος χώρος στον επιλεγμένο δίσκο."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Σταματήστε το παιχνίδι πριν το μετακινήσετε σε άλλον δίσκο."
+
+msgid "Required"
+msgstr "Απαιτείται"
+
+msgid "Resume Move"
+msgstr "Συνέχιση μετακίνησης"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Μετακινήστε με ασφάλεια αυτό το παιχνίδι και το prefix του σε άλλον δίσκο."
+
+msgid "Size"
+msgstr "Μέγεθος"
+
+msgid "Target Disk"
+msgstr "Δίσκος προορισμού"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Το αρχικό παιχνίδι δεν θα τροποποιηθεί μέχρι να αντιγραφούν και να επαληθευτούν όλα τα αρχεία."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Ο δίσκος προέλευσης ή προορισμού δεν είναι προσαρτημένος. Συνδέστε τον ξανά και ανοίξτε το Doors."
+
+msgid "Verifying copied files..."
+msgstr "Επαλήθευση αντιγραμμένων αρχείων..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Συνέχιση μετακίνησης αυτού του παιχνιδιού από εκεί που σταμάτησε;"
+
+msgid "Resume"
+msgstr "Συνέχιση"
+
+msgid "Deleting Game"
+msgstr "Διαγραφή παιχνιδιού"
+
+msgid "Scanning files..."
+msgstr "Σάρωση αρχείων..."
+
+msgid "Deleting files..."
+msgstr "Διαγραφή αρχείων..."
+
+msgid "Game Icon"
+msgstr "Εικονίδιο παιχνιδιού"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Επιλέξτε εικόνα (.png, .jpg, .svg, .ico) ή εξαγωγή από αρχείο .exe."
+
+msgid "Select Game Icon"
+msgstr "Επιλογή εικονιδίου παιχνιδιού"
+
+msgid "Images & Executables"
+msgstr "Εικόνες και εκτελέσιμα"
+
+msgid "Images"
+msgstr "Εικόνες"
+
+msgid "Could Not Change Icon"
+msgstr "Αδυναμία αλλαγής εικονιδίου"
+
+msgid "No icon found in the selected file."
+msgstr "Δεν βρέθηκε εικονίδιο στο επιλεγμένο αρχείο."
+
+msgid "Could not load the selected image."
+msgstr "Δεν ήταν δυνατή η φόρτωση της επιλεγμένης εικόνας."
+
+msgid "Could not save the icon."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του εικονιδίου."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Επιλέξτε προσαρμοσμένο εικονίδιο (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Έλεγχος της βάσης δεδομένων UMU για αυτόματες διορθώσεις παιχνιδιού."
+
+msgid "Check"
+msgstr "Έλεγχος"
+
+msgid "Enabled"
+msgstr "Ενεργοποιημένο"
+
+msgid "Enable"
+msgstr "Ενεργοποίηση"
+
+msgid "Game Fixes Found"
+msgstr "Βρέθηκαν διορθώσεις παιχνιδιού"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Ενεργοποίηση αυτόματων διορθώσεων UMU για αυτό το παιχνίδι;"
+
+msgid "No Game Fixes Found"
+msgstr "Δεν βρέθηκαν διορθώσεις"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Δεν βρέθηκαν διορθώσεις UMU για αυτό το παιχνίδι."
+
+msgid "Select Shortcut"
+msgstr "Επιλογή συντόμευσης"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Ποια συντόμευση να χρησιμοποιηθεί για αυτή την εγκατάσταση;"
+
+msgid "Confirm"
+msgstr "Επιβεβαίωση"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Βρέθηκαν πολλές διορθώσεις UMU. Ποια να ενεργοποιηθεί;"
+
+msgid "Checking UMU database..."
+msgstr "Έλεγχος βάσης δεδομένων UMU..."
+
+msgid "Installation Failed"
+msgstr "Η εγκατάσταση απέτυχε"

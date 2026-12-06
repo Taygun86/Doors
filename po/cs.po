@@ -602,3 +602,189 @@ msgstr "Upgrade Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Automaticky aktualizovat vestavěné knihovny Intel XeSS DLL v podporovaných hrách a verzích Protonu."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Předchozí přesun na jiný disk byl přerušen. Chcete soubory ověřit a pokračovat, nebo akci zrušit a odstranit neúplnou kopii?"
+
+msgid "Available"
+msgstr "Dostupné"
+
+msgid "Calculating game size..."
+msgstr "Výpočet velikosti hry..."
+
+msgid "Cancel & Clean Up"
+msgstr "Zrušit a vyčistit"
+
+msgid "Cancelling..."
+msgstr "Rušení..."
+
+msgid "Cannot Move Game"
+msgstr "Hru nelze přesunout"
+
+msgid "Clean Up Copy"
+msgstr "Odstranit kopii"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Pro přesun této hry připojte další disk."
+
+msgid "Copying files..."
+msgstr "Kopírování souborů..."
+
+msgid "Current Disk"
+msgstr "Aktuální disk"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Chcete odstranit neúplnou kopii na cílovém disku, nebo ji ponechat pro pozdější pokračování?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Dokončování a mazání starých souborů..."
+
+msgid "Game is Running"
+msgstr "Hra běží"
+
+msgid "Incomplete Disk Move"
+msgstr "Nedokončený přesun disku"
+
+msgid "Keep for Later"
+msgstr "Ponechat na později"
+
+msgid "Move"
+msgstr "Přesunout"
+
+msgid "Move Cancelled"
+msgstr "Přesun zrušen"
+
+msgid "Move Failed"
+msgstr "Přesun selhal"
+
+msgid "Move complete!"
+msgstr "Přesun dokončen!"
+
+msgid "Move to Another Disk"
+msgstr "Přesunout na jiný disk"
+
+msgid "Moving Game"
+msgstr "Přesouvání hry"
+
+msgid "No Other Disks Found"
+msgstr "Nenalezeny žádné další disky"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Na vybraném disku není dostatek volného místa."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Před přesunem na jiný disk prosím hru ukončete."
+
+msgid "Required"
+msgstr "Požadováno"
+
+msgid "Resume Move"
+msgstr "Pokračovat v přesunu"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Bezpečně přesuňte tuto hru a její prefix na jiný disk."
+
+msgid "Size"
+msgstr "Velikost"
+
+msgid "Target Disk"
+msgstr "Cílový disk"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Původní hra nebude změněna, dokud nebudou všechny soubory zkopírovány a ověřeny."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Zdrojový nebo cílový disk není připojen. Připojte jej znovu a otevřete Doors pro pokračování nebo zrušení."
+
+msgid "Verifying copied files..."
+msgstr "Ověřování zkopírovaných souborů..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Pokračovat v přesunu této hry od místa přerušení?"
+
+msgid "Resume"
+msgstr "Pokračovat"
+
+msgid "Deleting Game"
+msgstr "Mazání hry"
+
+msgid "Scanning files..."
+msgstr "Prohledávání souborů..."
+
+msgid "Deleting files..."
+msgstr "Mazání souborů..."
+
+msgid "Game Icon"
+msgstr "Ikona hry"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Vyberte obrázek (.png, .jpg, .svg, .ico) nebo extrahujte z .exe."
+
+msgid "Select Game Icon"
+msgstr "Vybrat ikonu hry"
+
+msgid "Images & Executables"
+msgstr "Obrázky a spustitelné soubory"
+
+msgid "Images"
+msgstr "Obrázky"
+
+msgid "Could Not Change Icon"
+msgstr "Ikonu nelze změnit"
+
+msgid "No icon found in the selected file."
+msgstr "Ve vybraném souboru nebyla nalezena žádná ikona."
+
+msgid "Could not load the selected image."
+msgstr "Vybraný obrázek se nepodařilo načíst."
+
+msgid "Could not save the icon."
+msgstr "Ikonu se nepodařilo uložit."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Vyberte vlastní ikonu (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Zkontrolovat databázi UMU pro automatické opravy hry."
+
+msgid "Check"
+msgstr "Zkontrolovat"
+
+msgid "Enabled"
+msgstr "Povoleno"
+
+msgid "Enable"
+msgstr "Povolit"
+
+msgid "Game Fixes Found"
+msgstr "Nalezeny opravy hry"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Povolit automatické opravy UMU pro tuto hru?"
+
+msgid "No Game Fixes Found"
+msgstr "Žádné opravy nenalezeny"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Pro tuto hru nebyly nalezeny žádné opravy UMU."
+
+msgid "Select Shortcut"
+msgstr "Vybrat zástupce"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Který zástupce má být pro tuto instalaci použit?"
+
+msgid "Confirm"
+msgstr "Potvrdit"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Bylo nalezeno více oprav UMU. Kterou chcete povolit?"
+
+msgid "Checking UMU database..."
+msgstr "Kontrola databáze UMU..."
+
+msgid "Installation Failed"
+msgstr "Instalace selhala"

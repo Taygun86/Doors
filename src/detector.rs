@@ -323,7 +323,7 @@ pub enum InstallMode {
         source_dir: PathBuf,
         clicked_rel_exe: PathBuf,
     },
-    /// Standalone or repack installer (`setup.exe`, `*install*.exe`, etc.) to be executed inside target prefix
+    /// Standalone or setup installer (`setup.exe`, `*install*.exe`, etc.) to be executed inside target prefix
     SetupInstaller { installer_exe: PathBuf },
     /// Single standalone `.exe` in a protected directory like `~/Downloads` (may be an installer or single-file app)
     SingleExe { exe_path: PathBuf },
@@ -600,6 +600,305 @@ fn resolve_plan_umu_match(
 
     let sig_refs: Vec<&str> = signals.iter().map(|s| s.as_str()).collect();
     crate::umu::lookup_umu_with_signals(&sig_refs)
+}
+
+/// Collect all UMU matching signals from an installed game container in a single disk pass.
+/// Each item is `(signal, optional_icon, is_primary_title_signal)`.
+fn collect_installed_game_umu_signals(
+    cfg: &DoorsGameConfig,
+) -> Vec<(String, Option<PathBuf>, bool)> {
+    let mut signals: Vec<(String, Option<PathBuf>, bool)> = Vec::new();
+    let push_sig =
+        |vec: &mut Vec<(String, Option<PathBuf>, bool)>, s: &str, ic: Option<PathBuf>, primary: bool| {
+            let t = s.trim();
+            if t.len() < 2 {
+                return;
+            }
+            if let Some((_, existing_ic, existing_primary)) =
+                vec.iter_mut().find(|(x, _, _)| x.eq_ignore_ascii_case(t))
+            {
+                if existing_ic.is_none() && ic.is_some() {
+                    *existing_ic = ic;
+                }
+                if primary {
+                    *existing_primary = true;
+                }
+                return;
+            }
+            vec.push((t.to_string(), ic, primary));
+        };
+
+    let own_icon = cfg.icon_png.clone().filter(|p| p.is_file());
+
+    // 1. Game title & container folder name
+    push_sig(&mut signals, &cfg.name, own_icon.clone(), true);
+    if let Some(folder) = cfg.container_dir.file_name().and_then(|s| s.to_str()) {
+        push_sig(&mut signals, folder, own_icon.clone(), false);
+    }
+
+    // 2. Main executable PE metadata & filename
+    if cfg.main_exe.is_file() {
+        let main_ic = own_icon.clone().or_else(|| Some(cfg.main_exe.clone()));
+        for sig in extract_exe_metadata(&cfg.main_exe).candidate_signals() {
+            push_sig(&mut signals, &sig, main_ic.clone(), false);
+        }
+        if let Some(stem) = cfg.main_exe.file_stem().and_then(|s| s.to_str()) {
+            push_sig(&mut signals, stem, main_ic, false);
+        }
+    }
+
+    // 3. Meaningful intermediate directory names between container_dir and main_exe
+    let skip_dirs = [
+        "pfx",
+        "drive_c",
+        "program files",
+        "program files (x86)",
+        "users",
+        "steamuser",
+        "public",
+        "appdata",
+        "local",
+        "roaming",
+        "game",
+        "games",
+        "bin",
+        "binaries",
+        "win64",
+        "win32",
+        "x64",
+        "x86",
+        "launcher",
+        "client",
+    ];
+    if let Ok(rel) = cfg.main_exe.strip_prefix(&cfg.container_dir) {
+        if let Some(parent) = rel.parent() {
+            for comp in parent.components() {
+                if let Some(name) = comp.as_os_str().to_str() {
+                    if !skip_dirs.iter().any(|s| s.eq_ignore_ascii_case(name)) {
+                        push_sig(&mut signals, name, own_icon.clone(), false);
+                    }
+                }
+            }
+        }
+    }
+
+    // 4. Scan sibling & nested executables under main_exe's install root and container_dir/game
+    let mut scan_roots: Vec<PathBuf> = Vec::new();
+    if let Some(main_parent) = cfg.main_exe.parent() {
+        scan_roots.push(main_parent.to_path_buf());
+        if let Some(grandparent) = main_parent.parent() {
+            if grandparent.starts_with(&cfg.container_dir) {
+                let gp_name = grandparent
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("");
+                if !skip_dirs.iter().any(|s| s.eq_ignore_ascii_case(gp_name)) {
+                    scan_roots.push(grandparent.to_path_buf());
+                }
+            }
+        }
+    }
+    let game_dir = cfg.container_dir.join("game");
+    if game_dir.is_dir() {
+        scan_roots.push(game_dir);
+    }
+
+    let mut checked_exes = 0usize;
+    for root in scan_roots {
+        if checked_exes >= 8 {
+            break;
+        }
+        for entry in WalkDir::new(&root)
+            .follow_links(false)
+            .max_depth(3)
+            .into_iter()
+            .flatten()
+        {
+            if checked_exes >= 8 {
+                break;
+            }
+            let p = entry.path();
+            if p.is_dir() {
+                if let Some(dn) = p.file_name().and_then(|s| s.to_str()) {
+                    if !skip_dirs.iter().any(|s| s.eq_ignore_ascii_case(dn)) {
+                        push_sig(&mut signals, dn, None, false);
+                    }
+                }
+                continue;
+            }
+            if p.is_file()
+                && p.extension()
+                    .and_then(|e| e.to_str())
+                    .map_or(false, |e| e.eq_ignore_ascii_case("exe"))
+                && !is_auxiliary_exe(p)
+            {
+                checked_exes += 1;
+                let exe_ic = Some(p.to_path_buf());
+                if let Some(stem) = p.file_stem().and_then(|s| s.to_str()) {
+                    push_sig(&mut signals, stem, exe_ic.clone(), false);
+                }
+                for sig in extract_exe_metadata(p).candidate_signals() {
+                    push_sig(&mut signals, &sig, exe_ic.clone(), false);
+                }
+            }
+        }
+    }
+
+    // 5. Windows .lnk shortcut names & icons in prefix Desktop / Start Menu (single pass)
+    let drive_c = cfg.container_dir.join("pfx/drive_c");
+    for lnk_root in [
+        drive_c.join("ProgramData/Microsoft/Windows/Start Menu/Programs"),
+        drive_c.join("users/Public/Desktop"),
+        drive_c.join("users/steamuser/Desktop"),
+        drive_c.join("users/steamuser/AppData/Roaming/Microsoft/Windows/Start Menu/Programs"),
+    ] {
+        if !lnk_root.is_dir() {
+            continue;
+        }
+        for entry in WalkDir::new(&lnk_root)
+            .follow_links(false)
+            .max_depth(3)
+            .into_iter()
+            .flatten()
+        {
+            let p = entry.path();
+            if p.is_file()
+                && p.extension()
+                    .and_then(|e| e.to_str())
+                    .map_or(false, |e| e.eq_ignore_ascii_case("lnk"))
+            {
+                if let Some(stem) = p.file_stem().and_then(|s| s.to_str()) {
+                    let lower = stem.to_ascii_lowercase();
+                    if !lower.contains("uninstall") && !lower.contains("readme") {
+                        let lnk_icon = fs::read(p)
+                            .ok()
+                            .and_then(|bytes| {
+                                parse_shllink_icon_locations(&bytes)
+                                    .into_iter()
+                                    .find_map(|raw| resolve_windows_path_to_linux(&raw, &drive_c))
+                                    .filter(|ic| ic.is_file())
+                            })
+                            .or_else(|| resolve_lnk_to_linux_path(p, &drive_c));
+                        push_sig(&mut signals, stem, lnk_icon, true);
+                    }
+                }
+            }
+        }
+    }
+
+    // 6. Wine Registry `Uninstall` keys (`pfx/user.reg` & `pfx/system.reg` — single pass)
+    let (reg_exes, reg_dirs) = scan_registry_uninstall_entries(&cfg.container_dir);
+    for (reg_exe, reg_title) in reg_exes {
+        let ic = reg_exe.is_file().then(|| reg_exe.clone());
+        if let Some(t) = reg_title {
+            push_sig(&mut signals, &t, ic.clone(), true);
+        }
+        if let Some(stem) = reg_exe.file_stem().and_then(|s| s.to_str()) {
+            push_sig(&mut signals, stem, ic.clone(), false);
+        }
+        for sig in extract_exe_metadata(&reg_exe).candidate_signals() {
+            push_sig(&mut signals, &sig, ic.clone(), false);
+        }
+    }
+    for reg_dir in reg_dirs {
+        if let Some(dn) = reg_dir.file_name().and_then(|s| s.to_str()) {
+            if !skip_dirs.iter().any(|s| s.eq_ignore_ascii_case(dn)) {
+                push_sig(&mut signals, dn, None, false);
+            }
+        }
+    }
+    for reg_name in ["user.reg", "system.reg"] {
+        let reg_path = cfg.container_dir.join("pfx").join(reg_name);
+        let Ok(content) = fs::read_to_string(&reg_path) else {
+            continue;
+        };
+        let mut in_uninstall = false;
+        for line in content.lines() {
+            let trimmed = line.trim();
+            if trimmed.starts_with('[') && trimmed.contains(']') {
+                let lower = trimmed.to_ascii_lowercase();
+                in_uninstall = lower.contains("currentversion\\\\uninstall\\\\")
+                    || lower.contains("currentversion\\uninstall\\");
+                continue;
+            }
+            if !in_uninstall {
+                continue;
+            }
+            if let Some((k, v)) = parse_wine_reg_key_value(trimmed) {
+                if k.eq_ignore_ascii_case("DisplayName") {
+                    let vl = v.to_ascii_lowercase();
+                    if !vl.starts_with("microsoft visual c++")
+                        && !vl.starts_with("microsoft .net")
+                        && !vl.starts_with("wine ")
+                        && !vl.contains("redistributable")
+                    {
+                        push_sig(&mut signals, &clean_game_title(&v), None, true);
+                    }
+                }
+            }
+        }
+    }
+
+    signals
+}
+
+/// Deep multi-signal UMU lookup for an already-installed game container.
+pub fn lookup_umu_for_installed_game(cfg: &DoorsGameConfig) -> Option<crate::umu::UmuEntry> {
+    let signals = collect_installed_game_umu_signals(cfg);
+    let sig_refs: Vec<&str> = signals.iter().map(|(s, _, _)| s.as_str()).collect();
+    crate::umu::lookup_umu_with_signals(&sig_refs)
+}
+
+/// Collect all distinct UMU matches found across an installed game's signals in a single pass,
+/// paired with an optional icon source path (`.ico`, `.png`, or `.exe`) for UI display.
+pub fn lookup_all_umu_for_installed_game(
+    cfg: &DoorsGameConfig,
+) -> Vec<(crate::umu::UmuEntry, Option<PathBuf>)> {
+    let signals = collect_installed_game_umu_signals(cfg);
+    let mut results: Vec<(crate::umu::UmuEntry, Option<PathBuf>)> = Vec::new();
+
+    let push_unique = |vec: &mut Vec<(crate::umu::UmuEntry, Option<PathBuf>)>,
+                       entry: crate::umu::UmuEntry,
+                       icon_opt: Option<PathBuf>| {
+        if let Some((_, existing_icon)) = vec
+            .iter_mut()
+            .find(|(e, _)| e.umu_id.eq_ignore_ascii_case(&entry.umu_id))
+        {
+            if existing_icon.is_none() && icon_opt.is_some() {
+                *existing_icon = icon_opt;
+            }
+            return;
+        }
+        vec.push((entry, icon_opt));
+    };
+
+    // 1. Best overall match goes first (leave icon empty so its own .lnk/.exe icon wins in step 2)
+    let sig_refs: Vec<&str> = signals.iter().map(|(s, _, _)| s.as_str()).collect();
+    if let Some(best) = crate::umu::lookup_umu_with_signals(&sig_refs) {
+        push_unique(&mut results, best, None);
+    }
+
+    // 2. Probe primary title signals (game name, .lnk names, registry DisplayNames)
+    // so each matched game gets its own shortcut/executable icon.
+    for (sig, ic, is_primary) in signals {
+        if !is_primary || sig.len() < 3 {
+            continue;
+        }
+        if let Some(matched) = crate::umu::lookup_umu_with_signals(&[sig.as_str()]) {
+            push_unique(&mut results, matched, ic);
+        }
+    }
+
+    // 3. Fall back to the container's own icon only when there is a single match
+    if results.len() == 1 {
+        if let Some((_, first_icon)) = results.first_mut() {
+            if first_icon.is_none() {
+                *first_icon = cfg.icon_png.clone().filter(|p| p.is_file());
+            }
+        }
+    }
+
+    results
 }
 
 fn refine_title_with_umu(
@@ -894,6 +1193,24 @@ pub fn clean_game_title(raw: &str) -> String {
         }
     }
 
+    // Strip trailing installer/platform suffix words (e.g. "My Game Windows Setup" -> "My Game")
+    // while keeping at least one word intact (so "Windows Simulator" stays untouched).
+    while filtered_words.len() > 1 {
+        let last_lower = filtered_words
+            .last()
+            .unwrap()
+            .trim_matches('-')
+            .to_ascii_lowercase();
+        if matches!(
+            last_lower.as_str(),
+            "setup" | "install" | "installer" | "windows" | "win" | "pc"
+        ) {
+            filtered_words.pop();
+        } else {
+            break;
+        }
+    }
+
     let trimmed = filtered_words
         .join(" ")
         .replace('.', " ")
@@ -1073,6 +1390,135 @@ pub fn is_auxiliary_exe(exe_path: &Path) -> bool {
     false
 }
 
+/// A discovered Windows `.lnk` shortcut candidate inside an installed prefix.
+#[derive(Debug, Clone)]
+pub struct ShortcutCandidate {
+    pub title: String,
+    pub target_exe: PathBuf,
+    pub icon_source: PathBuf,
+    pub score: i64,
+}
+
+/// Discover all distinct non-uninstall `.lnk` shortcuts inside `container_dir/pfx/drive_c`,
+/// ranked by relevance to `game_name_hint`, Desktop placement, and custom icon presence.
+pub fn discover_install_shortcuts(
+    container_dir: &Path,
+    game_name_hint: &str,
+) -> Vec<ShortcutCandidate> {
+    let pfx_drive_c = container_dir.join("pfx/drive_c");
+    if !pfx_drive_c.is_dir() {
+        return Vec::new();
+    }
+
+    let hint_tokens = meaningful_title_tokens(game_name_hint);
+    let mut shortcut_dirs = vec![
+        pfx_drive_c.join("ProgramData/Microsoft/Windows/Start Menu/Programs"),
+    ];
+    if let Ok(users) = fs::read_dir(pfx_drive_c.join("users")) {
+        for user_entry in users.flatten() {
+            let u_path = user_entry.path();
+            if u_path.is_dir() {
+                shortcut_dirs.push(u_path.join("Desktop"));
+                shortcut_dirs.push(
+                    u_path.join("AppData/Roaming/Microsoft/Windows/Start Menu/Programs"),
+                );
+            }
+        }
+    }
+
+    let mut raw_candidates: Vec<ShortcutCandidate> = Vec::new();
+
+    for sdir in shortcut_dirs {
+        if !sdir.is_dir() {
+            continue;
+        }
+        let is_desktop = sdir.ends_with("Desktop");
+        for entry in WalkDir::new(&sdir).max_depth(4).into_iter().flatten() {
+            let p = entry.path();
+            if !p
+                .extension()
+                .and_then(|e| e.to_str())
+                .map_or(false, |e| e.eq_ignore_ascii_case("lnk"))
+            {
+                continue;
+            }
+            let lnk_stem = p
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_string();
+            let lnk_lower = lnk_stem.to_lowercase();
+            if lnk_lower.contains("uninstall")
+                || lnk_lower.contains("unins")
+                || lnk_lower.contains("readme")
+                || lnk_lower.contains("manual")
+            {
+                continue;
+            }
+
+            let Some(target_exe) = resolve_lnk_to_linux_path(p, &pfx_drive_c) else {
+                continue;
+            };
+            if !target_exe.is_file() || is_auxiliary_exe(&target_exe) {
+                continue;
+            }
+
+            let mut custom_icon: Option<PathBuf> = None;
+            if let Ok(bytes) = fs::read(p) {
+                for raw_ic in parse_shllink_icon_locations(&bytes) {
+                    if let Some(ic_path) = resolve_windows_path_to_linux(&raw_ic, &pfx_drive_c) {
+                        if ic_path.is_file()
+                            && !is_auxiliary_exe(&ic_path)
+                            && icon_source_dimensions(&ic_path).is_some()
+                        {
+                            custom_icon = Some(ic_path);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            let title = clean_game_title(&lnk_stem);
+            if title.is_empty() {
+                continue;
+            }
+
+            let mut score = if is_desktop { 1000 } else { 500 };
+            if !hint_tokens.is_empty() && text_matches_title_tokens(&lnk_stem, &hint_tokens) {
+                score += 800;
+            }
+            if custom_icon
+                .as_ref()
+                .map(|ic| ic != &target_exe)
+                .unwrap_or(false)
+            {
+                score += 150;
+            }
+
+            let icon_source = custom_icon.unwrap_or_else(|| target_exe.clone());
+            raw_candidates.push(ShortcutCandidate {
+                title,
+                target_exe,
+                icon_source,
+                score,
+            });
+        }
+    }
+
+    // Sort highest score first, then deduplicate by case-insensitive title
+    raw_candidates.sort_by(|a, b| b.score.cmp(&a.score).then_with(|| a.title.cmp(&b.title)));
+    let mut deduped: Vec<ShortcutCandidate> = Vec::new();
+    for cand in raw_candidates {
+        if !deduped
+            .iter()
+            .any(|existing| existing.title.eq_ignore_ascii_case(&cand.title))
+        {
+            deduped.push(cand);
+        }
+    }
+    deduped
+}
+
 /// Detect the main executable (`.exe`) and optional refined program title after installation or folder move.
 pub fn detect_main_executable(
     container_dir: &Path,
@@ -1090,59 +1536,9 @@ pub fn detect_main_executable(
     let pfx_drive_c = container_dir.join("pfx/drive_c");
 
     // 2. Check Windows Desktop and Start Menu `.lnk` shortcuts inside `pfx/drive_c`
-    if pfx_drive_c.is_dir() {
-        let mut shortcut_dirs = vec![
-            pfx_drive_c.join("ProgramData/Microsoft/Windows/Start Menu/Programs"),
-        ];
-        if let Ok(users) = fs::read_dir(pfx_drive_c.join("users")) {
-            for user_entry in users.flatten() {
-                let u_path = user_entry.path();
-                if u_path.is_dir() {
-                    shortcut_dirs.push(u_path.join("Desktop"));
-                    shortcut_dirs.push(
-                        u_path.join("AppData/Roaming/Microsoft/Windows/Start Menu/Programs"),
-                    );
-                }
-            }
-        }
-
-        let mut lnk_candidates: Vec<(i64, PathBuf, String)> = Vec::new();
-
-        for sdir in shortcut_dirs {
-            if !sdir.is_dir() {
-                continue;
-            }
-            for entry in WalkDir::new(&sdir).max_depth(4).into_iter().flatten() {
-                let p = entry.path();
-                if p.extension()
-                    .and_then(|e| e.to_str())
-                    .map_or(false, |e| e.eq_ignore_ascii_case("lnk"))
-                {
-                    let lnk_stem = p
-                        .file_stem()
-                        .and_then(|s| s.to_str())
-                        .unwrap_or("")
-                        .to_string();
-                    let lnk_lower = lnk_stem.to_lowercase();
-                    if lnk_lower.contains("uninstall") || lnk_lower.contains("unins") {
-                        continue;
-                    }
-
-                    if let Some(target_exe) = resolve_lnk_to_linux_path(p, &pfx_drive_c) {
-                        if target_exe.is_file() && !is_auxiliary_exe(&target_exe) {
-                            let is_desktop = sdir.ends_with("Desktop");
-                            let prio = if is_desktop { 1000 } else { 500 };
-                            lnk_candidates.push((prio, target_exe, clean_game_title(&lnk_stem)));
-                        }
-                    }
-                }
-            }
-        }
-
-        lnk_candidates.sort_by(|a, b| b.0.cmp(&a.0));
-        if let Some((_, target_exe, lnk_title)) = lnk_candidates.into_iter().next() {
-            return Some((target_exe, Some(lnk_title)));
-        }
+    let lnk_candidates = discover_install_shortcuts(container_dir, game_name_hint);
+    if let Some(best) = lnk_candidates.into_iter().next() {
+        return Some((best.target_exe, Some(best.title)));
     }
 
     // 2b. Check Wine Registry `Uninstall` keys (`pfx/system.reg` & `pfx/user.reg`)
@@ -1897,6 +2293,31 @@ fn parse_shllink_icon_locations(bytes: &[u8]) -> Vec<String> {
             }
         }
         pos = blk_end;
+    }
+
+    // Substring fallback over ASCII & UTF-16LE runs for embedded `C:\...\.ico` or `Z:\...\.ico`/`.png`
+    // (immune to Wine `.lnk` CountedString length-prefix quirks).
+    for s in extract_ascii_strings(bytes)
+        .into_iter()
+        .chain(extract_utf16le_strings(bytes))
+    {
+        let lower = s.to_ascii_lowercase();
+        for ext in [".ico", ".png"] {
+            if let Some(end_idx) = lower.rfind(ext) {
+                let slice_end = end_idx + ext.len();
+                let prefix = &s[..slice_end];
+                let lower_prefix = &lower[..slice_end];
+                for drive in ["c:\\", "z:\\", "c:/", "z:/"] {
+                    if let Some(start_idx) = lower_prefix.rfind(drive) {
+                        let cand = prefix[start_idx..].trim().to_string();
+                        if !cand.is_empty() && !icons.iter().any(|x| x.eq_ignore_ascii_case(&cand)) {
+                            icons.push(cand);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     icons

@@ -602,3 +602,189 @@ msgstr "Intel XeSS アップグレード"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "対応ゲームおよび Proton ビルドに同梱された Intel XeSS DLL を自動的にアップグレードします。"
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "前回のディスク移動が中断されました。検証して続きから再開しますか？それともキャンセルして未完了のコピーを削除しますか？"
+
+msgid "Available"
+msgstr "空き容量"
+
+msgid "Calculating game size..."
+msgstr "ゲームサイズを計算中..."
+
+msgid "Cancel & Clean Up"
+msgstr "キャンセルして削除"
+
+msgid "Cancelling..."
+msgstr "キャンセル中..."
+
+msgid "Cannot Move Game"
+msgstr "ゲームを移動できません"
+
+msgid "Clean Up Copy"
+msgstr "コピーを削除"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "このゲームを移動するには別のディスクを接続またはマウントしてください。"
+
+msgid "Copying files..."
+msgstr "ファイルをコピー中..."
+
+msgid "Current Disk"
+msgstr "現在のディスク"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "移動先ディスクの未完了コピーを削除しますか？それとも後で再開するために残しますか？"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "最終処理と古いファイルの削除中..."
+
+msgid "Game is Running"
+msgstr "ゲーム実行中"
+
+msgid "Incomplete Disk Move"
+msgstr "未完了のディスク移動"
+
+msgid "Keep for Later"
+msgstr "後で再開するため残す"
+
+msgid "Move"
+msgstr "移動"
+
+msgid "Move Cancelled"
+msgstr "移動をキャンセルしました"
+
+msgid "Move Failed"
+msgstr "移動に失敗しました"
+
+msgid "Move complete!"
+msgstr "移動が完了しました！"
+
+msgid "Move to Another Disk"
+msgstr "別のディスクへ移動"
+
+msgid "Moving Game"
+msgstr "ゲームを移動中"
+
+msgid "No Other Disks Found"
+msgstr "他のディスクが見つかりません"
+
+msgid "Not enough free space on the selected disk."
+msgstr "選択したディスクに十分な空き容量がありません。"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "別のディスクへ移動する前にゲームを終了してください。"
+
+msgid "Required"
+msgstr "必要容量"
+
+msgid "Resume Move"
+msgstr "移動を再開"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "このゲームとプレフィックスを安全に別のディスクへ移動します。"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgid "Target Disk"
+msgstr "移動先ディスク"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "すべてのファイルがコピーされ検証されるまで、元のゲームは変更されません。"
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "移動元または移動先のディスクがマウントされていません。ディスクを再接続して Doors を開き直してください。"
+
+msgid "Verifying copied files..."
+msgstr "コピーしたファイルを検証中..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "このゲームの移動を続きから再開しますか？"
+
+msgid "Resume"
+msgstr "再開"
+
+msgid "Deleting Game"
+msgstr "ゲームを削除中"
+
+msgid "Scanning files..."
+msgstr "ファイルをスキャン中..."
+
+msgid "Deleting files..."
+msgstr "ファイルを削除中..."
+
+msgid "Game Icon"
+msgstr "ゲームアイコン"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "画像 (.png, .jpg, .svg, .ico) を選択するか、.exe から抽出します。"
+
+msgid "Select Game Icon"
+msgstr "ゲームアイコンを選択"
+
+msgid "Images & Executables"
+msgstr "画像と実行ファイル"
+
+msgid "Images"
+msgstr "画像"
+
+msgid "Could Not Change Icon"
+msgstr "アイコンを変更できませんでした"
+
+msgid "No icon found in the selected file."
+msgstr "選択したファイルにアイコンが見つかりませんでした。"
+
+msgid "Could not load the selected image."
+msgstr "選択した画像を読み込めませんでした。"
+
+msgid "Could not save the icon."
+msgstr "アイコンを保存できませんでした。"
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "カスタムアイコンを選択 (.png, .jpg, .svg, .ico, .exe)。"
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "UMU データベースで自動ゲーム修正を確認します。"
+
+msgid "Check"
+msgstr "確認"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "Enable"
+msgstr "有効にする"
+
+msgid "Game Fixes Found"
+msgstr "ゲーム修正が見つかりました"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "このゲームの自動 UMU 修正を有効にしますか？"
+
+msgid "No Game Fixes Found"
+msgstr "ゲーム修正は見つかりませんでした"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "このゲームの UMU 修正は見つかりませんでした。"
+
+msgid "Select Shortcut"
+msgstr "ショートカットを選択"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "このインストールにどのショートカットを使用しますか？"
+
+msgid "Confirm"
+msgstr "確定"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "複数の UMU ゲーム修正が見つかりました。どれを有効にしますか？"
+
+msgid "Checking UMU database..."
+msgstr "UMU データベースを確認中..."
+
+msgid "Installation Failed"
+msgstr "インストールに失敗しました"

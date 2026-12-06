@@ -423,18 +423,16 @@ pub fn discover_proton_tools() -> Vec<ProtonTool> {
         }
     }
 
-    // Sort: Doors' own Protons first, then Steam Protons;
-    // within each group prefer general-purpose compatibility runners (GE-Proton > DW-Proton > Proton-CachyOS > others).
+    // Sort by general-purpose runner priority first (GE-Proton > DW-Proton > Proton-CachyOS >
+    // Experimental/Hotfix > other Protons > Proton-RTSP > standalone Wine-Staging-TkG);
+    // prefer Doors' own installs over Steam when two runners share the same priority rank.
     tools.sort_by(|a, b| {
         let a_is_steam = a.name.ends_with("(Steam)");
         let b_is_steam = b.name.ends_with("(Steam)");
-        match (a_is_steam, b_is_steam) {
-            (false, true) => std::cmp::Ordering::Less,
-            (true, false) => std::cmp::Ordering::Greater,
-            _ => runner_priority_rank(&a.name)
-                .cmp(&runner_priority_rank(&b.name))
-                .then_with(|| b.name.to_ascii_lowercase().cmp(&a.name.to_ascii_lowercase())),
-        }
+        runner_priority_rank(&a.name)
+            .cmp(&runner_priority_rank(&b.name))
+            .then_with(|| a_is_steam.cmp(&b_is_steam))
+            .then_with(|| b.name.to_ascii_lowercase().cmp(&a.name.to_ascii_lowercase()))
     });
     tools
 }
@@ -837,7 +835,11 @@ pub fn spawn_with_proton_config(
     };
     envs.push((
         "WINEDLLOVERRIDES".to_string(),
-        build_winedlloverrides(disable_wayland_drv, user_overrides_joined.as_deref()),
+        build_winedlloverrides(
+            disable_wayland_drv,
+            cfg.hidden,
+            user_overrides_joined.as_deref(),
+        ),
     ));
 
     let user_drs_joined = if user_drs_settings.is_empty() {
@@ -1115,9 +1117,14 @@ fn has_kv_key(parts: &[&str], names: &[&str]) -> bool {
     })
 }
 
-/// Build the merged `WINEDLLOVERRIDES` string so `winemenubuilder.exe=d` and
-/// optional `winewayland.drv=d` are applied without overwriting user overrides.
-fn build_winedlloverrides(disable_wayland_drv: bool, user_overrides: Option<&str>) -> String {
+/// Build the merged `WINEDLLOVERRIDES` string so `winemenubuilder.exe=d`,
+/// optional `winewayland.drv=d`, and optional Discord RPC blocking for hidden games
+/// are applied without overwriting user overrides.
+fn build_winedlloverrides(
+    disable_wayland_drv: bool,
+    block_discord_rpc: bool,
+    user_overrides: Option<&str>,
+) -> String {
     let user_parts = split_kv_list(user_overrides, ';');
     let mut result: Vec<&str> = Vec::new();
     if !has_kv_key(&user_parts, &["winemenubuilder.exe", "winemenubuilder"]) {
@@ -1125,6 +1132,14 @@ fn build_winedlloverrides(disable_wayland_drv: bool, user_overrides: Option<&str
     }
     if disable_wayland_drv && !has_kv_key(&user_parts, &["winewayland.drv", "winewayland"]) {
         result.push("winewayland.drv=d");
+    }
+    if block_discord_rpc {
+        if !has_kv_key(&user_parts, &["discord_game_sdk.dll", "discord_game_sdk"]) {
+            result.push("discord_game_sdk=d");
+        }
+        if !has_kv_key(&user_parts, &["discord-rpc.dll", "discord-rpc"]) {
+            result.push("discord-rpc=d");
+        }
     }
     result.extend(user_parts);
     result.join(";")
@@ -1178,22 +1193,58 @@ fn build_nvapi_drs_settings(
 
 #[cfg(test)]
 mod tests {
-    use super::{build_nvapi_drs_settings, build_winedlloverrides};
+    use super::{build_nvapi_drs_settings, build_winedlloverrides, runner_priority_rank};
+
+    #[test]
+    fn test_runner_priority_sort_order() {
+        let mut names = vec![
+            "Kron4ek-Staging-TkG-11.23",
+            "Proton - Experimental (Steam)",
+            "DW-Proton Latest (Steam)",
+            "Proton-GE Latest (Steam)",
+            "Proton-GE Latest",
+        ];
+        names.sort_by(|a, b| {
+            let a_is_steam = a.ends_with("(Steam)");
+            let b_is_steam = b.ends_with("(Steam)");
+            runner_priority_rank(a)
+                .cmp(&runner_priority_rank(b))
+                .then_with(|| a_is_steam.cmp(&b_is_steam))
+                .then_with(|| b.to_ascii_lowercase().cmp(&a.to_ascii_lowercase()))
+        });
+        assert_eq!(
+            names,
+            vec![
+                "Proton-GE Latest",
+                "Proton-GE Latest (Steam)",
+                "DW-Proton Latest (Steam)",
+                "Proton - Experimental (Steam)",
+                "Kron4ek-Staging-TkG-11.23",
+            ]
+        );
+    }
 
     #[test]
     fn test_build_winedlloverrides_gamescope_and_user_merge() {
-        assert_eq!(build_winedlloverrides(false, None), "winemenubuilder.exe=d");
         assert_eq!(
-            build_winedlloverrides(true, None),
+            build_winedlloverrides(false, false, None),
+            "winemenubuilder.exe=d"
+        );
+        assert_eq!(
+            build_winedlloverrides(true, false, None),
             "winemenubuilder.exe=d;winewayland.drv=d"
         );
         assert_eq!(
-            build_winedlloverrides(true, Some("dinput8=n,b")),
-            "winemenubuilder.exe=d;winewayland.drv=d;dinput8=n,b"
+            build_winedlloverrides(false, true, None),
+            "winemenubuilder.exe=d;discord_game_sdk=d;discord-rpc=d"
         );
         assert_eq!(
-            build_winedlloverrides(true, Some("winewayland.drv=b")),
-            "winemenubuilder.exe=d;winewayland.drv=b"
+            build_winedlloverrides(true, true, Some("dinput8=n,b")),
+            "winemenubuilder.exe=d;winewayland.drv=d;discord_game_sdk=d;discord-rpc=d;dinput8=n,b"
+        );
+        assert_eq!(
+            build_winedlloverrides(true, true, Some("winewayland.drv=b;discord-rpc=n")),
+            "winemenubuilder.exe=d;discord_game_sdk=d;winewayland.drv=b;discord-rpc=n"
         );
     }
 

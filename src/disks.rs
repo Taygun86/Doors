@@ -16,10 +16,19 @@ pub struct DiskInfo {
     pub free_bytes: u64,
 }
 
+/// Formats a byte count using GLib's SI (base-1000) formatter, matching Nautilus and GNOME Disks.
+pub fn format_size_si(bytes: u64) -> String {
+    glib::format_size(bytes).to_string()
+}
+
 impl DiskInfo {
     pub fn display_row(&self) -> String {
-        let free_gb = self.free_bytes as f64 / (1024.0 * 1024.0 * 1024.0);
-        format!("{} ({:.1} GB {})", self.label, free_gb, tr("free"))
+        format!(
+            "{} ({} {})",
+            self.label,
+            format_size_si(self.free_bytes),
+            tr("free")
+        )
     }
 }
 

@@ -602,3 +602,189 @@ msgstr "Оновлення Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Автоматично оновлювати вбудовані бібліотеки Intel XeSS DLL у підтримуваних іграх та збірках Proton."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Попереднє перенесення на інший диск було перервано. Перевірити та продовжити з місця зупинки чи скасувати й видалити неповну копію?"
+
+msgid "Available"
+msgstr "Доступно"
+
+msgid "Calculating game size..."
+msgstr "Обчислення розміру гри..."
+
+msgid "Cancel & Clean Up"
+msgstr "Скасувати й очистити"
+
+msgid "Cancelling..."
+msgstr "Скасування..."
+
+msgid "Cannot Move Game"
+msgstr "Не вдалося перенести гру"
+
+msgid "Clean Up Copy"
+msgstr "Очистити копію"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Підключіть або змонтуйте інший диск, щоб перенести цю гру."
+
+msgid "Copying files..."
+msgstr "Копіювання файлів..."
+
+msgid "Current Disk"
+msgstr "Поточний диск"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Видалити неповну копію на цільовому диску чи залишити її, щоб продовжити пізніше?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Завершення та очищення старих файлів..."
+
+msgid "Game is Running"
+msgstr "Гра запущена"
+
+msgid "Incomplete Disk Move"
+msgstr "Незавершене перенесення"
+
+msgid "Keep for Later"
+msgstr "Залишити на потім"
+
+msgid "Move"
+msgstr "Перенести"
+
+msgid "Move Cancelled"
+msgstr "Перенесення скасовано"
+
+msgid "Move Failed"
+msgstr "Помилка перенесення"
+
+msgid "Move complete!"
+msgstr "Перенесення завершено!"
+
+msgid "Move to Another Disk"
+msgstr "Перенести на інший диск"
+
+msgid "Moving Game"
+msgstr "Перенесення гри"
+
+msgid "No Other Disks Found"
+msgstr "Інших дисків не знайдено"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Недостатньо вільного місця на вибраному диску."
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Зупиніть гру перед перенесенням на інший диск."
+
+msgid "Required"
+msgstr "Потрібно"
+
+msgid "Resume Move"
+msgstr "Продовжити перенесення"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Безпечно перенести цю гру та її префікс на інший диск."
+
+msgid "Size"
+msgstr "Розмір"
+
+msgid "Target Disk"
+msgstr "Цільовий диск"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Оригінальна гра не буде змінена, доки всі файли не будуть скопійовані та перевірені."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Вихідний або цільовий диск не змонтовано. Підключіть диск знову й відкрийте Doors, щоб продовжити або скасувати."
+
+msgid "Verifying copied files..."
+msgstr "Перевірка скопійованих файлів..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Продовжити перенесення цієї гри з місця зупинки?"
+
+msgid "Resume"
+msgstr "Продовжити"
+
+msgid "Deleting Game"
+msgstr "Видалення гри"
+
+msgid "Scanning files..."
+msgstr "Сканування файлів..."
+
+msgid "Deleting files..."
+msgstr "Видалення файлів..."
+
+msgid "Game Icon"
+msgstr "Піктограма гри"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Виберіть зображення (.png, .jpg, .svg, .ico) або витягніть із .exe."
+
+msgid "Select Game Icon"
+msgstr "Вибрати піктограму гри"
+
+msgid "Images & Executables"
+msgstr "Зображення та виконувані файли"
+
+msgid "Images"
+msgstr "Зображення"
+
+msgid "Could Not Change Icon"
+msgstr "Не вдалося змінити піктограму"
+
+msgid "No icon found in the selected file."
+msgstr "У вибраному файлі не знайдено піктограму."
+
+msgid "Could not load the selected image."
+msgstr "Не вдалося завантажити вибране зображення."
+
+msgid "Could not save the icon."
+msgstr "Не вдалося зберегти піктограму."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Виберіть власну піктограму (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Перевірити базу даних UMU на наявність автоматичних виправлень."
+
+msgid "Check"
+msgstr "Перевірити"
+
+msgid "Enabled"
+msgstr "Увімкнено"
+
+msgid "Enable"
+msgstr "Увімкнути"
+
+msgid "Game Fixes Found"
+msgstr "Знайдено виправлення гри"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Увімкнути автоматичні виправлення UMU для цієї гри?"
+
+msgid "No Game Fixes Found"
+msgstr "Виправлення не знайдено"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Для цієї гри не знайдено виправлень UMU."
+
+msgid "Select Shortcut"
+msgstr "Вибрати ярлик"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Який ярлик використовувати для цієї інсталяції?"
+
+msgid "Confirm"
+msgstr "Підтвердити"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Знайдено кілька виправлень UMU. Яке увімкнути?"
+
+msgid "Checking UMU database..."
+msgstr "Перевірка бази даних UMU..."
+
+msgid "Installation Failed"
+msgstr "Помилка інсталяції"

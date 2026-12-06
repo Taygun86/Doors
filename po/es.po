@@ -602,3 +602,189 @@ msgstr "Actualización de Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Actualizar automáticamente las DLL de Intel XeSS incluidas en juegos y versiones de Proton compatibles."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Se interrumpió un traslado de disco anterior. ¿Desea verificar y continuar donde se quedó, o cancelar y eliminar la copia incompleta?"
+
+msgid "Available"
+msgstr "Disponible"
+
+msgid "Calculating game size..."
+msgstr "Calculando el tamaño del juego..."
+
+msgid "Cancel & Clean Up"
+msgstr "Cancelar y limpiar"
+
+msgid "Cancelling..."
+msgstr "Cancelando..."
+
+msgid "Cannot Move Game"
+msgstr "No se puede mover el juego"
+
+msgid "Clean Up Copy"
+msgstr "Limpiar copia"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Conecte o monte otro disco para mover este juego."
+
+msgid "Copying files..."
+msgstr "Copiando archivos..."
+
+msgid "Current Disk"
+msgstr "Disco actual"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "¿Desea eliminar la copia incompleta en el disco de destino o conservarla para continuar más tarde?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Finalizando y limpiando archivos antiguos..."
+
+msgid "Game is Running"
+msgstr "El juego está en ejecución"
+
+msgid "Incomplete Disk Move"
+msgstr "Traslado de disco incompleto"
+
+msgid "Keep for Later"
+msgstr "Conservar para después"
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Move Cancelled"
+msgstr "Traslado cancelado"
+
+msgid "Move Failed"
+msgstr "Error al mover"
+
+msgid "Move complete!"
+msgstr "¡Traslado completado!"
+
+msgid "Move to Another Disk"
+msgstr "Mover a otro disco"
+
+msgid "Moving Game"
+msgstr "Moviendo juego"
+
+msgid "No Other Disks Found"
+msgstr "No se encontraron otros discos"
+
+msgid "Not enough free space on the selected disk."
+msgstr "No hay suficiente espacio libre en el disco seleccionado."
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Detenga el juego antes de moverlo a otro disco."
+
+msgid "Required"
+msgstr "Requerido"
+
+msgid "Resume Move"
+msgstr "Reanudar traslado"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Mueve este juego y su prefijo de forma segura a otro disco."
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Target Disk"
+msgstr "Disco de destino"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "El juego original no se modificará hasta que todos los archivos se copien y verifiquen."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "El disco de origen o destino no está montado. Vuelva a conectarlo y abra Doors de nuevo para reanudar o cancelar."
+
+msgid "Verifying copied files..."
+msgstr "Verificando archivos copiados..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "¿Continuar moviendo este juego desde donde se quedó?"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Deleting Game"
+msgstr "Eliminando juego"
+
+msgid "Scanning files..."
+msgstr "Escaneando archivos..."
+
+msgid "Deleting files..."
+msgstr "Eliminando archivos..."
+
+msgid "Game Icon"
+msgstr "Icono del juego"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Elija una imagen (.png, .jpg, .svg, .ico) o extráigala de un .exe."
+
+msgid "Select Game Icon"
+msgstr "Seleccionar icono del juego"
+
+msgid "Images & Executables"
+msgstr "Imágenes y ejecutables"
+
+msgid "Images"
+msgstr "Imágenes"
+
+msgid "Could Not Change Icon"
+msgstr "No se pudo cambiar el icono"
+
+msgid "No icon found in the selected file."
+msgstr "No se encontró ningún icono en el archivo seleccionado."
+
+msgid "Could not load the selected image."
+msgstr "No se pudo cargar la imagen seleccionada."
+
+msgid "Could not save the icon."
+msgstr "No se pudo guardar el icono."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Elija un icono personalizado (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Comprobar la base de datos UMU para correcciones automáticas."
+
+msgid "Check"
+msgstr "Comprobar"
+
+msgid "Enabled"
+msgstr "Activado"
+
+msgid "Enable"
+msgstr "Activar"
+
+msgid "Game Fixes Found"
+msgstr "Correcciones encontradas"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "¿Activar las correcciones automáticas de UMU para este juego?"
+
+msgid "No Game Fixes Found"
+msgstr "No se encontraron correcciones"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "No se encontraron correcciones UMU para este juego."
+
+msgid "Select Shortcut"
+msgstr "Seleccionar acceso directo"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "¿Qué acceso directo se debe usar para esta instalación?"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Se encontraron varias correcciones UMU. ¿Cuál desea activar?"
+
+msgid "Checking UMU database..."
+msgstr "Comprobando base de datos UMU..."
+
+msgid "Installation Failed"
+msgstr "Error en la instalación"

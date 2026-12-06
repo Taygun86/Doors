@@ -602,3 +602,189 @@ msgstr "ارتقای Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "ارتقای خودکار فایل‌های DLL داخلی Intel XeSS در بازی‌ها و نسخه‌های پشتیبانی‌شده Proton."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "انتقال قبلی دیسک متوقف شد. می‌خواهید فایل‌ها بررسی و از ادامه کار منتقل شوند یا لغو شده و نسخه ناقص پاک شود؟"
+
+msgid "Available"
+msgstr "در دسترس"
+
+msgid "Calculating game size..."
+msgstr "در حال محاسبه حجم بازی..."
+
+msgid "Cancel & Clean Up"
+msgstr "لغو و پاک‌سازی"
+
+msgid "Cancelling..."
+msgstr "در حال لغو..."
+
+msgid "Cannot Move Game"
+msgstr "امکان انتقال بازی نیست"
+
+msgid "Clean Up Copy"
+msgstr "پاک‌سازی کپی"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "برای انتقال این بازی دیسک دیگری متصل کنید."
+
+msgid "Copying files..."
+msgstr "در حال کپی فایل‌ها..."
+
+msgid "Current Disk"
+msgstr "دیسک فعلی"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "آیا می‌خواهید نسخه ناقص روی دیسک مقصد حذف شود یا برای ادامه در آینده نگه داشته شود؟"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "در حال نهایی‌سازی و پاک کردن فایل‌های قدیمی..."
+
+msgid "Game is Running"
+msgstr "بازی در حال اجراست"
+
+msgid "Incomplete Disk Move"
+msgstr "انتقال ناقص دیسک"
+
+msgid "Keep for Later"
+msgstr "نگه داشتن برای بعد"
+
+msgid "Move"
+msgstr "انتقال"
+
+msgid "Move Cancelled"
+msgstr "انتقال لغو شد"
+
+msgid "Move Failed"
+msgstr "انتقال ناموفق بود"
+
+msgid "Move complete!"
+msgstr "انتقال کامل شد!"
+
+msgid "Move to Another Disk"
+msgstr "انتقال به دیسک دیگر"
+
+msgid "Moving Game"
+msgstr "در حال انتقال بازی"
+
+msgid "No Other Disks Found"
+msgstr "دیسک دیگری یافت نشد"
+
+msgid "Not enough free space on the selected disk."
+msgstr "فضای خالی کافی در دیسک انتخاب‌شده وجود ندارد."
+
+msgid "OK"
+msgstr "تأیید"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "لطفاً پیش از انتقال بازی به دیسک دیگر آن را متوقف کنید."
+
+msgid "Required"
+msgstr "مورد نیاز"
+
+msgid "Resume Move"
+msgstr "ادامه انتقال"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "این بازی و پریفیکس آن را با اطمینان به دیسک دیگری منتقل کنید."
+
+msgid "Size"
+msgstr "حجم"
+
+msgid "Target Disk"
+msgstr "دیسک مقصد"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "تا زمانی که همه فایل‌ها کپی و بررسی نشوند، به بازی اصلی دست زده نمی‌شود."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "دیسک مبدأ یا مقصد متصل نیست. لطفاً دیسک را دوباره متصل کرده و Doors را باز کنید."
+
+msgid "Verifying copied files..."
+msgstr "در حال بررسی فایل‌های کپی‌شده..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "انتقال این بازی از جایی که متوقف شد ادامه یابد؟"
+
+msgid "Resume"
+msgstr "ادامه"
+
+msgid "Deleting Game"
+msgstr "در حال حذف بازی"
+
+msgid "Scanning files..."
+msgstr "در حال بررسی فایل‌ها..."
+
+msgid "Deleting files..."
+msgstr "در حال حذف فایل‌ها..."
+
+msgid "Game Icon"
+msgstr "آیکون بازی"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "یک تصویر (.png, .jpg, .svg, .ico) انتخاب کنید یا از .exe استخراج کنید."
+
+msgid "Select Game Icon"
+msgstr "انتخاب آیکون بازی"
+
+msgid "Images & Executables"
+msgstr "تصاویر و فایل‌های اجرایی"
+
+msgid "Images"
+msgstr "تصاویر"
+
+msgid "Could Not Change Icon"
+msgstr "تغییر آیکون ممکن نشد"
+
+msgid "No icon found in the selected file."
+msgstr "هیچ آیکونی در فایل انتخاب‌شده یافت نشد."
+
+msgid "Could not load the selected image."
+msgstr "بارگذاری تصویر انتخاب‌شده ممکن نشد."
+
+msgid "Could not save the icon."
+msgstr "ذخیره آیکون ممکن نشد."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "یک آیکون دلخواه انتخاب کنید (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "پایگاه داده UMU را برای اصلاحات خودکار بازی بررسی کنید."
+
+msgid "Check"
+msgstr "بررسی"
+
+msgid "Enabled"
+msgstr "فعال"
+
+msgid "Enable"
+msgstr "فعال‌سازی"
+
+msgid "Game Fixes Found"
+msgstr "اصلاحات بازی پیدا شد"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "اصلاحات خودکار UMU برای این بازی فعال شود؟"
+
+msgid "No Game Fixes Found"
+msgstr "اصلاحی پیدا نشد"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "هیچ اصلاح UMU برای این بازی پیدا نشد."
+
+msgid "Select Shortcut"
+msgstr "انتخاب میان‌بر"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "کدام میان‌بر برای این نصب استفاده شود؟"
+
+msgid "Confirm"
+msgstr "تأیید"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "چندین اصلاح UMU پیدا شد. کدام یک فعال شود؟"
+
+msgid "Checking UMU database..."
+msgstr "در حال بررسی پایگاه داده UMU..."
+
+msgid "Installation Failed"
+msgstr "نصب ناموفق بود"

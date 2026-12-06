@@ -3,10 +3,15 @@ use crate::detector::{
     default_gamemode, default_sync_mode, discover_installed_games, find_existing_doors_config,
     DoorsGameConfig, InstallPlan, SyncMode,
 };
-use crate::disks::discover_disks;
+use crate::disks::{discover_disks, format_size_si, real_user_home};
 use crate::i18n::tr;
 use crate::icon::{extract_exe_icon_png_bytes, extract_exe_icon_to_png};
 use crate::installer::execute_install;
+use crate::mover::{
+    are_move_endpoints_available, calculate_dir_size_and_count, cleanup_pending_move,
+    delete_dir_with_progress, execute_move, find_disk_index_for_container, load_pending_moves,
+    plan_move, MoveOutcome, MoveProgress, PendingMove,
+};
 use crate::proton::{
     discover_proton_tools, has_fsr4_supported_gpu, has_host_binary, has_vkbasalt, spawn_winecfg,
     spawn_winetricks, spawn_with_proton_config, stop_game_in_prefix, wait_for_prefix_wineserver,
@@ -23,7 +28,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
-use std::sync::{mpsc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
 enum WorkerMessage {
@@ -273,6 +279,42 @@ pub fn handle_exe_launch(app: &adw::Application, exe_path: PathBuf) {
     present_install_window(app, exe_path, None);
 }
 
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
+struct InstallPreferences {
+    #[serde(default)]
+    last_disk_root: Option<PathBuf>,
+    #[serde(default)]
+    last_proton_name: Option<String>,
+    #[serde(default)]
+    last_proton_dir: Option<PathBuf>,
+    #[serde(default)]
+    last_run_after: bool,
+    #[serde(default)]
+    last_desktop_shortcut: bool,
+}
+
+fn install_prefs_path() -> PathBuf {
+    real_user_home().join(".config/doors/prefs.json")
+}
+
+fn load_install_prefs() -> InstallPreferences {
+    let path = install_prefs_path();
+    fs::read_to_string(&path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<InstallPreferences>(&s).ok())
+        .unwrap_or_default()
+}
+
+fn save_install_prefs(prefs: &InstallPreferences) {
+    let path = install_prefs_path();
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(prefs) {
+        let _ = fs::write(&path, json);
+    }
+}
+
 /// Wizard-style minimal install window:
 /// Shows extracted .exe icon + program title, Disk row with icon, Proton row with icon, and "Install" button.
 pub fn present_install_window(
@@ -363,7 +405,15 @@ pub fn present_install_window(
     let disk_icon = gtk4::Image::from_icon_name("drive-harddisk-symbolic");
     disk_row.add_prefix(&disk_icon);
 
-    if disks.len() > 1 {
+    let saved_prefs = load_install_prefs();
+
+    if let Some(saved_disk_idx) = saved_prefs
+        .last_disk_root
+        .as_ref()
+        .and_then(|root| disks.iter().position(|d| &d.doors_root == root))
+    {
+        disk_row.set_selected(saved_disk_idx as u32);
+    } else if disks.len() > 1 {
         disk_row.set_selected(1);
     }
 
@@ -381,6 +431,19 @@ pub fn present_install_window(
         .build();
     let proton_icon = gtk4::Image::from_icon_name("application-x-addon-symbolic");
     proton_row.add_prefix(&proton_icon);
+
+    if let Some(saved_proton_idx) = protons.iter().position(|p| {
+        saved_prefs
+            .last_proton_name
+            .as_deref()
+            .is_some_and(|n| p.name == n)
+            || saved_prefs
+                .last_proton_dir
+                .as_ref()
+                .is_some_and(|d| &p.dir_path == d)
+    }) {
+        proton_row.set_selected(saved_proton_idx as u32);
+    }
 
     // 3. UMU Database check: resolved via multi-signal PE metadata + title/filename analysis in `InstallPlan`
     let (umu_row, umu_matched_id) = if let Some(ref matched) = plan.umu_match {
@@ -401,18 +464,18 @@ pub fn present_install_window(
         (None, None)
     };
 
-    // 4. "Run after installation" SwitchRow (off by default, switch on the right)
+    // 4. "Run after installation" SwitchRow (remembers last choice, off by default)
     let run_after_row = adw::SwitchRow::builder()
         .title(tr("Run after installation"))
-        .active(false)
+        .active(saved_prefs.last_run_after)
         .build();
     let run_icon = gtk4::Image::from_icon_name("media-playback-start-symbolic");
     run_after_row.add_prefix(&run_icon);
 
-    // 5. "Desktop Shortcut" SwitchRow (off by default)
+    // 5. "Desktop Shortcut" SwitchRow (remembers last choice, off by default)
     let desktop_shortcut_row = adw::SwitchRow::builder()
         .title(tr("Desktop Shortcut"))
-        .active(false)
+        .active(saved_prefs.last_desktop_shortcut)
         .build();
     let desktop_icon = gtk4::Image::from_icon_name("video-display-symbolic");
     desktop_shortcut_row.add_prefix(&desktop_icon);
@@ -499,6 +562,14 @@ pub fn present_install_window(
             return;
         };
 
+        save_install_prefs(&InstallPreferences {
+            last_disk_root: Some(selected_disk.doors_root.clone()),
+            last_proton_name: Some(selected_proton.name.clone()),
+            last_proton_dir: Some(selected_proton.dir_path.clone()),
+            last_run_after: run_after,
+            last_desktop_shortcut: create_desktop,
+        });
+
         btn.set_visible(false);
         if let Some(ref r) = umu_row_obj {
             r.set_sensitive(false);
@@ -552,6 +623,7 @@ pub fn present_install_window(
         let desktop_shortcut_ui = desktop_shortcut_weak.clone();
         let disk_row_ui = disk_row_weak.clone();
         let proton_row_ui = proton_row_weak.clone();
+        let progress_box_ui = progress_box_weak.clone();
         let win_weak = window_weak.clone();
 
         glib::timeout_add_local(Duration::from_millis(50), move || {
@@ -566,13 +638,40 @@ pub fn present_install_window(
                             lbl.set_text(&text);
                         }
                     }
-                    WorkerMessage::Finished(Ok(_cfg)) => {
+                    WorkerMessage::Finished(Ok(cfg)) => {
                         if let Some(pbar) = progress_bar_ui.upgrade() {
                             pbar.set_fraction(1.0);
                         }
                         if let Some(lbl) = status_label_ui.upgrade() {
                             lbl.set_text(&tr("Completed!"));
                         }
+
+                        let shortcuts = crate::detector::discover_install_shortcuts(
+                            &cfg.container_dir,
+                            &cfg.name,
+                        );
+                        if shortcuts.len() >= 2 {
+                            if let Some(win) = win_weak.upgrade() {
+                                let win_close = win_weak.clone();
+                                let on_inst = on_installed_clone.clone();
+                                present_shortcut_picker_dialog(
+                                    &win,
+                                    cfg,
+                                    shortcuts,
+                                    Rc::new(move || {
+                                        if let Some(w) = win_close.upgrade() {
+                                            w.close();
+                                        }
+                                        if let Some(ref cb) = on_inst {
+                                            cb();
+                                        }
+                                        trigger_library_refresh();
+                                    }),
+                                );
+                                return glib::ControlFlow::Break;
+                            }
+                        }
+
                         if let Some(win) = win_weak.upgrade() {
                             win.close();
                         }
@@ -583,8 +682,15 @@ pub fn present_install_window(
                         return glib::ControlFlow::Break;
                     }
                     WorkerMessage::Finished(Err(err_msg)) => {
+                        if let Some(pbox) = progress_box_ui.upgrade() {
+                            pbox.set_visible(false);
+                        }
+                        if let Some(pbar) = progress_bar_ui.upgrade() {
+                            pbar.set_fraction(0.0);
+                            pbar.set_text(None);
+                        }
                         if let Some(lbl) = status_label_ui.upgrade() {
-                            lbl.set_text(&format!("{} {}", tr("Error:"), err_msg));
+                            lbl.set_text("");
                         }
                         if let Some(b) = btn_ui.upgrade() {
                             b.set_visible(true);
@@ -603,6 +709,16 @@ pub fn present_install_window(
                         }
                         if let Some(r) = proton_row_ui.upgrade() {
                             r.set_sensitive(true);
+                        }
+                        if let Some(win) = win_weak.upgrade() {
+                            let alert = adw::AlertDialog::builder()
+                                .heading(&tr("Installation Failed"))
+                                .body(&err_msg)
+                                .build();
+                            alert.add_response("ok", &tr("OK"));
+                            alert.set_default_response(Some("ok"));
+                            alert.set_close_response("ok");
+                            alert.choose(&win, gio::Cancellable::NONE, |_| {});
                         }
                         return glib::ControlFlow::Break;
                     }
@@ -640,7 +756,7 @@ pub fn present_about_dialog(parent: &impl IsA<gtk4::Window>) {
         .transient_for(parent)
         .modal(true)
         .program_name("Doors")
-        .version("0.5 Beta")
+        .version("0.6 Beta")
         .comments(tr("Minimal GTK4/Libadwaita Windows (.exe) game installer and runner for Linux."))
         .website("https://github.com/Taygun86/Doors")
         .copyright("© 2026 Doors")
@@ -896,6 +1012,7 @@ pub fn present_library_window(app: &adw::Application) {
 
     rebuild_library_list(&window, &content_holder.borrow());
     window.present();
+    check_and_prompt_pending_moves(&window, &content_holder.borrow());
 }
 
 fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::Box) {
@@ -1052,14 +1169,36 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
             let Some(p_win) = parent_win_del.upgrade() else {
                 return;
             };
-            let body_text = format!(
-                "\"{}\"\n\n{}",
-                prog_del.name,
-                tr("Are you sure you want to delete this game and its prefix?")
-            );
+            let card = gtk4::ListBox::builder()
+                .selection_mode(gtk4::SelectionMode::None)
+                .css_classes(["boxed-list"])
+                .build();
+            let row = adw::ActionRow::builder()
+                .title(&prog_del.name)
+                .subtitle(&prog_del.container_dir.display().to_string())
+                .build();
+            let game_icon = if let Some(ref icon_path) = prog_del.icon_png {
+                if icon_path.exists() {
+                    let img = gtk4::Image::from_file(icon_path);
+                    img.set_pixel_size(32);
+                    img
+                } else {
+                    let img = gtk4::Image::from_icon_name("application-x-executable-symbolic");
+                    img.set_pixel_size(28);
+                    img
+                }
+            } else {
+                let img = gtk4::Image::from_icon_name("application-x-executable-symbolic");
+                img.set_pixel_size(28);
+                img
+            };
+            row.add_prefix(&game_icon);
+            card.append(&row);
+
             let dialog = adw::AlertDialog::builder()
                 .heading(&tr("Delete Game?"))
-                .body(&body_text)
+                .body(&tr("Are you sure you want to delete this game and its prefix?"))
+                .extra_child(&card)
                 .build();
             dialog.add_response("cancel", &tr("Cancel"));
             dialog.add_response("delete", &tr("Delete"));
@@ -1072,14 +1211,20 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
             let container = container_del.clone();
             dialog.choose(&p_win, gio::Cancellable::NONE, move |response| {
                 if response == "delete" {
-                    if running_game_state(&prog.container_dir).is_some() {
-                        request_stop_game(&prog.container_dir);
-                    }
-                    remove_desktop_shortcut(&prog);
-                    let _ = fs::remove_dir_all(&prog.container_dir);
-                    if let (Some(w), Some(c)) = (parent_win.upgrade(), container.upgrade()) {
-                        rebuild_library_list(&w, &c);
-                    }
+                    let Some(w) = parent_win.upgrade() else {
+                        return;
+                    };
+                    let p_done = parent_win.clone();
+                    let c_done = container.clone();
+                    present_delete_progress_dialog(
+                        &w,
+                        prog.clone(),
+                        Rc::new(move || {
+                            if let (Some(w), Some(c)) = (p_done.upgrade(), c_done.upgrade()) {
+                                rebuild_library_list(&w, &c);
+                            }
+                        }),
+                    );
                 }
             });
         });
@@ -1377,6 +1522,27 @@ fn present_program_settings_window(
     let name_icon = gtk4::Image::from_icon_name("document-edit-symbolic");
     name_row.add_prefix(&name_icon);
 
+    // Game Icon ActionRow
+    let icon_row = adw::ActionRow::builder()
+        .title(tr("Game Icon"))
+        .subtitle(tr("Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."))
+        .build();
+    let icon_preview = gtk4::Image::new();
+    icon_preview.set_pixel_size(32);
+    if let Some(ref icon_path) = loaded_cfg.icon_png {
+        if let Ok(tex) = gdk4::Texture::from_filename(icon_path) {
+            icon_preview.set_paintable(Some(&tex));
+        } else {
+            icon_preview.set_icon_name(Some("application-x-executable-symbolic"));
+        }
+    } else {
+        icon_preview.set_icon_name(Some("application-x-executable-symbolic"));
+    }
+    icon_row.add_prefix(&icon_preview);
+    let change_icon_btn = gtk4::Button::with_label(&tr("Change"));
+    change_icon_btn.set_valign(gtk4::Align::Center);
+    icon_row.add_suffix(&change_icon_btn);
+
     // Folder Name EntryRow
     let initial_folder_name = loaded_cfg
         .container_dir
@@ -1478,6 +1644,31 @@ fn present_program_settings_window(
         slr_row.add_suffix(&warn_icon);
     }
 
+    // UMU Game Fixes ActionRow (one-way Check & Enable, or Enabled badge)
+    let umu_already_enabled = loaded_cfg.umu && !loaded_cfg.umu_id.is_empty();
+    let umu_row = adw::ActionRow::builder()
+        .title(tr("Game Fixes (UMU Prefix)"))
+        .subtitle(if umu_already_enabled {
+            format!("{} ({})", tr("Enabled"), loaded_cfg.umu_id)
+        } else {
+            tr("Check the UMU database for automatic game fixes.")
+        })
+        .build();
+    let umu_icon = gtk4::Image::from_icon_name("system-run-symbolic");
+    umu_row.add_prefix(&umu_icon);
+
+    let umu_ok_icon = gtk4::Image::from_icon_name("emblem-ok-symbolic");
+    umu_ok_icon.add_css_class("success");
+    umu_ok_icon.set_valign(gtk4::Align::Center);
+    umu_ok_icon.set_tooltip_text(Some(&tr("Enabled")));
+    umu_ok_icon.set_visible(umu_already_enabled);
+    umu_row.add_suffix(&umu_ok_icon);
+
+    let umu_check_btn = gtk4::Button::with_label(&tr("Check"));
+    umu_check_btn.set_valign(gtk4::Align::Center);
+    umu_check_btn.set_visible(!umu_already_enabled);
+    umu_row.add_suffix(&umu_check_btn);
+
     // Main Executable (.exe) Selector Row
     let exe_subtitle = loaded_cfg
         .main_exe
@@ -1525,11 +1716,13 @@ fn present_program_settings_window(
     sync_row.add_suffix(&sync_dot);
 
     runner_group.add(&name_row);
+    runner_group.add(&icon_row);
     runner_group.add(&folder_row);
     runner_group.add(&desktop_shortcut_row);
     runner_group.add(&hide_game_row);
     runner_group.add(&proton_row);
     runner_group.add(&slr_row);
+    runner_group.add(&umu_row);
     runner_group.add(&main_exe_row);
     runner_group.add(&args_row);
     runner_group.add(&sync_row);
@@ -1837,6 +2030,15 @@ fn present_program_settings_window(
     open_folder_btn.set_valign(gtk4::Align::Center);
     open_folder_row.add_suffix(&open_folder_btn);
 
+    // Move to Another Disk
+    let move_disk_row = adw::ActionRow::builder()
+        .title(tr("Move to Another Disk"))
+        .subtitle(tr("Safely move this game and its prefix to another disk."))
+        .build();
+    let move_disk_btn = gtk4::Button::with_label(&tr("Move"));
+    move_disk_btn.set_valign(gtk4::Align::Center);
+    move_disk_row.add_suffix(&move_disk_btn);
+
     // Run .exe in Prefix (for patches, updates, redistributables)
     let run_in_pfx_row = adw::ActionRow::builder()
         .title(tr("Run .exe in Prefix"))
@@ -1881,6 +2083,7 @@ fn present_program_settings_window(
     reset_pfx_row.add_suffix(&reset_pfx_btn);
 
     tools_group.add(&open_folder_row);
+    tools_group.add(&move_disk_row);
     tools_group.add(&run_in_pfx_row);
     tools_group.add(&deps_row);
     tools_group.add(&wine_tools_row);
@@ -2211,6 +2414,431 @@ fn present_program_settings_window(
         open_folder_btn.connect_clicked(move |_| {
             let folder = cfg_state.borrow().container_dir.clone();
             let _ = Command::new("xdg-open").arg(&folder).spawn();
+        });
+    }
+
+    // UMU Game Fixes check handler
+    {
+        let cfg_state = cfg_state.clone();
+        let save_now = save_now.clone();
+        let win_weak = win.downgrade();
+        let row_weak = umu_row.downgrade();
+        let btn_weak = umu_check_btn.downgrade();
+        let ok_weak = umu_ok_icon.downgrade();
+
+        umu_check_btn.connect_clicked(move |btn| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
+            btn.set_sensitive(false);
+            let snap = cfg_state.borrow().clone();
+
+            // Immediately show a GNOME loading sheet with a pulsing progress bar
+            let loading_dlg = adw::Dialog::builder()
+                .title(tr("Game Fixes (UMU Prefix)"))
+                .content_width(380)
+                .can_close(false)
+                .build();
+            let l_toolbar = adw::ToolbarView::new();
+            let l_header = adw::HeaderBar::builder()
+                .show_start_title_buttons(false)
+                .show_end_title_buttons(false)
+                .build();
+            l_toolbar.add_top_bar(&l_header);
+
+            let l_box = gtk4::Box::builder()
+                .orientation(gtk4::Orientation::Vertical)
+                .spacing(12)
+                .margin_top(16)
+                .margin_bottom(24)
+                .margin_start(20)
+                .margin_end(20)
+                .build();
+            let l_bar = gtk4::ProgressBar::new();
+            l_bar.pulse();
+            let l_lbl = gtk4::Label::builder()
+                .label(tr("Checking UMU database..."))
+                .xalign(0.0)
+                .css_classes(["dim-label", "caption"])
+                .build();
+            l_box.append(&l_bar);
+            l_box.append(&l_lbl);
+            l_toolbar.set_content(Some(&l_box));
+            loading_dlg.set_child(Some(&l_toolbar));
+            loading_dlg.present(Some(&win_curr));
+
+            let (tx, rx) = mpsc::channel::<Vec<(String, String, String, Option<PathBuf>)>>();
+
+            let snap_bg = snap.clone();
+            std::thread::spawn(move || {
+                let matches: Vec<(String, String, String, Option<PathBuf>)> =
+                    if !snap_bg.umu_id.is_empty() {
+                        vec![(
+                            snap_bg.name.clone(),
+                            snap_bg.umu_id.clone(),
+                            snap_bg.umu_store.clone(),
+                            snap_bg.icon_png.clone(),
+                        )]
+                    } else {
+                        crate::detector::lookup_all_umu_for_installed_game(&snap_bg)
+                            .into_iter()
+                            .map(|(m, ic)| (m.title, m.umu_id, m.store, ic))
+                            .collect()
+                    };
+                let _ = tx.send(matches);
+            });
+
+            let cfg_state = cfg_state.clone();
+            let save_now = save_now.clone();
+            let win_weak = win_weak.clone();
+            let row_weak = row_weak.clone();
+            let btn_weak = btn_weak.clone();
+            let ok_weak = ok_weak.clone();
+            let loading_weak = loading_dlg.downgrade();
+            let l_bar_weak = l_bar.downgrade();
+
+            glib::timeout_add_local(Duration::from_millis(60), move || {
+                let Ok(matches) = rx.try_recv() else {
+                    if let Some(bar) = l_bar_weak.upgrade() {
+                        bar.pulse();
+                    }
+                    if win_weak.upgrade().is_none() {
+                        return glib::ControlFlow::Break;
+                    }
+                    return glib::ControlFlow::Continue;
+                };
+
+                if let Some(ld) = loading_weak.upgrade() {
+                    ld.force_close();
+                }
+                if let Some(b) = btn_weak.upgrade() {
+                    b.set_sensitive(true);
+                }
+                let Some(win_curr) = win_weak.upgrade() else {
+                    return glib::ControlFlow::Break;
+                };
+
+                let build_umu_item_icon = |icon_opt: Option<&Path>| -> gtk4::Image {
+                    if let Some(ic_path) = icon_opt {
+                        if let Ok(tex) = gdk4::Texture::from_filename(ic_path) {
+                            let img = gtk4::Image::from_paintable(Some(&tex));
+                            img.set_pixel_size(32);
+                            return img;
+                        }
+                        if let Some(png_bytes) = extract_exe_icon_png_bytes(ic_path, None) {
+                            let gbytes = glib::Bytes::from_owned(png_bytes);
+                            if let Ok(tex) = gdk4::Texture::from_bytes(&gbytes) {
+                                let img = gtk4::Image::from_paintable(Some(&tex));
+                                img.set_pixel_size(32);
+                                return img;
+                            }
+                        }
+                    }
+                    let fallback = gtk4::Image::from_icon_name("system-run-symbolic");
+                    fallback.set_pixel_size(24);
+                    fallback
+                };
+
+                let apply_umu = {
+                    let cfg_state = cfg_state.clone();
+                    let save_now = save_now.clone();
+                    let row_weak = row_weak.clone();
+                    let btn_weak = btn_weak.clone();
+                    let ok_weak = ok_weak.clone();
+                    Rc::new(move |umu_id: String, umu_store: String| {
+                        {
+                            let mut c = cfg_state.borrow_mut();
+                            c.umu = true;
+                            c.umu_id = umu_id.clone();
+                            c.umu_store = umu_store;
+                        }
+                        save_now();
+                        if let Some(r) = row_weak.upgrade() {
+                            r.set_subtitle(&format!("{} ({})", tr("Enabled"), umu_id));
+                        }
+                        if let Some(b) = btn_weak.upgrade() {
+                            b.set_visible(false);
+                        }
+                        if let Some(ic) = ok_weak.upgrade() {
+                            ic.set_visible(true);
+                        }
+                    })
+                };
+
+                if matches.len() == 1 {
+                    let (title, umu_id, umu_store, icon_opt) = matches.into_iter().next().unwrap();
+                    let card = gtk4::ListBox::builder()
+                        .selection_mode(gtk4::SelectionMode::None)
+                        .css_classes(["boxed-list"])
+                        .build();
+                    let row = adw::ActionRow::builder()
+                        .title(&title)
+                        .subtitle(&umu_id)
+                        .build();
+                    let game_icon =
+                        build_umu_item_icon(icon_opt.as_deref().or(snap.icon_png.as_deref()));
+                    row.add_prefix(&game_icon);
+                    let fix_icon = gtk4::Image::from_icon_name("system-run-symbolic");
+                    fix_icon.set_pixel_size(20);
+                    fix_icon.add_css_class("dim-label");
+                    row.add_suffix(&fix_icon);
+                    card.append(&row);
+
+                    let dialog = adw::AlertDialog::builder()
+                        .heading(&tr("Game Fixes Found"))
+                        .body(&tr("Enable automatic UMU game fixes for this game?"))
+                        .extra_child(&card)
+                        .build();
+                    dialog.add_response("cancel", &tr("Cancel"));
+                    dialog.add_response("enable", &tr("Enable"));
+                    dialog.set_response_appearance("enable", adw::ResponseAppearance::Suggested);
+                    dialog.set_default_response(Some("enable"));
+                    dialog.set_close_response("cancel");
+
+                    dialog.choose(&win_curr, gio::Cancellable::NONE, move |resp| {
+                        if resp == "enable" {
+                            apply_umu(umu_id, umu_store);
+                        }
+                    });
+                } else if matches.len() >= 2 {
+                    let dialog = adw::Dialog::builder()
+                        .title(tr("Game Fixes Found"))
+                        .content_width(420)
+                        .build();
+
+                    let toolbar = adw::ToolbarView::new();
+                    let header = adw::HeaderBar::builder()
+                        .show_start_title_buttons(false)
+                        .show_end_title_buttons(false)
+                        .build();
+
+                    let cancel_btn = gtk4::Button::with_label(&tr("Cancel"));
+                    let enable_btn = gtk4::Button::with_label(&tr("Enable"));
+                    enable_btn.add_css_class("suggested-action");
+                    header.pack_start(&cancel_btn);
+                    header.pack_end(&enable_btn);
+                    toolbar.add_top_bar(&header);
+
+                    let content = gtk4::Box::builder()
+                        .orientation(gtk4::Orientation::Vertical)
+                        .spacing(16)
+                        .margin_top(12)
+                        .margin_bottom(24)
+                        .margin_start(18)
+                        .margin_end(18)
+                        .build();
+
+                    let prompt_lbl = gtk4::Label::builder()
+                        .label(tr(
+                            "Multiple UMU game fixes were found. Which one should be enabled?",
+                        ))
+                        .wrap(true)
+                        .xalign(0.0)
+                        .css_classes(["dim-label"])
+                        .build();
+                    content.append(&prompt_lbl);
+
+                    let group = adw::PreferencesGroup::new();
+                    let selected_idx = Rc::new(Cell::new(0usize));
+                    let mut first_radio: Option<gtk4::CheckButton> = None;
+
+                    for (idx, (title, umu_id, _, icon_opt)) in matches.iter().enumerate() {
+                        let radio = gtk4::CheckButton::new();
+                        radio.set_valign(gtk4::Align::Center);
+                        if let Some(ref leader) = first_radio {
+                            radio.set_group(Some(leader));
+                        } else {
+                            radio.set_active(true);
+                            first_radio = Some(radio.clone());
+                        }
+
+                        let sel_ref = selected_idx.clone();
+                        radio.connect_toggled(move |rb| {
+                            if rb.is_active() {
+                                sel_ref.set(idx);
+                            }
+                        });
+
+                        let row = adw::ActionRow::builder()
+                            .title(title)
+                            .subtitle(umu_id)
+                            .activatable_widget(&radio)
+                            .build();
+                        let ic = build_umu_item_icon(icon_opt.as_deref());
+                        row.add_prefix(&ic);
+                        row.add_suffix(&radio);
+                        group.add(&row);
+                    }
+
+                    content.append(&group);
+                    toolbar.set_content(Some(&content));
+                    dialog.set_child(Some(&toolbar));
+
+                    {
+                        let dlg_weak = dialog.downgrade();
+                        cancel_btn.connect_clicked(move |_| {
+                            if let Some(d) = dlg_weak.upgrade() {
+                                d.close();
+                            }
+                        });
+                    }
+
+                    {
+                        let dlg_weak = dialog.downgrade();
+                        let matches = Rc::new(matches);
+                        enable_btn.connect_clicked(move |_| {
+                            if let Some((_, umu_id, umu_store, _)) =
+                                matches.get(selected_idx.get())
+                            {
+                                apply_umu(umu_id.clone(), umu_store.clone());
+                            }
+                            if let Some(d) = dlg_weak.upgrade() {
+                                d.close();
+                            }
+                        });
+                    }
+
+                    dialog.present(Some(&win_curr));
+                } else {
+                    let dialog = adw::AlertDialog::builder()
+                        .heading(&tr("No Game Fixes Found"))
+                        .body(&tr("No UMU game fixes were found for this game."))
+                        .build();
+                    dialog.add_response("ok", &tr("OK"));
+                    dialog.set_default_response(Some("ok"));
+                    dialog.set_close_response("ok");
+                    dialog.choose(&win_curr, gio::Cancellable::NONE, |_| {});
+                }
+
+                glib::ControlFlow::Break
+            });
+        });
+    }
+
+    // Change Game Icon handler
+    {
+        let cfg_state = cfg_state.clone();
+        let save_now = save_now.clone();
+        let win_weak = win.downgrade();
+        let preview_weak = icon_preview.downgrade();
+        change_icon_btn.connect_clicked(move |_| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
+            let dialog = gtk4::FileDialog::builder()
+                .title(tr("Select Game Icon"))
+                .modal(true)
+                .build();
+
+            let all_filter = gtk4::FileFilter::new();
+            all_filter.set_name(Some(&tr("Images & Executables")));
+            for pat in [
+                "*.png", "*.PNG", "*.jpg", "*.JPG", "*.jpeg", "*.JPEG", "*.webp", "*.WEBP",
+                "*.svg", "*.SVG", "*.ico", "*.ICO", "*.bmp", "*.BMP", "*.exe", "*.EXE",
+                "*.dll", "*.DLL",
+            ] {
+                all_filter.add_pattern(pat);
+            }
+
+            let img_filter = gtk4::FileFilter::new();
+            img_filter.set_name(Some(&tr("Images")));
+            for pat in [
+                "*.png", "*.PNG", "*.jpg", "*.JPG", "*.jpeg", "*.JPEG", "*.webp", "*.WEBP",
+                "*.svg", "*.SVG", "*.ico", "*.ICO", "*.bmp", "*.BMP",
+            ] {
+                img_filter.add_pattern(pat);
+            }
+
+            let exe_filter = gtk4::FileFilter::new();
+            exe_filter.set_name(Some(&tr("Windows Executable (*.exe)")));
+            for pat in ["*.exe", "*.EXE", "*.dll", "*.DLL"] {
+                exe_filter.add_pattern(pat);
+            }
+
+            let filters = gio::ListStore::new::<gtk4::FileFilter>();
+            filters.append(&all_filter);
+            filters.append(&img_filter);
+            filters.append(&exe_filter);
+            dialog.set_filters(Some(&filters));
+            dialog.set_default_filter(Some(&all_filter));
+
+            let initial_dir = cfg_state.borrow().container_dir.clone();
+            if initial_dir.is_dir() {
+                dialog.set_initial_folder(Some(&gio::File::for_path(&initial_dir)));
+            }
+
+            let cfg_state = cfg_state.clone();
+            let save_now = save_now.clone();
+            let win_weak = win_weak.clone();
+            let preview_weak = preview_weak.clone();
+            dialog.open(Some(&win_curr), gio::Cancellable::NONE, move |res| {
+                let Ok(file) = res else {
+                    return;
+                };
+                let Some(src_path) = file.path() else {
+                    return;
+                };
+                let out_png = cfg_state.borrow().container_dir.join("icon.png");
+                match import_custom_icon_to_png(&src_path, &out_png) {
+                    Ok(()) => {
+                        cfg_state.borrow_mut().icon_png = Some(out_png.clone());
+                        save_now();
+                        if let Some(preview) = preview_weak.upgrade() {
+                            if let Ok(tex) = gdk4::Texture::from_filename(&out_png) {
+                                preview.set_paintable(Some(&tex));
+                            }
+                        }
+                    }
+                    Err(err) => {
+                        if let Some(w) = win_weak.upgrade() {
+                            let alert = adw::AlertDialog::builder()
+                                .heading(&tr("Could Not Change Icon"))
+                                .body(&err.to_string())
+                                .build();
+                            alert.add_response("ok", &tr("OK"));
+                            alert.set_default_response(Some("ok"));
+                            alert.set_close_response("ok");
+                            alert.choose(&w, gio::Cancellable::NONE, |_| {});
+                        }
+                    }
+                }
+            });
+        });
+    }
+
+    // Move to Another Disk handler
+    {
+        let cfg_state = cfg_state.clone();
+        let on_saved = on_saved.clone();
+        let win_weak = win.downgrade();
+        move_disk_btn.connect_clicked(move |_| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
+            let cfg_snap = cfg_state.borrow().clone();
+
+            if running_game_state(&cfg_snap.container_dir).is_some() {
+                let alert = adw::AlertDialog::builder()
+                    .heading(&tr("Game is Running"))
+                    .body(&tr("Please stop the game before moving it to another disk."))
+                    .build();
+                alert.add_response("ok", &tr("OK"));
+                alert.set_default_response(Some("ok"));
+                alert.set_close_response("ok");
+                alert.choose(&win_curr, gio::Cancellable::NONE, |_| {});
+                return;
+            }
+
+            let cfg_state_done = cfg_state.clone();
+            let on_saved_done = on_saved.clone();
+            present_move_disk_dialog(
+                &win_curr,
+                cfg_snap,
+                Rc::new(move |new_cfg| {
+                    *cfg_state_done.borrow_mut() = new_cfg;
+                    on_saved_done();
+                }),
+            );
         });
     }
 
@@ -2680,7 +3308,9 @@ fn present_program_settings_window(
                         .unwrap_or("")
                         .to_string();
                     if let Some(row) = folder_row_weak.upgrade() {
-                        row.set_text(&actual);
+                        if row.text().as_str() != actual {
+                            row.set_text(&actual);
+                        }
                     }
                     drop(cfg);
                     save_now();
@@ -3205,6 +3835,9 @@ fn build_dlss_popover(
     popover
 }
 
+
+
+
 /// Popover attached to the FSR 4 gear icon (`⚙`) for RDNA 3 compatibility mode and indicator overlay.
 fn build_fsr4_popover(
     cfg_state: Rc<RefCell<DoorsGameConfig>>,
@@ -3316,6 +3949,9 @@ fn build_fsr4_popover(
 
     popover
 }
+
+
+
 
 /// Popover attached to the FSR gear icon (`⚙`) for quality mode and sharpness strength.
 fn build_fsr_popover(
@@ -3481,6 +4117,9 @@ fn build_fsr_popover(
 
     popover
 }
+
+
+
 
 fn detect_primary_monitor_mode() -> (u32, u32, u32) {
     if let Some(display) = gtk4::gdk::Display::default() {
@@ -3964,4 +4603,830 @@ fn build_gamescope_popover(
     popover.add_controller(key_ctrl);
 
     popover
+}
+
+
+enum MoveWorkerMessage {
+    Progress(MoveProgress),
+    Finished(Result<MoveOutcome, String>),
+}
+
+/// Check for any interrupted disk moves at startup and prompt the user to resume or clean up.
+fn check_and_prompt_pending_moves(parent: &adw::ApplicationWindow, library_container: &gtk4::Box) {
+    let pending = load_pending_moves();
+    if pending.is_empty() {
+        return;
+    }
+    let queue = Rc::new(RefCell::new(pending));
+    prompt_next_pending_move(parent.downgrade(), library_container.downgrade(), queue);
+}
+
+fn build_pending_move_card(entry: &PendingMove) -> gtk4::ListBox {
+    let list = gtk4::ListBox::builder()
+        .selection_mode(gtk4::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+
+    let row = adw::ActionRow::builder()
+        .title(&entry.game_name)
+        .subtitle(&format!("→ {}", entry.target_disk_label))
+        .build();
+
+    let icon_path = entry.source_dir.join("icon.png");
+    let game_icon = if icon_path.exists() {
+        let img = gtk4::Image::from_file(&icon_path);
+        img.set_pixel_size(32);
+        img
+    } else {
+        let img = gtk4::Image::from_icon_name("application-x-executable-symbolic");
+        img.set_pixel_size(28);
+        img
+    };
+    row.add_prefix(&game_icon);
+
+    let disk_icon = gtk4::Image::from_icon_name("drive-harddisk-symbolic");
+    disk_icon.set_pixel_size(20);
+    disk_icon.add_css_class("dim-label");
+    row.add_suffix(&disk_icon);
+
+    list.append(&row);
+    list
+}
+
+fn prompt_next_pending_move(
+    parent_weak: glib::WeakRef<adw::ApplicationWindow>,
+    container_weak: glib::WeakRef<gtk4::Box>,
+    queue: Rc<RefCell<Vec<PendingMove>>>,
+) {
+    let Some(parent) = parent_weak.upgrade() else {
+        return;
+    };
+    let next = {
+        let mut q = queue.borrow_mut();
+        if q.is_empty() {
+            return;
+        }
+        q.remove(0)
+    };
+
+    if !are_move_endpoints_available(&next) {
+        let card = build_pending_move_card(&next);
+        let dialog = adw::AlertDialog::builder()
+            .heading(&tr("Incomplete Disk Move"))
+            .body(&tr("The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."))
+            .extra_child(&card)
+            .build();
+        dialog.add_response("ok", &tr("OK"));
+        dialog.set_default_response(Some("ok"));
+        dialog.set_close_response("ok");
+
+        let p_next = parent_weak.clone();
+        let c_next = container_weak.clone();
+        let q_next = queue.clone();
+        dialog.choose(&parent, gio::Cancellable::NONE, move |_| {
+            prompt_next_pending_move(p_next, c_next, q_next);
+        });
+        return;
+    }
+
+    let card = build_pending_move_card(&next);
+    let dialog = adw::AlertDialog::builder()
+        .heading(&tr("Incomplete Disk Move"))
+        .body(&tr("Resume moving this game from where it left off?"))
+        .extra_child(&card)
+        .build();
+    dialog.add_response("cleanup", &tr("Cancel"));
+    dialog.add_response("resume", &tr("Resume"));
+    dialog.set_response_appearance("cleanup", adw::ResponseAppearance::Destructive);
+    dialog.set_response_appearance("resume", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("resume"));
+    dialog.set_close_response("resume");
+
+    let p_next = parent_weak.clone();
+    let c_next = container_weak.clone();
+    let q_next = queue.clone();
+    dialog.choose(&parent, gio::Cancellable::NONE, move |response| {
+        if response == "cleanup" {
+            let _ = cleanup_pending_move(&next);
+            if let (Some(w), Some(c)) = (p_next.upgrade(), c_next.upgrade()) {
+                rebuild_library_list(&w, &c);
+            }
+            prompt_next_pending_move(p_next, c_next, q_next);
+        } else if response == "resume" {
+            let Some(p_win) = p_next.upgrade() else {
+                return;
+            };
+            let p_done = p_next.clone();
+            let c_done = c_next.clone();
+            let q_done = q_next.clone();
+            present_move_progress_window(
+                &p_win,
+                next.clone(),
+                Rc::new(move |_new_cfg| {
+                    if let (Some(w), Some(c)) = (p_done.upgrade(), c_done.upgrade()) {
+                        rebuild_library_list(&w, &c);
+                    }
+                    prompt_next_pending_move(p_done.clone(), c_done.clone(), q_done.clone());
+                }),
+                Rc::new(move || {
+                    if let (Some(w), Some(c)) = (p_next.upgrade(), c_next.upgrade()) {
+                        rebuild_library_list(&w, &c);
+                    }
+                    prompt_next_pending_move(p_next.clone(), c_next.clone(), q_next.clone());
+                }),
+            );
+        }
+    });
+}
+
+/// Dialog for picking a target disk to move an installed game to.
+fn present_move_disk_dialog(
+    parent: &impl IsA<gtk4::Window>,
+    cfg: DoorsGameConfig,
+    on_completed: Rc<dyn Fn(DoorsGameConfig)>,
+) {
+    let all_disks = discover_disks();
+    let current_idx = find_disk_index_for_container(&cfg.container_dir, &all_disks);
+    let current_disk_label = current_idx
+        .and_then(|i| all_disks.get(i))
+        .map(|d| d.label.clone())
+        .unwrap_or_else(|| cfg.container_dir.display().to_string());
+
+    let candidate_disks: Vec<_> = all_disks
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| Some(*i) != current_idx)
+        .map(|(_, d)| d)
+        .collect();
+
+    if candidate_disks.is_empty() {
+        let alert = adw::AlertDialog::builder()
+            .heading(&tr("No Other Disks Found"))
+            .body(&tr("Connect or mount another disk to move this game."))
+            .build();
+        alert.add_response("ok", &tr("OK"));
+        alert.set_default_response(Some("ok"));
+        alert.set_close_response("ok");
+        alert.choose(parent.upcast_ref::<gtk4::Window>(), gio::Cancellable::NONE, |_| {});
+        return;
+    }
+
+    let dialog = adw::Dialog::builder()
+        .title(tr("Move to Another Disk"))
+        .content_width(420)
+        .build();
+
+    let toolbar = adw::ToolbarView::new();
+    let header = adw::HeaderBar::builder()
+        .show_start_title_buttons(false)
+        .show_end_title_buttons(false)
+        .build();
+
+    let cancel_btn = gtk4::Button::with_label(&tr("Cancel"));
+    let move_btn = gtk4::Button::with_label(&tr("Move"));
+    move_btn.add_css_class("suggested-action");
+
+    header.pack_start(&cancel_btn);
+    header.pack_end(&move_btn);
+    toolbar.add_top_bar(&header);
+
+    let content = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(18)
+        .margin_top(12)
+        .margin_bottom(24)
+        .margin_start(18)
+        .margin_end(18)
+        .build();
+
+    let game_group = adw::PreferencesGroup::new();
+    let game_row = adw::ActionRow::builder()
+        .title(&cfg.name)
+        .subtitle(&format!(
+            "{}: {}  •  {}",
+            tr("Current Disk"),
+            current_disk_label,
+            tr("Calculating game size...")
+        ))
+        .build();
+    let game_icon = if let Some(ref icon_path) = cfg.icon_png {
+        if icon_path.exists() {
+            let img = gtk4::Image::from_file(icon_path);
+            img.set_pixel_size(32);
+            img
+        } else {
+            let img = gtk4::Image::from_icon_name("drive-harddisk-symbolic");
+            img.set_pixel_size(24);
+            img
+        }
+    } else {
+        let img = gtk4::Image::from_icon_name("drive-harddisk-symbolic");
+        img.set_pixel_size(24);
+        img
+    };
+    game_row.add_prefix(&game_icon);
+    game_group.add(&game_row);
+    content.append(&game_group);
+
+    let target_group = adw::PreferencesGroup::builder()
+        .title(tr("Target Disk"))
+        .build();
+
+    let selected_idx = Rc::new(Cell::new(0usize));
+    let mut first_radio: Option<gtk4::CheckButton> = None;
+
+    for (idx, disk) in candidate_disks.iter().enumerate() {
+        let radio = gtk4::CheckButton::new();
+        radio.set_valign(gtk4::Align::Center);
+        if let Some(ref group_leader) = first_radio {
+            radio.set_group(Some(group_leader));
+        } else {
+            radio.set_active(true);
+            first_radio = Some(radio.clone());
+        }
+
+        let sel_ref = selected_idx.clone();
+        radio.connect_toggled(move |rb| {
+            if rb.is_active() {
+                sel_ref.set(idx);
+            }
+        });
+
+        let row = adw::ActionRow::builder()
+            .title(&disk.label)
+            .subtitle(&format!(
+                "{} {}",
+                format_size_si(disk.free_bytes),
+                tr("free")
+            ))
+            .activatable_widget(&radio)
+            .build();
+
+        let disk_icon = gtk4::Image::from_icon_name("drive-harddisk-symbolic");
+        disk_icon.set_pixel_size(24);
+        row.add_prefix(&disk_icon);
+        row.add_suffix(&radio);
+        target_group.add(&row);
+    }
+
+    content.append(&target_group);
+
+    toolbar.set_content(Some(&content));
+    dialog.set_child(Some(&toolbar));
+
+    // Calculate game size in the background and update subtitle
+    {
+        let (tx, rx) = mpsc::channel::<u64>();
+        let src_dir = cfg.container_dir.clone();
+        std::thread::spawn(move || {
+            let (bytes, _) = calculate_dir_size_and_count(&src_dir);
+            let _ = tx.send(bytes);
+        });
+        let row_weak = game_row.downgrade();
+        let disk_lbl = current_disk_label.clone();
+        glib::timeout_add_local(Duration::from_millis(80), move || {
+            if let Ok(bytes) = rx.try_recv() {
+                if let Some(r) = row_weak.upgrade() {
+                    r.set_subtitle(&format!(
+                        "{}: {}  •  {}: {}",
+                        tr("Current Disk"),
+                        disk_lbl,
+                        tr("Size"),
+                        format_size_si(bytes)
+                    ));
+                }
+                return glib::ControlFlow::Break;
+            }
+            if row_weak.upgrade().is_none() {
+                return glib::ControlFlow::Break;
+            }
+            glib::ControlFlow::Continue
+        });
+    }
+
+    {
+        let dlg_weak = dialog.downgrade();
+        cancel_btn.connect_clicked(move |_| {
+            if let Some(d) = dlg_weak.upgrade() {
+                d.close();
+            }
+        });
+    }
+
+    {
+        let dlg_weak = dialog.downgrade();
+        let parent_win: gtk4::Window = parent.clone().upcast();
+        let parent_weak = parent_win.downgrade();
+        let candidate_disks = Rc::new(candidate_disks);
+        let cfg_clone = cfg.clone();
+
+        move_btn.connect_clicked(move |_| {
+            let Some(d) = dlg_weak.upgrade() else {
+                return;
+            };
+            let sel = selected_idx.get();
+            let Some(disk) = candidate_disks.get(sel) else {
+                return;
+            };
+
+            match plan_move(&cfg_clone, disk) {
+                Ok(plan) => {
+                    d.close();
+                    if let Some(p_win) = parent_weak.upgrade() {
+                        present_move_progress_window(
+                            &p_win,
+                            plan,
+                            on_completed.clone(),
+                            Rc::new(|| {}),
+                        );
+                    }
+                }
+                Err(err) => {
+                    if let Some(p_win) = parent_weak.upgrade() {
+                        let alert = adw::AlertDialog::builder()
+                            .heading(&tr("Cannot Move Game"))
+                            .body(&err.to_string())
+                            .build();
+                        alert.add_response("ok", &tr("OK"));
+                        alert.set_default_response(Some("ok"));
+                        alert.set_close_response("ok");
+                        alert.choose(&p_win, gio::Cancellable::NONE, |_| {});
+                    }
+                }
+            }
+        });
+    }
+
+    dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
+}
+
+
+/// Modal progress dialog used for both fresh disk moves and startup resume.
+fn present_move_progress_window(
+    parent: &impl IsA<gtk4::Window>,
+    plan: PendingMove,
+    on_completed: Rc<dyn Fn(DoorsGameConfig)>,
+    on_finished_without_move: Rc<dyn Fn()>,
+) {
+    let dialog = adw::Dialog::builder()
+        .title(tr("Moving Game"))
+        .content_width(420)
+        .can_close(false)
+        .build();
+
+    let toolbar = adw::ToolbarView::new();
+    let header = adw::HeaderBar::builder()
+        .show_end_title_buttons(false)
+        .show_start_title_buttons(false)
+        .build();
+
+    let cancel_btn = gtk4::Button::with_label(&tr("Cancel"));
+    header.pack_end(&cancel_btn);
+    toolbar.add_top_bar(&header);
+
+    let content = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(16)
+        .margin_top(12)
+        .margin_bottom(24)
+        .margin_start(18)
+        .margin_end(18)
+        .build();
+
+    let card = build_pending_move_card(&plan);
+
+    let progress_box = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(8)
+        .build();
+
+    let progress_bar = gtk4::ProgressBar::builder()
+        .show_text(true)
+        .fraction(0.0)
+        .build();
+
+    let status_lbl = gtk4::Label::builder()
+        .label(tr("Calculating game size..."))
+        .xalign(0.0)
+        .wrap(true)
+        .css_classes(["dim-label", "caption"])
+        .build();
+
+    progress_box.append(&progress_bar);
+    progress_box.append(&status_lbl);
+
+    content.append(&card);
+    content.append(&progress_box);
+
+    toolbar.set_content(Some(&content));
+    dialog.set_child(Some(&toolbar));
+
+    let cancel_flag = Arc::new(AtomicBool::new(false));
+    {
+        let cancel_flag = cancel_flag.clone();
+        let btn_weak = cancel_btn.downgrade();
+        let status_weak = status_lbl.downgrade();
+        cancel_btn.connect_clicked(move |_| {
+            cancel_flag.store(true, Ordering::Relaxed);
+            if let Some(b) = btn_weak.upgrade() {
+                b.set_sensitive(false);
+            }
+            if let Some(s) = status_weak.upgrade() {
+                s.set_text(&tr("Cancelling..."));
+            }
+        });
+    }
+
+    let (tx, rx) = mpsc::channel::<MoveWorkerMessage>();
+    let plan_for_thread = plan.clone();
+    let cancel_for_thread = cancel_flag.clone();
+    std::thread::spawn(move || {
+        let tx_prog = tx.clone();
+        let res = execute_move(&plan_for_thread, cancel_for_thread, move |prog| {
+            let _ = tx_prog.send(MoveWorkerMessage::Progress(prog));
+        });
+        match res {
+            Ok(outcome) => {
+                let _ = tx.send(MoveWorkerMessage::Finished(Ok(outcome)));
+            }
+            Err(err) => {
+                let _ = tx.send(MoveWorkerMessage::Finished(Err(err.to_string())));
+            }
+        }
+    });
+
+    let dlg_weak = dialog.downgrade();
+    let parent_win: gtk4::Window = parent.clone().upcast();
+    let parent_weak = parent_win.downgrade();
+    let bar_weak = progress_bar.downgrade();
+    let status_weak = status_lbl.downgrade();
+    let cancel_weak = cancel_btn.downgrade();
+
+    glib::timeout_add_local(Duration::from_millis(80), move || {
+        while let Ok(msg) = rx.try_recv() {
+            match msg {
+                MoveWorkerMessage::Progress(prog) => {
+                    if let Some(bar) = bar_weak.upgrade() {
+                        bar.set_fraction(prog.fraction.clamp(0.0, 1.0));
+                    }
+                    if let Some(s) = status_weak.upgrade() {
+                        s.set_text(&prog.message);
+                    }
+                    if prog.phase == crate::mover::MovePhase::Finalizing {
+                        if let Some(b) = cancel_weak.upgrade() {
+                            b.set_sensitive(false);
+                        }
+                    }
+                }
+                MoveWorkerMessage::Finished(Ok(MoveOutcome::Completed(new_cfg))) => {
+                    if let Some(d) = dlg_weak.upgrade() {
+                        d.force_close();
+                    }
+                    on_completed(new_cfg);
+                    return glib::ControlFlow::Break;
+                }
+                MoveWorkerMessage::Finished(Ok(MoveOutcome::Cancelled)) => {
+                    if let Some(d) = dlg_weak.upgrade() {
+                        d.force_close();
+                    }
+                    if let Some(p_win) = parent_weak.upgrade() {
+                        let alert = adw::AlertDialog::builder()
+                            .heading(&tr("Move Cancelled"))
+                            .body(&tr("Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"))
+                            .build();
+                        alert.add_response("keep", &tr("Keep for Later"));
+                        alert.add_response("cleanup", &tr("Clean Up Copy"));
+                        alert.set_response_appearance(
+                            "cleanup",
+                            adw::ResponseAppearance::Destructive,
+                        );
+                        alert.set_default_response(Some("cleanup"));
+                        alert.set_close_response("keep");
+
+                        let plan_c = plan.clone();
+                        let on_fin = on_finished_without_move.clone();
+                        alert.choose(&p_win, gio::Cancellable::NONE, move |resp| {
+                            if resp == "cleanup" {
+                                let _ = cleanup_pending_move(&plan_c);
+                            }
+                            on_fin();
+                        });
+                    } else {
+                        on_finished_without_move();
+                    }
+                    return glib::ControlFlow::Break;
+                }
+                MoveWorkerMessage::Finished(Err(err)) => {
+                    if let Some(d) = dlg_weak.upgrade() {
+                        d.force_close();
+                    }
+                    if let Some(p_win) = parent_weak.upgrade() {
+                        let alert = adw::AlertDialog::builder()
+                            .heading(&tr("Move Failed"))
+                            .body(&err)
+                            .build();
+                        alert.add_response("ok", &tr("OK"));
+                        alert.set_default_response(Some("ok"));
+                        alert.set_close_response("ok");
+                        let on_fin = on_finished_without_move.clone();
+                        alert.choose(&p_win, gio::Cancellable::NONE, move |_| {
+                            on_fin();
+                        });
+                    } else {
+                        on_finished_without_move();
+                    }
+                    return glib::ControlFlow::Break;
+                }
+            }
+        }
+        glib::ControlFlow::Continue
+    });
+
+    dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
+}
+
+enum DeleteWorkerMessage {
+    Progress(f64, usize, usize),
+    Finished,
+}
+
+/// Asynchronous game deletion dialog with a live percentage progress bar.
+fn present_delete_progress_dialog(
+    parent: &impl IsA<gtk4::Window>,
+    prog: DoorsGameConfig,
+    on_done: Rc<dyn Fn()>,
+) {
+    let dialog = adw::Dialog::builder()
+        .title(tr("Deleting Game"))
+        .content_width(400)
+        .can_close(false)
+        .build();
+
+    let toolbar = adw::ToolbarView::new();
+    let header = adw::HeaderBar::builder()
+        .show_start_title_buttons(false)
+        .show_end_title_buttons(false)
+        .build();
+    toolbar.add_top_bar(&header);
+
+    let content = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(16)
+        .margin_top(12)
+        .margin_bottom(24)
+        .margin_start(18)
+        .margin_end(18)
+        .build();
+
+    let list = gtk4::ListBox::builder()
+        .selection_mode(gtk4::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+
+    let row = adw::ActionRow::builder()
+        .title(&prog.name)
+        .subtitle(&prog.container_dir.display().to_string())
+        .build();
+
+    let game_icon = if let Some(ref icon_path) = prog.icon_png {
+        if icon_path.exists() {
+            let img = gtk4::Image::from_file(icon_path);
+            img.set_pixel_size(32);
+            img
+        } else {
+            let img = gtk4::Image::from_icon_name("user-trash-symbolic");
+            img.set_pixel_size(24);
+            img
+        }
+    } else {
+        let img = gtk4::Image::from_icon_name("user-trash-symbolic");
+        img.set_pixel_size(24);
+        img
+    };
+    row.add_prefix(&game_icon);
+    list.append(&row);
+
+    let progress_box = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(8)
+        .build();
+
+    let progress_bar = gtk4::ProgressBar::builder()
+        .show_text(true)
+        .fraction(0.0)
+        .build();
+
+    let status_lbl = gtk4::Label::builder()
+        .label(tr("Scanning files..."))
+        .xalign(0.0)
+        .css_classes(["dim-label", "caption"])
+        .build();
+
+    progress_box.append(&progress_bar);
+    progress_box.append(&status_lbl);
+
+    content.append(&list);
+    content.append(&progress_box);
+
+    toolbar.set_content(Some(&content));
+    dialog.set_child(Some(&toolbar));
+
+    if running_game_state(&prog.container_dir).is_some() {
+        request_stop_game(&prog.container_dir);
+    }
+
+    let (tx, rx) = mpsc::channel::<DeleteWorkerMessage>();
+    let prog_thread = prog.clone();
+    std::thread::spawn(move || {
+        remove_desktop_shortcut(&prog_thread);
+        let tx_prog = tx.clone();
+        let _ = delete_dir_with_progress(&prog_thread.container_dir, move |frac, done, total| {
+            let _ = tx_prog.send(DeleteWorkerMessage::Progress(frac, done, total));
+        });
+        let _ = tx.send(DeleteWorkerMessage::Finished);
+    });
+
+    let dlg_weak = dialog.downgrade();
+    let bar_weak = progress_bar.downgrade();
+    let status_weak = status_lbl.downgrade();
+    let deleting_label = tr("Deleting files...");
+
+    glib::timeout_add_local(Duration::from_millis(50), move || {
+        while let Ok(msg) = rx.try_recv() {
+            match msg {
+                DeleteWorkerMessage::Progress(frac, done, total) => {
+                    if let Some(bar) = bar_weak.upgrade() {
+                        bar.set_fraction(frac.clamp(0.0, 1.0));
+                    }
+                    if total > 0 {
+                        if let Some(s) = status_weak.upgrade() {
+                            s.set_text(&format!("{} {} / {}", deleting_label, done, total));
+                        }
+                    }
+                }
+                DeleteWorkerMessage::Finished => {
+                    if let Some(d) = dlg_weak.upgrade() {
+                        d.force_close();
+                    }
+                    on_done();
+                    return glib::ControlFlow::Break;
+                }
+            }
+        }
+        glib::ControlFlow::Continue
+    });
+
+    dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
+}
+
+/// Import a custom icon from `.exe`/`.dll`/`.ico` (via PE/ICO extraction) or any image
+/// (`.png`, `.jpg`, `.webp`, `.svg`, `.bmp`, etc.) via GDK4 Texture and save as `out_png`.
+fn import_custom_icon_to_png(source_path: &Path, out_png: &Path) -> anyhow::Result<()> {
+    let ext = source_path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|s| s.to_ascii_lowercase())
+        .unwrap_or_default();
+
+    if matches!(ext.as_str(), "exe" | "dll" | "ico") {
+        if let Some(png_bytes) = extract_exe_icon_png_bytes(source_path, None) {
+            fs::write(out_png, png_bytes)?;
+            return Ok(());
+        }
+        anyhow::bail!("{}", tr("No icon found in the selected file."));
+    }
+
+    let tex = gdk4::Texture::from_filename(source_path)
+        .map_err(|e| anyhow::anyhow!("{}: {}", tr("Could not load the selected image."), e))?;
+    tex.save_to_png(out_png)
+        .map_err(|e| anyhow::anyhow!("{}: {}", tr("Could not save the icon."), e))?;
+    Ok(())
+}
+
+/// GNOME sheet dialog shown after installation when an installer creates multiple distinct shortcuts.
+fn present_shortcut_picker_dialog(
+    parent: &impl IsA<gtk4::Window>,
+    cfg: DoorsGameConfig,
+    candidates: Vec<crate::detector::ShortcutCandidate>,
+    on_done: Rc<dyn Fn()>,
+) {
+    let dialog = adw::Dialog::builder()
+        .title(tr("Select Shortcut"))
+        .content_width(420)
+        .can_close(false)
+        .build();
+
+    let toolbar = adw::ToolbarView::new();
+    let header = adw::HeaderBar::builder()
+        .show_start_title_buttons(false)
+        .show_end_title_buttons(false)
+        .build();
+
+    let confirm_btn = gtk4::Button::with_label(&tr("Confirm"));
+    confirm_btn.add_css_class("suggested-action");
+    header.pack_end(&confirm_btn);
+    toolbar.add_top_bar(&header);
+
+    let content = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(16)
+        .margin_top(12)
+        .margin_bottom(24)
+        .margin_start(18)
+        .margin_end(18)
+        .build();
+
+    let prompt_lbl = gtk4::Label::builder()
+        .label(tr("Which shortcut should be used for this installation?"))
+        .wrap(true)
+        .xalign(0.0)
+        .css_classes(["dim-label"])
+        .build();
+    content.append(&prompt_lbl);
+
+    let group = adw::PreferencesGroup::new();
+    let selected_idx = Rc::new(Cell::new(0usize));
+    let mut first_radio: Option<gtk4::CheckButton> = None;
+
+    for (idx, cand) in candidates.iter().enumerate() {
+        let radio = gtk4::CheckButton::new();
+        radio.set_valign(gtk4::Align::Center);
+        if let Some(ref leader) = first_radio {
+            radio.set_group(Some(leader));
+        } else {
+            radio.set_active(true);
+            first_radio = Some(radio.clone());
+        }
+
+        let sel_ref = selected_idx.clone();
+        radio.connect_toggled(move |rb| {
+            if rb.is_active() {
+                sel_ref.set(idx);
+            }
+        });
+
+        let exe_name = cand
+            .target_exe
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("");
+        let row = adw::ActionRow::builder()
+            .title(&cand.title)
+            .subtitle(exe_name)
+            .activatable_widget(&radio)
+            .build();
+
+        let preview = build_exe_preview_image(&cand.icon_source, 32);
+        row.add_prefix(&preview);
+        row.add_suffix(&radio);
+        group.add(&row);
+    }
+
+    content.append(&group);
+    toolbar.set_content(Some(&content));
+    dialog.set_child(Some(&toolbar));
+
+    let dlg_weak = dialog.downgrade();
+    let candidates = Rc::new(candidates);
+    let cfg_cell = Rc::new(RefCell::new(cfg));
+    confirm_btn.connect_clicked(move |_| {
+        let sel = selected_idx.get();
+        if let Some(chosen) = candidates.get(sel) {
+            let mut cfg = cfg_cell.borrow_mut();
+            let needs_update = chosen.title != cfg.name || chosen.target_exe != cfg.main_exe;
+            if needs_update {
+                remove_desktop_shortcut(&cfg);
+                cfg.name = chosen.title.clone();
+                cfg.slug = crate::detector::slugify(&chosen.title);
+                cfg.main_exe = chosen.target_exe.clone();
+
+                let icon_png_path = cfg.container_dir.join("icon.png");
+                if extract_exe_icon_to_png(
+                    &chosen.icon_source,
+                    chosen.target_exe.parent(),
+                    &icon_png_path,
+                ) {
+                    cfg.icon_png = Some(icon_png_path);
+                }
+
+                let desired_folder = crate::detector::sanitize_folder_name(&cfg.name);
+                let current_folder = cfg
+                    .container_dir
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("");
+                if desired_folder != current_folder {
+                    let _ = cfg.rename_container(&desired_folder);
+                }
+
+                let _ = save_config_and_create_desktop_entry(&cfg);
+            }
+        }
+        if let Some(d) = dlg_weak.upgrade() {
+            d.force_close();
+        }
+        on_done();
+    });
+
+    dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
 }

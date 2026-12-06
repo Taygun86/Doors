@@ -602,3 +602,189 @@ msgstr "Intel XeSS frissítés"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "A beépített Intel XeSS DLL-ek automatikus frissítése a támogatott játékokban és Proton-verziókban."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Egy korábbi lemezáthelyezés megszakadt. Szeretné ellenőrizni és folytatni, vagy megszakítja és törli a félkész másolatot?"
+
+msgid "Available"
+msgstr "Elérhető"
+
+msgid "Calculating game size..."
+msgstr "Játék méretének számítása..."
+
+msgid "Cancel & Clean Up"
+msgstr "Mégse és törlés"
+
+msgid "Cancelling..."
+msgstr "Megszakítás..."
+
+msgid "Cannot Move Game"
+msgstr "A játék nem helyezhető át"
+
+msgid "Clean Up Copy"
+msgstr "Másolat törlése"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Csatlakoztasson egy másik lemezt a játék áthelyezéséhez."
+
+msgid "Copying files..."
+msgstr "Fájlok másolása..."
+
+msgid "Current Disk"
+msgstr "Jelenlegi lemez"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Törli a félkész másolatot a céllemezen, vagy megtartja a későbbi folytatáshoz?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Véglegesítés és régi fájlok törlése..."
+
+msgid "Game is Running"
+msgstr "A játék fut"
+
+msgid "Incomplete Disk Move"
+msgstr "Félbeszakadt áthelyezés"
+
+msgid "Keep for Later"
+msgstr "Megtartás későbbre"
+
+msgid "Move"
+msgstr "Áthelyezés"
+
+msgid "Move Cancelled"
+msgstr "Áthelyezés megszakítva"
+
+msgid "Move Failed"
+msgstr "Áthelyezés sikertelen"
+
+msgid "Move complete!"
+msgstr "Áthelyezés kész!"
+
+msgid "Move to Another Disk"
+msgstr "Áthelyezés másik lemezre"
+
+msgid "Moving Game"
+msgstr "Játék áthelyezése"
+
+msgid "No Other Disks Found"
+msgstr "Nem található más lemez"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Nincs elég szabad hely a kiválasztott lemezen."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Állítsa le a játékot, mielőtt másik lemezre helyezi."
+
+msgid "Required"
+msgstr "Szükséges"
+
+msgid "Resume Move"
+msgstr "Áthelyezés folytatása"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Helyezze át biztonságosan ezt a játékot és a prefixét egy másik lemezre."
+
+msgid "Size"
+msgstr "Méret"
+
+msgid "Target Disk"
+msgstr "Céllemez"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Az eredeti játék nem módosul, amíg minden fájl átmásolása és ellenőrzése be nem fejeződik."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "A forrás- vagy céllemez jelenleg nincs csatlakoztatva. Csatlakoztassa újra, majd nyissa meg a Doors alkalmazást."
+
+msgid "Verifying copied files..."
+msgstr "Másolt fájlok ellenőrzése..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Folytatja a játék áthelyezését onnan, ahol megszakadt?"
+
+msgid "Resume"
+msgstr "Folytatás"
+
+msgid "Deleting Game"
+msgstr "Játék törlése"
+
+msgid "Scanning files..."
+msgstr "Fájlok keresése..."
+
+msgid "Deleting files..."
+msgstr "Fájlok törlése..."
+
+msgid "Game Icon"
+msgstr "Játék ikonja"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Válasszon képet (.png, .jpg, .svg, .ico), vagy nyerje ki egy .exe fájlból."
+
+msgid "Select Game Icon"
+msgstr "Játék ikonjának kiválasztása"
+
+msgid "Images & Executables"
+msgstr "Képek és futtatható fájlok"
+
+msgid "Images"
+msgstr "Képek"
+
+msgid "Could Not Change Icon"
+msgstr "Az ikon nem módosítható"
+
+msgid "No icon found in the selected file."
+msgstr "Nem található ikon a kiválasztott fájlban."
+
+msgid "Could not load the selected image."
+msgstr "A kiválasztott kép nem tölthető be."
+
+msgid "Could not save the icon."
+msgstr "Az ikon nem menthető."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Válasszon egyéni ikont (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "UMU adatbázis ellenőrzése automatikus játékjavításokhoz."
+
+msgid "Check"
+msgstr "Ellenőrzés"
+
+msgid "Enabled"
+msgstr "Engedélyezve"
+
+msgid "Enable"
+msgstr "Engedélyezés"
+
+msgid "Game Fixes Found"
+msgstr "Játékjavítások találhatók"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Engedélyezi az automatikus UMU javításokat ehhez a játékhoz?"
+
+msgid "No Game Fixes Found"
+msgstr "Nem található javítás"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Nem találhatók UMU javítások ehhez a játékhoz."
+
+msgid "Select Shortcut"
+msgstr "Parancsikon kiválasztása"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Melyik parancsikon legyen használva ehhez a telepítéshez?"
+
+msgid "Confirm"
+msgstr "Megerősítés"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Több UMU játékjavítás is található. Melyiket szeretné engedélyezni?"
+
+msgid "Checking UMU database..."
+msgstr "UMU adatbázis ellenőrzése..."
+
+msgid "Installation Failed"
+msgstr "A telepítés sikertelen"

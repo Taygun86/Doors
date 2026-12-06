@@ -602,3 +602,189 @@ msgstr "Обновление Intel XeSS"
 
 msgid "Automatically upgrade bundled Intel XeSS DLLs in supported games and Proton builds."
 msgstr "Автоматически обновлять встроенные библиотеки Intel XeSS DLL в поддерживаемых играх и сборках Proton."
+
+msgid "A previous disk move was interrupted. Do you want to verify and resume from where it left off, or cancel and remove the incomplete copy?"
+msgstr "Предыдущий перенос на другой диск был прерван. Проверить и продолжить с места остановки или отменить и удалить неполную копию?"
+
+msgid "Available"
+msgstr "Доступно"
+
+msgid "Calculating game size..."
+msgstr "Подсчёт размера игры..."
+
+msgid "Cancel & Clean Up"
+msgstr "Отменить и очистить"
+
+msgid "Cancelling..."
+msgstr "Отмена..."
+
+msgid "Cannot Move Game"
+msgstr "Не удалось перенести игру"
+
+msgid "Clean Up Copy"
+msgstr "Удалить копию"
+
+msgid "Connect or mount another disk to move this game."
+msgstr "Подключите или примонтируйте другой диск для переноса этой игры."
+
+msgid "Copying files..."
+msgstr "Копирование файлов..."
+
+msgid "Current Disk"
+msgstr "Текущий диск"
+
+msgid "Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"
+msgstr "Удалить неполную копию на целевом диске или оставить её, чтобы продолжить позже?"
+
+msgid "Finalizing and cleaning up old files..."
+msgstr "Завершение и удаление старых файлов..."
+
+msgid "Game is Running"
+msgstr "Игра запущена"
+
+msgid "Incomplete Disk Move"
+msgstr "Незавершённый перенос"
+
+msgid "Keep for Later"
+msgstr "Оставить на потом"
+
+msgid "Move"
+msgstr "Перенести"
+
+msgid "Move Cancelled"
+msgstr "Перенос отменён"
+
+msgid "Move Failed"
+msgstr "Ошибка переноса"
+
+msgid "Move complete!"
+msgstr "Перенос завершён!"
+
+msgid "Move to Another Disk"
+msgstr "Перенести на другой диск"
+
+msgid "Moving Game"
+msgstr "Перенос игры"
+
+msgid "No Other Disks Found"
+msgstr "Другие диски не найдены"
+
+msgid "Not enough free space on the selected disk."
+msgstr "Недостаточно свободного места на выбранном диске."
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Please stop the game before moving it to another disk."
+msgstr "Остановите игру перед переносом на другой диск."
+
+msgid "Required"
+msgstr "Требуется"
+
+msgid "Resume Move"
+msgstr "Продолжить перенос"
+
+msgid "Safely move this game and its prefix to another disk."
+msgstr "Безопасно перенести эту игру и её префикс на другой диск."
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Target Disk"
+msgstr "Целевой диск"
+
+msgid "The original game will not be modified until all files are copied and verified."
+msgstr "Исходная игра не будет изменена, пока все файлы не будут скопированы и проверены."
+
+msgid "The source or target disk is currently not mounted. Please reconnect the disk and reopen Doors to resume or cancel."
+msgstr "Исходный или целевой диск не примонтирован. Подключите диск снова и откройте Doors, чтобы продолжить или отменить."
+
+msgid "Verifying copied files..."
+msgstr "Проверка скопированных файлов..."
+
+msgid "Resume moving this game from where it left off?"
+msgstr "Продолжить перенос этой игры с места остановки?"
+
+msgid "Resume"
+msgstr "Продолжить"
+
+msgid "Deleting Game"
+msgstr "Удаление игры"
+
+msgid "Scanning files..."
+msgstr "Сканирование файлов..."
+
+msgid "Deleting files..."
+msgstr "Удаление файлов..."
+
+msgid "Game Icon"
+msgstr "Значок игры"
+
+msgid "Choose an image (.png, .jpg, .svg, .ico) or extract from an .exe."
+msgstr "Выберите изображение (.png, .jpg, .svg, .ico) или извлеките из .exe."
+
+msgid "Select Game Icon"
+msgstr "Выбрать значок игры"
+
+msgid "Images & Executables"
+msgstr "Изображения и исполняемые файлы"
+
+msgid "Images"
+msgstr "Изображения"
+
+msgid "Could Not Change Icon"
+msgstr "Не удалось изменить значок"
+
+msgid "No icon found in the selected file."
+msgstr "В выбранном файле не найден значок."
+
+msgid "Could not load the selected image."
+msgstr "Не удалось загрузить выбранное изображение."
+
+msgid "Could not save the icon."
+msgstr "Не удалось сохранить значок."
+
+msgid "Choose a custom icon (.png, .jpg, .svg, .ico, .exe)."
+msgstr "Выберите свой значок (.png, .jpg, .svg, .ico, .exe)."
+
+msgid "Check the UMU database for automatic game fixes."
+msgstr "Проверить базу данных UMU на наличие автоматических исправлений."
+
+msgid "Check"
+msgstr "Проверить"
+
+msgid "Enabled"
+msgstr "Включено"
+
+msgid "Enable"
+msgstr "Включить"
+
+msgid "Game Fixes Found"
+msgstr "Найдены исправления игры"
+
+msgid "Enable automatic UMU game fixes for this game?"
+msgstr "Включить автоматические исправления UMU для этой игры?"
+
+msgid "No Game Fixes Found"
+msgstr "Исправления не найдены"
+
+msgid "No UMU game fixes were found for this game."
+msgstr "Для этой игры не найдено исправлений UMU."
+
+msgid "Select Shortcut"
+msgstr "Выбрать ярлык"
+
+msgid "Which shortcut should be used for this installation?"
+msgstr "Какой ярлык использовать для этой установки?"
+
+msgid "Confirm"
+msgstr "Подтвердить"
+
+msgid "Multiple UMU game fixes were found. Which one should be enabled?"
+msgstr "Найдено несколько исправлений UMU. Какое включить?"
+
+msgid "Checking UMU database..."
+msgstr "Проверка базы данных UMU..."
+
+msgid "Installation Failed"
+msgstr "Ошибка установки"
