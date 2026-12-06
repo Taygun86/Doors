@@ -5053,6 +5053,10 @@ fn present_move_progress_window(
             let _ = tx_prog.send(MoveWorkerMessage::Progress(prog));
         });
         match res {
+            Ok(MoveOutcome::Cancelled) => {
+                let _ = cleanup_pending_move(&plan_for_thread);
+                let _ = tx.send(MoveWorkerMessage::Finished(Ok(MoveOutcome::Cancelled)));
+            }
             Ok(outcome) => {
                 let _ = tx.send(MoveWorkerMessage::Finished(Ok(outcome)));
             }
@@ -5096,31 +5100,7 @@ fn present_move_progress_window(
                     if let Some(d) = dlg_weak.upgrade() {
                         d.force_close();
                     }
-                    if let Some(p_win) = parent_weak.upgrade() {
-                        let alert = adw::AlertDialog::builder()
-                            .heading(&tr("Move Cancelled"))
-                            .body(&tr("Do you want to remove the incomplete copy on the target disk, or keep it to resume later?"))
-                            .build();
-                        alert.add_response("keep", &tr("Keep for Later"));
-                        alert.add_response("cleanup", &tr("Clean Up Copy"));
-                        alert.set_response_appearance(
-                            "cleanup",
-                            adw::ResponseAppearance::Destructive,
-                        );
-                        alert.set_default_response(Some("cleanup"));
-                        alert.set_close_response("keep");
-
-                        let plan_c = plan.clone();
-                        let on_fin = on_finished_without_move.clone();
-                        alert.choose(&p_win, gio::Cancellable::NONE, move |resp| {
-                            if resp == "cleanup" {
-                                let _ = cleanup_pending_move(&plan_c);
-                            }
-                            on_fin();
-                        });
-                    } else {
-                        on_finished_without_move();
-                    }
+                    on_finished_without_move();
                     return glib::ControlFlow::Break;
                 }
                 MoveWorkerMessage::Finished(Err(err)) => {
