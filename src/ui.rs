@@ -137,9 +137,16 @@ fn launch_tracked_game(tool: &ProtonTool, cfg: &DoorsGameConfig) {
         sync_running_buttons();
 
         let tool_wait = tool.clone();
+        let is_hidden = cfg.hidden;
         std::thread::spawn(move || {
+            let _discord_guard = if is_hidden {
+                crate::discord_rpc::DiscordPresenceGuard::start_doors_presence()
+            } else {
+                None
+            };
             let _ = child.wait();
             wait_for_prefix_wineserver(&tool_wait, &pfx_dir);
+            drop(_discord_guard);
             if let Ok(mut map) = RUNNING_GAMES.lock() {
                 if let Some(existing) = map.get(&container_dir) {
                     if existing.child_pid == pid {

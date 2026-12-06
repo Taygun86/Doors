@@ -1,5 +1,6 @@
 mod desktop;
 mod detector;
+mod discord_rpc;
 mod disks;
 mod i18n;
 mod icon;
