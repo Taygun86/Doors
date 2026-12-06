@@ -1,6 +1,9 @@
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const DOORS_DISCORD_CLIENT_ID: &str = "1579158658095255583";
@@ -10,66 +13,111 @@ const OP_FRAME: u32 = 1;
 const OP_CLOSE: u32 = 2;
 
 /// Keeps a Discord Rich Presence IPC session alive showing "Playing Doors" while
-/// a hidden game is running, and clears the activity automatically on drop.
+/// a hidden game is running, periodically refreshing `SET_ACTIVITY` so it stays
+/// active even if the game starts a few seconds later or Discord restarts.
 pub struct DiscordPresenceGuard {
-    stream: UnixStream,
+    stop: Arc<AtomicBool>,
+    handle: Option<JoinHandle<()>>,
 }
 
 impl DiscordPresenceGuard {
-    /// Connect to a running local Discord client (native, Flatpak, or Snap) and set
-    /// the Rich Presence activity to "Doors". Returns `None` silently if Discord is not running.
+    /// Start background Rich Presence reporting "Doors". Non-blocking and silent on errors.
     pub fn start_doors_presence() -> Option<Self> {
-        let mut stream = connect_discord_ipc()?;
-        let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-        let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
+        let stop = Arc::new(AtomicBool::new(false));
+        let stop_bg = stop.clone();
 
-        let handshake = serde_json::json!({
-            "v": 1,
-            "client_id": DOORS_DISCORD_CLIENT_ID,
-        });
-        send_packet(&mut stream, OP_HANDSHAKE, &handshake.to_string()).ok()?;
-        let _ = read_packet(&mut stream).ok()?;
-
-        let now_secs = SystemTime::now()
+        let start_secs = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
 
-        let set_activity = serde_json::json!({
-            "cmd": "SET_ACTIVITY",
-            "args": {
-                "pid": std::process::id(),
-                "activity": {
-                    "timestamps": {
-                        "start": now_secs,
-                    },
-                    "assets": {
-                        "large_image": "doors",
-                        "large_text": "Doors",
+        let handle = thread::spawn(move || {
+            let mut stream: Option<UnixStream> = None;
+            let mut tick: u64 = 0;
+
+            while !stop_bg.load(Ordering::Relaxed) {
+                if stream.is_none() {
+                    if let Some(mut s) = connect_and_handshake() {
+                        if send_set_activity(&mut s, start_secs, tick).is_ok() {
+                            stream = Some(s);
+                        }
+                    }
+                } else if tick % 10 == 0 {
+                    // Refresh SET_ACTIVITY every ~5 seconds (10 * 500ms)
+                    if let Some(ref mut s) = stream {
+                        if send_set_activity(s, start_secs, tick).is_err() {
+                            stream = None;
+                        }
                     }
                 }
-            },
-            "nonce": format!("doors-set-{}", now_secs),
-        });
-        send_packet(&mut stream, OP_FRAME, &set_activity.to_string()).ok()?;
-        let _ = read_packet(&mut stream);
 
-        Some(Self { stream })
+                tick = tick.wrapping_add(1);
+                thread::sleep(Duration::from_millis(500));
+            }
+
+            if let Some(mut s) = stream {
+                let clear = serde_json::json!({
+                    "cmd": "SET_ACTIVITY",
+                    "args": {
+                        "pid": std::process::id(),
+                    },
+                    "nonce": "doors-clear",
+                });
+                let _ = send_packet(&mut s, OP_FRAME, &clear.to_string());
+                let _ = send_packet(&mut s, OP_CLOSE, "{}");
+            }
+        });
+
+        Some(Self {
+            stop,
+            handle: Some(handle),
+        })
     }
 }
 
 impl Drop for DiscordPresenceGuard {
     fn drop(&mut self) {
-        let clear = serde_json::json!({
-            "cmd": "SET_ACTIVITY",
-            "args": {
-                "pid": std::process::id(),
-            },
-            "nonce": "doors-clear",
-        });
-        let _ = send_packet(&mut self.stream, OP_FRAME, &clear.to_string());
-        let _ = send_packet(&mut self.stream, OP_CLOSE, "{}");
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(h) = self.handle.take() {
+            let _ = h.join();
+        }
     }
+}
+
+fn connect_and_handshake() -> Option<UnixStream> {
+    let mut stream = connect_discord_ipc()?;
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
+
+    let handshake = serde_json::json!({
+        "v": 1,
+        "client_id": DOORS_DISCORD_CLIENT_ID,
+    });
+    send_packet(&mut stream, OP_HANDSHAKE, &handshake.to_string()).ok()?;
+    let _ = read_packet(&mut stream).ok()?;
+    Some(stream)
+}
+
+fn send_set_activity(stream: &mut UnixStream, start_secs: u64, tick: u64) -> std::io::Result<()> {
+    let set_activity = serde_json::json!({
+        "cmd": "SET_ACTIVITY",
+        "args": {
+            "pid": std::process::id(),
+            "activity": {
+                "timestamps": {
+                    "start": start_secs,
+                },
+                "assets": {
+                    "large_image": "doors",
+                    "large_text": "Doors",
+                }
+            }
+        },
+        "nonce": format!("doors-set-{}-{}", start_secs, tick),
+    });
+    send_packet(stream, OP_FRAME, &set_activity.to_string())?;
+    let _ = read_packet(stream);
+    Ok(())
 }
 
 fn connect_discord_ipc() -> Option<UnixStream> {
