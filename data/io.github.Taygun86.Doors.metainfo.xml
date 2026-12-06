@@ -79,7 +79,7 @@
   <releases>
     <release version="0.6.0" date="2026-12-06">
       <description>
-        <p>Release 0.6.0 with safe resumable Move to Another Disk (with verification, symlink preservation, and startup recovery), Nautilus-aligned SI disk space display, asynchronous game deletion with progress bar, custom Game Icon picker (.png, .jpg, .svg, .ico, .exe), post-install UMU Game Fixes checker with multi-match picker, multi-shortcut selection dialog after setup, remembered install wizard choices, Discord Rich Presence blocking for hidden games, and runner priority and UI fixes.</p>
+        <p>Release 0.6.0 with safe resumable Move to Another Disk (with verification, symlink preservation, and startup recovery), Nautilus-aligned SI disk space display, asynchronous game deletion with progress bar, custom Game Icon picker (.png, .jpg, .svg, .ico, .exe), post-install UMU Game Fixes checker with multi-match picker, multi-shortcut selection dialog after setup, remembered install wizard choices, Discord privacy for hidden games (blocking game RPC and showing "Playing Doors"), and runner priority and UI fixes.</p>
       </description>
     </release>
     <release version="0.5.0" date="2026-12-01">

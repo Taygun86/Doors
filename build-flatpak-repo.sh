@@ -97,6 +97,9 @@ flatpak build-finish "$BUILD_DIR" \
     --talk-name=org.freedesktop.Flatpak \
     --talk-name=org.gtk.vfs.* \
     --filesystem=xdg-run/gvfsd \
+    --filesystem=xdg-run/discord-ipc-0 \
+    --filesystem=xdg-run/discord-ipc-1 \
+    --filesystem=xdg-run/app/com.discordapp.Discord \
     --filesystem=host \
     --filesystem=/mnt \
     --filesystem=/run/media \
