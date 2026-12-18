@@ -77,6 +77,11 @@
   </screenshots>
 
   <releases>
+    <release version="0.7.0" date="2026-12-18">
+      <description>
+        <p>Release 0.7.0 with per-game isolated unlimited shader cache (with live size display and cleanup), rotating launch logs (last-run.log and last-run-old.log) with an in-app log viewer, asynchronous app startup with cached instant library filtering, and redesigned two-line library rows with Proton and disk location icons.</p>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-06">
       <description>
         <p>Release 0.6.0 with safe resumable Move to Another Disk (with verification, symlink preservation, and startup recovery), Nautilus-aligned SI disk space display, asynchronous game deletion with progress bar, custom Game Icon picker (.png, .jpg, .svg, .ico, .exe), post-install UMU Game Fixes checker with multi-match picker, multi-shortcut selection dialog after setup, remembered install wizard choices, Discord privacy for hidden games (blocking game RPC and showing "Playing Doors"), and runner priority and UI fixes.</p>

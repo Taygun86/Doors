@@ -788,3 +788,42 @@ msgstr "Memeriksa basis data UMU..."
 
 msgid "Installation Failed"
 msgstr "Instalasi Gagal"
+
+msgid "Calculating..."
+msgstr "Menghitung..."
+
+msgid "Checking..."
+msgstr "Memeriksa..."
+
+msgid "Clear"
+msgstr "Bersihkan"
+
+msgid "Clearing..."
+msgstr "Membersihkan..."
+
+msgid "Copy"
+msgstr "Salin"
+
+msgid "Could not read log file."
+msgstr "Tidak dapat membaca file log."
+
+msgid "Last Log"
+msgstr "Log Terakhir"
+
+msgid "Launch Logs"
+msgstr "Log Peluncuran"
+
+msgid "Loading games..."
+msgstr "Memuat game..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Harap hentikan game sebelum membersihkan cache shader-nya."
+
+msgid "Previous"
+msgstr "Sebelumnya"
+
+msgid "Shader Cache"
+msgstr "Cache Shader"
+
+msgid "View output from the latest two game sessions."
+msgstr "Lihat output dari dua sesi game terakhir."

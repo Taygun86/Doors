@@ -788,3 +788,42 @@ msgstr "UMU adatbázis ellenőrzése..."
 
 msgid "Installation Failed"
 msgstr "A telepítés sikertelen"
+
+msgid "Calculating..."
+msgstr "Számítás..."
+
+msgid "Checking..."
+msgstr "Ellenőrzés..."
+
+msgid "Clear"
+msgstr "Törlés"
+
+msgid "Clearing..."
+msgstr "Törlés..."
+
+msgid "Copy"
+msgstr "Másolás"
+
+msgid "Could not read log file."
+msgstr "A naplófájl nem olvasható."
+
+msgid "Last Log"
+msgstr "Utolsó napló"
+
+msgid "Launch Logs"
+msgstr "Indítási naplók"
+
+msgid "Loading games..."
+msgstr "Játékok betöltése..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Állítsa le a játékot a shader-gyorsítótár törlése előtt."
+
+msgid "Previous"
+msgstr "Előző"
+
+msgid "Shader Cache"
+msgstr "Shader-gyorsítótár"
+
+msgid "View output from the latest two game sessions."
+msgstr "Az utolsó két játékmenet kimenetének megtekintése."

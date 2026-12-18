@@ -788,3 +788,42 @@ msgstr "Проверка базы данных UMU..."
 
 msgid "Installation Failed"
 msgstr "Ошибка установки"
+
+msgid "Calculating..."
+msgstr "Подсчёт..."
+
+msgid "Checking..."
+msgstr "Проверка..."
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Clearing..."
+msgstr "Очистка..."
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Could not read log file."
+msgstr "Не удалось прочитать файл журнала."
+
+msgid "Last Log"
+msgstr "Последний лог"
+
+msgid "Launch Logs"
+msgstr "Журналы запуска"
+
+msgid "Loading games..."
+msgstr "Загрузка игр..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Остановите игру перед очисткой кэша шейдеров."
+
+msgid "Previous"
+msgstr "Предыдущий"
+
+msgid "Shader Cache"
+msgstr "Кэш шейдеров"
+
+msgid "View output from the latest two game sessions."
+msgstr "Просмотр вывода последних двух запусков игры."

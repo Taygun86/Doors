@@ -788,3 +788,42 @@ msgstr "UMU-database controleren..."
 
 msgid "Installation Failed"
 msgstr "Installatie mislukt"
+
+msgid "Calculating..."
+msgstr "Berekenen..."
+
+msgid "Checking..."
+msgstr "Controleren..."
+
+msgid "Clear"
+msgstr "Wissen"
+
+msgid "Clearing..."
+msgstr "Wissen..."
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Could not read log file."
+msgstr "Kan het logbestand niet lezen."
+
+msgid "Last Log"
+msgstr "Laatste log"
+
+msgid "Launch Logs"
+msgstr "Startlogboeken"
+
+msgid "Loading games..."
+msgstr "Spellen laden..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Stop het spel voordat u de shader-cache wist."
+
+msgid "Previous"
+msgstr "Vorige"
+
+msgid "Shader Cache"
+msgstr "Shader-cache"
+
+msgid "View output from the latest two game sessions."
+msgstr "Bekijk de uitvoer van de laatste twee spelsessies."

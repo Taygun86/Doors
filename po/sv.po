@@ -788,3 +788,42 @@ msgstr "Kontrollerar UMU-databasen..."
 
 msgid "Installation Failed"
 msgstr "Installationen misslyckades"
+
+msgid "Calculating..."
+msgstr "Beräknar..."
+
+msgid "Checking..."
+msgstr "Kontrollerar..."
+
+msgid "Clear"
+msgstr "Rensa"
+
+msgid "Clearing..."
+msgstr "Rensar..."
+
+msgid "Copy"
+msgstr "Kopiera"
+
+msgid "Could not read log file."
+msgstr "Kunde inte läsa loggfilen."
+
+msgid "Last Log"
+msgstr "Senaste logg"
+
+msgid "Launch Logs"
+msgstr "Startloggar"
+
+msgid "Loading games..."
+msgstr "Laddar spel..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Stoppa spelet innan du rensar dess shader-cache."
+
+msgid "Previous"
+msgstr "Föregående"
+
+msgid "Shader Cache"
+msgstr "Shader-cache"
+
+msgid "View output from the latest two game sessions."
+msgstr "Visa utdata från de två senaste spelsessionerna."

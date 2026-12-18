@@ -788,3 +788,42 @@ msgstr "UMU bazası yoxlanılır..."
 
 msgid "Installation Failed"
 msgstr "Quraşdırma uğursuz oldu"
+
+msgid "Calculating..."
+msgstr "Hesablanır..."
+
+msgid "Checking..."
+msgstr "Yoxlanılır..."
+
+msgid "Clear"
+msgstr "Təmizlə"
+
+msgid "Clearing..."
+msgstr "Təmizlənir..."
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Could not read log file."
+msgstr "Jurnal faylı oxuna bilmədi."
+
+msgid "Last Log"
+msgstr "Son jurnal"
+
+msgid "Launch Logs"
+msgstr "Başlatma jurnalları"
+
+msgid "Loading games..."
+msgstr "Oyunlar yüklənir..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Şeyder keşini təmizləməzdən əvvəl oyunu dayandırın."
+
+msgid "Previous"
+msgstr "Əvvəlki"
+
+msgid "Shader Cache"
+msgstr "Şeyder keşi"
+
+msgid "View output from the latest two game sessions."
+msgstr "Son iki oyun sessiyasının çıxışına baxın."

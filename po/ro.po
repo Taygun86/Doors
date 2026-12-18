@@ -788,3 +788,42 @@ msgstr "Se verifică baza de date UMU..."
 
 msgid "Installation Failed"
 msgstr "Instalarea a eșuat"
+
+msgid "Calculating..."
+msgstr "Se calculează..."
+
+msgid "Checking..."
+msgstr "Se verifică..."
+
+msgid "Clear"
+msgstr "Curăță"
+
+msgid "Clearing..."
+msgstr "Se curăță..."
+
+msgid "Copy"
+msgstr "Copiază"
+
+msgid "Could not read log file."
+msgstr "Nu s-a putut citi fișierul jurnal."
+
+msgid "Last Log"
+msgstr "Ultimul jurnal"
+
+msgid "Launch Logs"
+msgstr "Jurnale de lansare"
+
+msgid "Loading games..."
+msgstr "Se încarcă jocurile..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Opriți jocul înainte de a curăța cache-ul de shadere."
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Shader Cache"
+msgstr "Cache de shadere"
+
+msgid "View output from the latest two game sessions."
+msgstr "Vizualizați rezultatele ultimelor două sesiuni de joc."

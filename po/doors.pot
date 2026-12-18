@@ -786,3 +786,42 @@ msgstr ""
 
 msgid "Installation Failed"
 msgstr ""
+
+msgid "Calculating..."
+msgstr ""
+
+msgid "Checking..."
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Clearing..."
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Could not read log file."
+msgstr ""
+
+msgid "Last Log"
+msgstr ""
+
+msgid "Launch Logs"
+msgstr ""
+
+msgid "Loading games..."
+msgstr ""
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Shader Cache"
+msgstr ""
+
+msgid "View output from the latest two game sessions."
+msgstr ""

@@ -788,3 +788,42 @@ msgstr "در حال بررسی پایگاه داده UMU..."
 
 msgid "Installation Failed"
 msgstr "نصب ناموفق بود"
+
+msgid "Calculating..."
+msgstr "در حال محاسبه..."
+
+msgid "Checking..."
+msgstr "در حال بررسی..."
+
+msgid "Clear"
+msgstr "پاک‌سازی"
+
+msgid "Clearing..."
+msgstr "در حال پاک‌سازی..."
+
+msgid "Copy"
+msgstr "کپی"
+
+msgid "Could not read log file."
+msgstr "خواندن فایل گزارش ممکن نشد."
+
+msgid "Last Log"
+msgstr "آخرین گزارش"
+
+msgid "Launch Logs"
+msgstr "گزارش‌های اجرا"
+
+msgid "Loading games..."
+msgstr "در حال بارگذاری بازی‌ها..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "لطفاً پیش از پاک‌سازی کش شیدر، بازی را متوقف کنید."
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Shader Cache"
+msgstr "کش شیدر"
+
+msgid "View output from the latest two game sessions."
+msgstr "مشاهده خروجی دو اجرای آخر بازی."

@@ -788,3 +788,42 @@ msgstr "Đang kiểm tra cơ sở dữ liệu UMU..."
 
 msgid "Installation Failed"
 msgstr "Cài đặt thất bại"
+
+msgid "Calculating..."
+msgstr "Đang tính..."
+
+msgid "Checking..."
+msgstr "Đang kiểm tra..."
+
+msgid "Clear"
+msgstr "Xóa"
+
+msgid "Clearing..."
+msgstr "Đang xóa..."
+
+msgid "Copy"
+msgstr "Sao chép"
+
+msgid "Could not read log file."
+msgstr "Không thể đọc tệp nhật ký."
+
+msgid "Last Log"
+msgstr "Nhật ký cuối"
+
+msgid "Launch Logs"
+msgstr "Nhật ký khởi chạy"
+
+msgid "Loading games..."
+msgstr "Đang tải trò chơi..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Vui lòng dừng trò chơi trước khi xóa bộ nhớ đệm shader."
+
+msgid "Previous"
+msgstr "Trước đó"
+
+msgid "Shader Cache"
+msgstr "Bộ nhớ đệm Shader"
+
+msgid "View output from the latest two game sessions."
+msgstr "Xem đầu ra từ hai phiên chơi gần nhất."

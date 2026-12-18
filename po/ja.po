@@ -788,3 +788,42 @@ msgstr "UMU データベースを確認中..."
 
 msgid "Installation Failed"
 msgstr "インストールに失敗しました"
+
+msgid "Calculating..."
+msgstr "計算中..."
+
+msgid "Checking..."
+msgstr "確認中..."
+
+msgid "Clear"
+msgstr "消去"
+
+msgid "Clearing..."
+msgstr "消去中..."
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Could not read log file."
+msgstr "ログファイルを読み込めませんでした。"
+
+msgid "Last Log"
+msgstr "最新のログ"
+
+msgid "Launch Logs"
+msgstr "起動ログ"
+
+msgid "Loading games..."
+msgstr "ゲームを読み込み中..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "シェーダーキャッシュを消去する前にゲームを終了してください。"
+
+msgid "Previous"
+msgstr "前回"
+
+msgid "Shader Cache"
+msgstr "シェーダーキャッシュ"
+
+msgid "View output from the latest two game sessions."
+msgstr "直近2回のゲームセッションの出力を表示します。"

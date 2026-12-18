@@ -788,3 +788,42 @@ msgstr "Έλεγχος βάσης δεδομένων UMU..."
 
 msgid "Installation Failed"
 msgstr "Η εγκατάσταση απέτυχε"
+
+msgid "Calculating..."
+msgstr "Υπολογισμός..."
+
+msgid "Checking..."
+msgstr "Έλεγχος..."
+
+msgid "Clear"
+msgstr "Εκκαθάριση"
+
+msgid "Clearing..."
+msgstr "Εκκαθάριση..."
+
+msgid "Copy"
+msgstr "Αντιγραφή"
+
+msgid "Could not read log file."
+msgstr "Αδυναμία ανάγνωσης αρχείου καταγραφής."
+
+msgid "Last Log"
+msgstr "Τελευταίο αρχείο"
+
+msgid "Launch Logs"
+msgstr "Αρχεία καταγραφής"
+
+msgid "Loading games..."
+msgstr "Φόρτωση παιχνιδιών..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Σταματήστε το παιχνίδι πριν καθαρίσετε την προσωρινή μνήμη shader."
+
+msgid "Previous"
+msgstr "Προηγούμενο"
+
+msgid "Shader Cache"
+msgstr "Προσωρινή μνήμη Shader"
+
+msgid "View output from the latest two game sessions."
+msgstr "Προβολή εξόδου από τις δύο τελευταίες συνεδρίες παιχνιδιού."

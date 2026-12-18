@@ -1,10 +1,12 @@
 use crate::detector::{DoorsGameConfig, SyncMode};
 use crate::disks::real_user_home;
 use std::collections::HashSet;
-use std::fs;
+use std::fs::{self, File};
+use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Debug, Clone)]
 pub struct ProtonTool {
@@ -815,7 +817,9 @@ pub fn spawn_with_proton_config(
     let (extra_envs, custom_prefix_args, exe_args) = parse_launch_options(&cfg.launch_args);
     let mut user_dll_overrides = Vec::new();
     let mut user_drs_settings = Vec::new();
+    let mut user_env_keys = HashSet::new();
     for (k, v) in extra_envs {
+        user_env_keys.insert(k.to_ascii_uppercase());
         if k == "WINEDLLOVERRIDES" {
             if !v.trim().is_empty() {
                 user_dll_overrides.push(v);
@@ -828,6 +832,7 @@ pub fn spawn_with_proton_config(
             envs.push((k, v));
         }
     }
+    envs.extend(build_shader_cache_envs(game_container_dir, &user_env_keys));
     let user_overrides_joined = if user_dll_overrides.is_empty() {
         None
     } else {
@@ -945,6 +950,12 @@ pub fn spawn_with_proton_config(
     cmd_parts.push(exe_path.display().to_string());
     cmd_parts.extend(exe_args);
 
+    let launch_log = if override_exe.is_none() {
+        rotate_and_open_launch_log(game_container_dir, tool, exe_path, &cmd_parts)
+    } else {
+        None
+    };
+
     if in_flatpak {
         let mut cmd = Command::new("flatpak-spawn");
         cmd.arg("--host")
@@ -959,6 +970,14 @@ pub fn spawn_with_proton_config(
             cmd.arg(part);
         }
         cmd.stdin(Stdio::null());
+        if let Some(ref f) = launch_log {
+            if let Ok(out_f) = f.try_clone() {
+                cmd.stdout(Stdio::from(out_f));
+            }
+            if let Ok(err_f) = f.try_clone() {
+                cmd.stderr(Stdio::from(err_f));
+            }
+        }
         if let Ok(child) = cmd.spawn() {
             return Ok(child);
         }
@@ -970,6 +989,12 @@ pub fn spawn_with_proton_config(
 
     let mut cmd = Command::new(first_prog);
     cmd.current_dir(work_dir).stdin(Stdio::null());
+    if let Some(f) = launch_log {
+        if let Ok(out_f) = f.try_clone() {
+            cmd.stdout(Stdio::from(out_f));
+        }
+        cmd.stderr(Stdio::from(f));
+    }
     for (k, v) in &envs {
         cmd.env(k, v);
     }
@@ -1191,9 +1216,84 @@ fn build_nvapi_drs_settings(
     }
 }
 
+/// Build per-game isolated, effectively unlimited shader cache environment variables
+/// for Mesa, NVIDIA, DXVK, and VKD3D-Proton inside `<container_dir>/shadercache/`.
+/// Skips any key already supplied by the user in custom launch arguments.
+pub fn build_shader_cache_envs(
+    game_container_dir: &Path,
+    user_env_keys: &HashSet<String>,
+) -> Vec<(String, String)> {
+    let base = game_container_dir.join("shadercache");
+    let mesa_dir = base.join("mesa");
+    let nvidia_dir = base.join("nvidia");
+    let dxvk_dir = base.join("dxvk");
+    let vkd3d_dir = base.join("vkd3d");
+
+    for dir in [&mesa_dir, &nvidia_dir, &dxvk_dir, &vkd3d_dir] {
+        let _ = fs::create_dir_all(dir);
+    }
+
+    let candidates = [
+        ("MESA_SHADER_CACHE_DIR", mesa_dir.display().to_string()),
+        ("MESA_SHADER_CACHE_MAX_SIZE", "100G".to_string()),
+        ("__GL_SHADER_DISK_CACHE_PATH", nvidia_dir.display().to_string()),
+        ("__GL_SHADER_DISK_CACHE_SKIP_CLEANUP", "1".to_string()),
+        ("DXVK_STATE_CACHE_PATH", dxvk_dir.display().to_string()),
+        ("VKD3D_SHADER_CACHE_PATH", vkd3d_dir.display().to_string()),
+    ];
+
+    candidates
+        .into_iter()
+        .filter(|(k, _)| !user_env_keys.iter().any(|u| u.eq_ignore_ascii_case(k)))
+        .map(|(k, v)| (k.to_string(), v))
+        .collect()
+}
+
+/// Rotate `last-run.log` -> `last-run-old.log` and open a fresh `last-run.log` for this launch.
+pub fn rotate_and_open_launch_log(
+    container_dir: &Path,
+    tool: &ProtonTool,
+    exe_path: &Path,
+    cmd_parts: &[String],
+) -> Option<File> {
+    let _ = fs::create_dir_all(container_dir);
+    let last_log = container_dir.join("last-run.log");
+    let old_log = container_dir.join("last-run-old.log");
+
+    if last_log.exists() {
+        let _ = fs::rename(&last_log, &old_log);
+    }
+
+    let mut file = File::create(&last_log).ok()?;
+    let now_secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let _ = writeln!(
+        file,
+        "Doors v{} | timestamp={} | runner={} | exe={}",
+        env!("CARGO_PKG_VERSION"),
+        now_secs,
+        tool.name,
+        exe_path.display()
+    );
+    let _ = writeln!(file, "cmd: {}", cmd_parts.join(" "));
+    let _ = writeln!(file, "------------------------------------------------------------");
+    let _ = file.flush();
+    Some(file)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{build_nvapi_drs_settings, build_winedlloverrides, runner_priority_rank};
+    use super::{
+        build_nvapi_drs_settings, build_shader_cache_envs, build_winedlloverrides,
+        rotate_and_open_launch_log, runner_priority_rank, ProtonTool,
+    };
+    use std::collections::{HashMap, HashSet};
+    use std::fs;
+    use std::io::Write;
+    use std::path::PathBuf;
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
     fn test_runner_priority_sort_order() {
@@ -1272,5 +1372,121 @@ mod tests {
             .as_deref(),
             Some("NGX_DLSS_SR_OVERRIDE=on,NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_e")
         );
+    }
+
+    #[test]
+    fn test_build_shader_cache_envs_and_user_override() {
+        let ts = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let container = std::env::temp_dir().join(format!("doors_sc_test_{ts}"));
+        let empty = HashSet::new();
+        let map: HashMap<String, String> =
+            build_shader_cache_envs(&container, &empty).into_iter().collect();
+
+        assert_eq!(
+            map.get("MESA_SHADER_CACHE_DIR").map(String::as_str),
+            Some(container.join("shadercache/mesa").to_string_lossy().as_ref())
+        );
+        assert_eq!(
+            map.get("MESA_SHADER_CACHE_MAX_SIZE").map(String::as_str),
+            Some("100G")
+        );
+        assert_eq!(
+            map.get("__GL_SHADER_DISK_CACHE_PATH").map(String::as_str),
+            Some(container.join("shadercache/nvidia").to_string_lossy().as_ref())
+        );
+        assert_eq!(
+            map.get("__GL_SHADER_DISK_CACHE_SKIP_CLEANUP").map(String::as_str),
+            Some("1")
+        );
+        assert_eq!(
+            map.get("DXVK_STATE_CACHE_PATH").map(String::as_str),
+            Some(container.join("shadercache/dxvk").to_string_lossy().as_ref())
+        );
+        assert_eq!(
+            map.get("VKD3D_SHADER_CACHE_PATH").map(String::as_str),
+            Some(container.join("shadercache/vkd3d").to_string_lossy().as_ref())
+        );
+        assert!(container.join("shadercache/mesa").is_dir());
+
+        let mut user_keys = HashSet::new();
+        user_keys.insert("MESA_SHADER_CACHE_MAX_SIZE".to_string());
+        user_keys.insert("dxvk_state_cache_path".to_string());
+        let map_override: HashMap<String, String> =
+            build_shader_cache_envs(&container, &user_keys)
+                .into_iter()
+                .collect();
+        assert!(!map_override.contains_key("MESA_SHADER_CACHE_MAX_SIZE"));
+        assert!(!map_override.contains_key("DXVK_STATE_CACHE_PATH"));
+        assert!(map_override.contains_key("MESA_SHADER_CACHE_DIR"));
+
+        let _ = fs::remove_dir_all(&container);
+    }
+
+    #[test]
+    fn test_rotate_launch_logs() {
+        let ts = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let container = std::env::temp_dir().join(format!("doors_log_test_{ts}"));
+        let tool = ProtonTool {
+            name: "GE-Proton-Test".to_string(),
+            dir_path: PathBuf::from("/tmp/proton"),
+            executable: PathBuf::from("/tmp/proton/proton"),
+            is_proton_script: true,
+        };
+        let exe = container.join("game/App.exe");
+
+        // Run 1 -> creates last-run.log, no last-run-old.log
+        {
+            let mut f = rotate_and_open_launch_log(
+                &container,
+                &tool,
+                &exe,
+                &["proton".into(), "run".into()],
+            )
+            .unwrap();
+            writeln!(f, "RUN_1_BODY").unwrap();
+        }
+        assert!(container.join("last-run.log").is_file());
+        assert!(!container.join("last-run-old.log").exists());
+
+        // Run 2 -> rotates Run 1 to last-run-old.log
+        {
+            let mut f = rotate_and_open_launch_log(
+                &container,
+                &tool,
+                &exe,
+                &["proton".into(), "run".into()],
+            )
+            .unwrap();
+            writeln!(f, "RUN_2_BODY").unwrap();
+        }
+        let last2 = fs::read_to_string(container.join("last-run.log")).unwrap();
+        let old2 = fs::read_to_string(container.join("last-run-old.log")).unwrap();
+        assert!(last2.contains("RUN_2_BODY"));
+        assert!(old2.contains("RUN_1_BODY"));
+
+        // Run 3 -> rotates Run 2 to last-run-old.log (only 2 logs kept)
+        {
+            let mut f = rotate_and_open_launch_log(
+                &container,
+                &tool,
+                &exe,
+                &["proton".into(), "run".into()],
+            )
+            .unwrap();
+            writeln!(f, "RUN_3_BODY").unwrap();
+        }
+        let last3 = fs::read_to_string(container.join("last-run.log")).unwrap();
+        let old3 = fs::read_to_string(container.join("last-run-old.log")).unwrap();
+        assert!(last3.contains("RUN_3_BODY"));
+        assert!(old3.contains("RUN_2_BODY"));
+        assert!(!old3.contains("RUN_1_BODY"));
+
+        let _ = fs::remove_dir_all(&container);
     }
 }

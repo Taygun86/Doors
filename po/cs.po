@@ -788,3 +788,42 @@ msgstr "Kontrola databáze UMU..."
 
 msgid "Installation Failed"
 msgstr "Instalace selhala"
+
+msgid "Calculating..."
+msgstr "Výpočet..."
+
+msgid "Checking..."
+msgstr "Kontrola..."
+
+msgid "Clear"
+msgstr "Vymazat"
+
+msgid "Clearing..."
+msgstr "Mazání..."
+
+msgid "Copy"
+msgstr "Kopírovat"
+
+msgid "Could not read log file."
+msgstr "Soubor protokolu se nepodařilo přečíst."
+
+msgid "Last Log"
+msgstr "Poslední protokol"
+
+msgid "Launch Logs"
+msgstr "Protokoly spuštění"
+
+msgid "Loading games..."
+msgstr "Načítání her..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Před vymazáním mezipaměti shaderů prosím hru ukončete."
+
+msgid "Previous"
+msgstr "Předchozí"
+
+msgid "Shader Cache"
+msgstr "Mezipaměť shaderů"
+
+msgid "View output from the latest two game sessions."
+msgstr "Zobrazit výstup posledních dvou spuštění hry."

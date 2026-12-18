@@ -788,3 +788,42 @@ msgstr "UMU डेटाबेस जांचा जा रहा है..."
 
 msgid "Installation Failed"
 msgstr "इंस्टॉलेशन विफल"
+
+msgid "Calculating..."
+msgstr "गणना हो रही है..."
+
+msgid "Checking..."
+msgstr "जांच हो रही है..."
+
+msgid "Clear"
+msgstr "साफ़ करें"
+
+msgid "Clearing..."
+msgstr "साफ़ हो रहा है..."
+
+msgid "Copy"
+msgstr "कॉपी करें"
+
+msgid "Could not read log file."
+msgstr "लॉग फ़ाइल पढ़ी नहीं जा सकी।"
+
+msgid "Last Log"
+msgstr "अंतिम लॉग"
+
+msgid "Launch Logs"
+msgstr "लॉन्च लॉग"
+
+msgid "Loading games..."
+msgstr "गेम लोड हो रहे हैं..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "शेडर कैश साफ़ करने से पहले कृपया गेम बंद करें।"
+
+msgid "Previous"
+msgstr "पिछला"
+
+msgid "Shader Cache"
+msgstr "शेडर कैश"
+
+msgid "View output from the latest two game sessions."
+msgstr "पिछले दो गेम सत्रों का आउटपुट देखें।"

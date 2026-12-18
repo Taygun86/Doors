@@ -752,3 +752,42 @@ msgstr "UMU veritabanı denetleniyor..."
 
 msgid "Installation Failed"
 msgstr "Kurulum Başarısız"
+
+msgid "Calculating..."
+msgstr "Hesaplanıyor..."
+
+msgid "Checking..."
+msgstr "Denetleniyor..."
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Clearing..."
+msgstr "Temizleniyor..."
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Could not read log file."
+msgstr "Günlük dosyası okunamadı."
+
+msgid "Last Log"
+msgstr "Son Günlük"
+
+msgid "Launch Logs"
+msgstr "Çalıştırma Günlükleri"
+
+msgid "Loading games..."
+msgstr "Oyunlar yükleniyor..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Shader önbelleğini temizlemeden önce lütfen oyunu durdurun."
+
+msgid "Previous"
+msgstr "Önceki"
+
+msgid "Shader Cache"
+msgstr "Shader Önbelleği"
+
+msgid "View output from the latest two game sessions."
+msgstr "Son iki oyun oturumunun çıktısını görüntüleyin."

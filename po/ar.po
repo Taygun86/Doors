@@ -788,3 +788,42 @@ msgstr "جارٍ فحص قاعدة بيانات UMU..."
 
 msgid "Installation Failed"
 msgstr "فشل التثبيت"
+
+msgid "Calculating..."
+msgstr "جارٍ الحساب..."
+
+msgid "Checking..."
+msgstr "جارٍ الفحص..."
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Clearing..."
+msgstr "جارٍ المسح..."
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Could not read log file."
+msgstr "تعذرت قراءة ملف السجل."
+
+msgid "Last Log"
+msgstr "آخر سجل"
+
+msgid "Launch Logs"
+msgstr "سجلات التشغيل"
+
+msgid "Loading games..."
+msgstr "جارٍ تحميل الألعاب..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "يرجى إيقاف اللعبة قبل مسح ذاكرة التظليل المؤقتة."
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Shader Cache"
+msgstr "ذاكرة التظليل المؤقتة"
+
+msgid "View output from the latest two game sessions."
+msgstr "عرض مخرجات آخر جلستي لعب."

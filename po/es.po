@@ -788,3 +788,42 @@ msgstr "Comprobando base de datos UMU..."
 
 msgid "Installation Failed"
 msgstr "Error en la instalación"
+
+msgid "Calculating..."
+msgstr "Calculando..."
+
+msgid "Checking..."
+msgstr "Comprobando..."
+
+msgid "Clear"
+msgstr "Limpiar"
+
+msgid "Clearing..."
+msgstr "Limpiando..."
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Could not read log file."
+msgstr "No se pudo leer el archivo de registro."
+
+msgid "Last Log"
+msgstr "Último registro"
+
+msgid "Launch Logs"
+msgstr "Registros de inicio"
+
+msgid "Loading games..."
+msgstr "Cargando juegos..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "Detenga el juego antes de limpiar su caché de shaders."
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Shader Cache"
+msgstr "Caché de shaders"
+
+msgid "View output from the latest two game sessions."
+msgstr "Ver la salida de las dos últimas sesiones del juego."

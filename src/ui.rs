@@ -28,7 +28,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
@@ -51,6 +51,15 @@ struct RunningGameHandle {
 
 static RUNNING_GAMES: Lazy<Mutex<HashMap<PathBuf, RunningGameHandle>>> =
     Lazy::new(|| Mutex::new(HashMap::new()));
+
+#[derive(Clone)]
+struct LibraryCacheData {
+    protons: Vec<ProtonTool>,
+    games: Vec<DoorsGameConfig>,
+}
+
+static LIBRARY_CACHE: Lazy<Mutex<Option<LibraryCacheData>>> = Lazy::new(|| Mutex::new(None));
+static LIBRARY_SCAN_GEN: AtomicU64 = AtomicU64::new(0);
 
 thread_local! {
     static RUN_BUTTONS: RefCell<Vec<(PathBuf, glib::WeakRef<gtk4::Button>)>> =
@@ -763,7 +772,7 @@ pub fn present_about_dialog(parent: &impl IsA<gtk4::Window>) {
         .transient_for(parent)
         .modal(true)
         .program_name("Doors")
-        .version("0.6 Beta")
+        .version("0.7 Beta")
         .comments(tr("Minimal GTK4/Libadwaita Windows (.exe) game installer and runner for Linux."))
         .website("https://github.com/Taygun86/Doors")
         .copyright("© 2026 Doors")
@@ -880,7 +889,7 @@ pub fn present_library_window(app: &adw::Application) {
                 }
             }
             if let (Some(w), Some(c)) = (win_for_search.upgrade(), cont_for_search.upgrade()) {
-                rebuild_library_list(&w, &c);
+                render_library_from_cache_or_scan(&w, &c);
             }
         });
     }
@@ -956,7 +965,7 @@ pub fn present_library_window(app: &adw::Application) {
         let cont_for_hidden = content_holder.borrow().downgrade();
         show_hidden_btn.connect_toggled(move |_| {
             if let (Some(w), Some(c)) = (win_for_hidden.upgrade(), cont_for_hidden.upgrade()) {
-                rebuild_library_list(&w, &c);
+                render_library_from_cache_or_scan(&w, &c);
             }
         });
     }
@@ -1017,21 +1026,107 @@ pub fn present_library_window(app: &adw::Application) {
         );
     });
 
-    rebuild_library_list(&window, &content_holder.borrow());
     window.present();
+    rebuild_library_list(&window, &content_holder.borrow());
     check_and_prompt_pending_moves(&window, &content_holder.borrow());
 }
 
+fn render_library_from_cache_or_scan(
+    parent_win: &adw::ApplicationWindow,
+    container: &gtk4::Box,
+) {
+    let has_cache = LIBRARY_CACHE
+        .lock()
+        .ok()
+        .map(|g| g.is_some())
+        .unwrap_or(false);
+    if has_cache {
+        render_library_from_cache(parent_win, container);
+    } else {
+        rebuild_library_list(parent_win, container);
+    }
+}
+
 fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::Box) {
+    let gen = LIBRARY_SCAN_GEN.fetch_add(1, Ordering::Relaxed) + 1;
+    let has_cache = LIBRARY_CACHE
+        .lock()
+        .ok()
+        .map(|g| g.is_some())
+        .unwrap_or(false);
+
+    if !has_cache {
+        while let Some(child) = container.first_child() {
+            container.remove(&child);
+        }
+        let loading_box = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Vertical)
+            .spacing(12)
+            .halign(gtk4::Align::Center)
+            .valign(gtk4::Align::Center)
+            .vexpand(true)
+            .build();
+        let spinner = gtk4::Spinner::builder()
+            .spinning(true)
+            .width_request(28)
+            .height_request(28)
+            .build();
+        let lbl = gtk4::Label::builder()
+            .label(tr("Loading games..."))
+            .css_classes(["dim-label"])
+            .build();
+        loading_box.append(&spinner);
+        loading_box.append(&lbl);
+        container.append(&loading_box);
+    }
+
+    let (tx, rx) = mpsc::channel::<LibraryCacheData>();
+    std::thread::spawn(move || {
+        let disks = discover_disks();
+        let protons = discover_proton_tools();
+        let games = discover_installed_games(&disks);
+        let _ = tx.send(LibraryCacheData { protons, games });
+    });
+
+    let win_weak = parent_win.downgrade();
+    let cont_weak = container.downgrade();
+    glib::timeout_add_local(Duration::from_millis(30), move || {
+        let Ok(data) = rx.try_recv() else {
+            if win_weak.upgrade().is_none() || cont_weak.upgrade().is_none() {
+                return glib::ControlFlow::Break;
+            }
+            return glib::ControlFlow::Continue;
+        };
+
+        if gen != LIBRARY_SCAN_GEN.load(Ordering::Relaxed) {
+            return glib::ControlFlow::Break;
+        }
+
+        if let Ok(mut guard) = LIBRARY_CACHE.lock() {
+            *guard = Some(data);
+        }
+
+        if let (Some(w), Some(c)) = (win_weak.upgrade(), cont_weak.upgrade()) {
+            render_library_from_cache(&w, &c);
+        }
+        glib::ControlFlow::Break
+    });
+}
+
+fn render_library_from_cache(parent_win: &adw::ApplicationWindow, container: &gtk4::Box) {
     while let Some(child) = container.first_child() {
         container.remove(&child);
     }
 
-    let disks = discover_disks();
-    let protons = discover_proton_tools();
+    let Some(cache) = LIBRARY_CACHE.lock().ok().and_then(|g| g.clone()) else {
+        return;
+    };
+
+    let protons = cache.protons;
     let show_hidden = is_show_hidden_active(parent_win);
     let search_query = library_search_query(parent_win).trim().to_lowercase();
-    let programs: Vec<DoorsGameConfig> = discover_installed_games(&disks)
+    let programs: Vec<DoorsGameConfig> = cache
+        .games
         .into_iter()
         .filter(|p| show_hidden || !p.hidden)
         .filter(|p| {
@@ -1066,9 +1161,10 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
         .build();
 
     let clamp = adw::Clamp::builder()
-        .maximum_size(600)
-        .margin_top(16)
-        .margin_bottom(16)
+        .maximum_size(800)
+        .tightening_threshold(600)
+        .margin_top(24)
+        .margin_bottom(24)
         .margin_start(16)
         .margin_end(16)
         .build();
@@ -1078,28 +1174,100 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
         .build();
 
     for prog in programs {
-        let subtitle = format!(
-            "{} • {}",
-            prog.proton_name,
-            prog.container_dir.display()
-        );
-        let row = adw::ActionRow::builder()
-            .title(&prog.name)
-            .subtitle(&subtitle)
+        let row = gtk4::ListBoxRow::builder()
+            .activatable(false)
+            .selectable(false)
+            .build();
+
+        let outer_box = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Horizontal)
+            .spacing(12)
+            .margin_top(10)
+            .margin_bottom(10)
+            .margin_start(12)
+            .margin_end(12)
             .build();
 
         // Game icon
         let img = if let Some(ref icon_path) = prog.icon_png {
-            if icon_path.is_file() {
-                gtk4::Image::from_file(icon_path)
+            if let Ok(tex) = gdk4::Texture::from_filename(icon_path) {
+                gtk4::Image::from_paintable(Some(&tex))
             } else {
                 gtk4::Image::from_icon_name("input-gaming-symbolic")
             }
         } else {
             gtk4::Image::from_icon_name("input-gaming-symbolic")
         };
-        img.set_pixel_size(40);
-        row.add_prefix(&img);
+        img.set_pixel_size(52);
+        img.set_valign(gtk4::Align::Center);
+        outer_box.append(&img);
+
+        // Middle column: Title + Proton line + Location/Disk line
+        let text_box = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Vertical)
+            .spacing(2)
+            .hexpand(true)
+            .valign(gtk4::Align::Center)
+            .build();
+
+        let title_lbl = gtk4::Label::builder()
+            .label(&prog.name)
+            .xalign(0.0)
+            .ellipsize(gtk4::pango::EllipsizeMode::End)
+            .css_classes(["heading"])
+            .build();
+        text_box.append(&title_lbl);
+
+        let proton_line = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Horizontal)
+            .spacing(5)
+            .halign(gtk4::Align::Start)
+            .build();
+        let proton_ic = gtk4::Image::builder()
+            .icon_name("application-x-addon-symbolic")
+            .pixel_size(12)
+            .css_classes(["dim-label"])
+            .build();
+        let proton_lbl = gtk4::Label::builder()
+            .label(&prog.proton_name)
+            .xalign(0.0)
+            .ellipsize(gtk4::pango::EllipsizeMode::End)
+            .css_classes(["dim-label", "caption"])
+            .build();
+        proton_line.append(&proton_ic);
+        proton_line.append(&proton_lbl);
+        text_box.append(&proton_line);
+
+        let path_str = prog.container_dir.display().to_string();
+        let disk_line = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Horizontal)
+            .spacing(5)
+            .halign(gtk4::Align::Start)
+            .build();
+        let disk_ic = gtk4::Image::builder()
+            .icon_name("drive-harddisk-symbolic")
+            .pixel_size(12)
+            .css_classes(["dim-label"])
+            .build();
+        let path_lbl = gtk4::Label::builder()
+            .label(&path_str)
+            .tooltip_text(&path_str)
+            .xalign(0.0)
+            .ellipsize(gtk4::pango::EllipsizeMode::Middle)
+            .css_classes(["dim-label", "caption"])
+            .build();
+        disk_line.append(&disk_ic);
+        disk_line.append(&path_lbl);
+        text_box.append(&disk_line);
+
+        outer_box.append(&text_box);
+
+        // Right column: Run / Stop + Settings + Delete
+        let suffix_box = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Horizontal)
+            .spacing(6)
+            .valign(gtk4::Align::Center)
+            .build();
 
         // Run / Stop button
         let run_btn = gtk4::Button::new();
@@ -1236,9 +1404,12 @@ fn rebuild_library_list(parent_win: &adw::ApplicationWindow, container: &gtk4::B
             });
         });
 
-        row.add_suffix(&run_btn);
-        row.add_suffix(&settings_btn);
-        row.add_suffix(&del_btn);
+        suffix_box.append(&run_btn);
+        suffix_box.append(&settings_btn);
+        suffix_box.append(&del_btn);
+        outer_box.append(&suffix_box);
+
+        row.set_child(Some(&outer_box));
         group.add(&row);
     }
 
@@ -1267,9 +1438,18 @@ fn build_protons_page(parent_win: &adw::ApplicationWindow, container: &gtk4::Box
         .description(tr("Automatic latest release management for gaming Proton runners."))
         .build();
 
+    let mut row_widgets: Vec<(
+        ManagedProton,
+        glib::WeakRef<adw::ActionRow>,
+        glib::WeakRef<gtk4::Button>,
+        glib::WeakRef<gtk4::Spinner>,
+        glib::WeakRef<gtk4::Label>,
+    )> = Vec::new();
+
     for runner in ManagedProton::ALL {
         let row = adw::ActionRow::builder()
             .title(runner.display_name())
+            .subtitle(tr("Checking..."))
             .tooltip_text(&runner.description())
             .build();
 
@@ -1290,6 +1470,8 @@ fn build_protons_page(parent_win: &adw::ApplicationWindow, container: &gtk4::Box
             .build();
 
         let action_btn = gtk4::Button::builder()
+            .label(tr("Checking..."))
+            .sensitive(false)
             .valign(gtk4::Align::Center)
             .width_request(86)
             .build();
@@ -1304,47 +1486,57 @@ fn build_protons_page(parent_win: &adw::ApplicationWindow, container: &gtk4::Box
         let spinner_weak = spinner.downgrade();
         let label_weak = status_label.downgrade();
 
+        row_widgets.push((
+            runner,
+            row_weak.clone(),
+            btn_weak.clone(),
+            spinner_weak.clone(),
+            label_weak.clone(),
+        ));
+
         let refresh_row = {
             let row_weak = row_weak.clone();
             let btn_weak = btn_weak.clone();
             let spinner_weak = spinner_weak.clone();
             let label_weak = label_weak.clone();
             Rc::new(move || {
-                let Some(row) = row_weak.upgrade() else { return; };
-                let Some(btn) = btn_weak.upgrade() else { return; };
-                let Some(spin) = spinner_weak.upgrade() else { return; };
-                let Some(lbl) = label_weak.upgrade() else { return; };
-
-                spin.stop();
-                spin.set_visible(false);
-                lbl.set_visible(false);
-                btn.set_sensitive(true);
-
-                if let Some((ver, _)) = runner.installed_version() {
-                    row.set_subtitle(&format!("{}: {}", tr("Installed:"), ver));
-                    btn.set_label(&tr("Delete"));
-                    btn.remove_css_class("suggested-action");
-                    btn.add_css_class("destructive-action");
-                } else {
-                    let steam_ver = crate::proton::discover_proton_tools()
-                        .into_iter()
-                        .find(|t| runner.matches_folder_name(&t.name) && t.name.contains("(Steam)"))
-                        .map(|t| t.name);
-
-                    if let Some(s_name) = steam_ver {
-                        let clean_steam_name = s_name.trim_end_matches(" (Steam)");
-                        row.set_subtitle(&format!("{} ({})", tr("Already installed in Steam"), clean_steam_name));
+                let (tx, rx) = mpsc::channel::<(Option<String>, Option<String>)>();
+                std::thread::spawn(move || {
+                    let installed_ver = runner.installed_version().map(|(v, _)| v);
+                    let steam_ver = if installed_ver.is_none() {
+                        crate::proton::discover_proton_tools()
+                            .into_iter()
+                            .find(|t| runner.matches_folder_name(&t.name) && t.name.contains("(Steam)"))
+                            .map(|t| t.name)
                     } else {
-                        row.set_subtitle(&tr("Not installed"));
+                        None
+                    };
+                    let _ = tx.send((installed_ver, steam_ver));
+                });
+
+                let row_w = row_weak.clone();
+                let btn_w = btn_weak.clone();
+                let spin_w = spinner_weak.clone();
+                let lbl_w = label_weak.clone();
+                glib::timeout_add_local(Duration::from_millis(30), move || {
+                    let Ok((installed_ver, steam_ver)) = rx.try_recv() else {
+                        if row_w.upgrade().is_none() {
+                            return glib::ControlFlow::Break;
+                        }
+                        return glib::ControlFlow::Continue;
+                    };
+                    if let (Some(r), Some(b), Some(s), Some(l)) = (
+                        row_w.upgrade(),
+                        btn_w.upgrade(),
+                        spin_w.upgrade(),
+                        lbl_w.upgrade(),
+                    ) {
+                        apply_proton_row_state(&r, &b, &s, &l, installed_ver, steam_ver);
                     }
-                    btn.set_label(&tr("Install"));
-                    btn.remove_css_class("destructive-action");
-                    btn.add_css_class("suggested-action");
-                }
+                    glib::ControlFlow::Break
+                });
             })
         };
-
-        refresh_row();
 
         let parent_win_del = parent_win.downgrade();
         let refresh_for_click = refresh_row.clone();
@@ -1445,9 +1637,93 @@ fn build_protons_page(parent_win: &adw::ApplicationWindow, container: &gtk4::Box
         group.add(&row);
     }
 
+    // Single background thread discovers all Steam/installed Proton tools once on startup
+    {
+        let (tx, rx) = mpsc::channel::<Vec<(Option<String>, Option<String>)>>();
+        std::thread::spawn(move || {
+            let discovered = crate::proton::discover_proton_tools();
+            let states: Vec<(Option<String>, Option<String>)> = ManagedProton::ALL
+                .iter()
+                .map(|runner| {
+                    let installed_ver = runner.installed_version().map(|(v, _)| v);
+                    let steam_ver = if installed_ver.is_none() {
+                        discovered
+                            .iter()
+                            .find(|t| {
+                                runner.matches_folder_name(&t.name) && t.name.contains("(Steam)")
+                            })
+                            .map(|t| t.name.clone())
+                    } else {
+                        None
+                    };
+                    (installed_ver, steam_ver)
+                })
+                .collect();
+            let _ = tx.send(states);
+        });
+
+        glib::timeout_add_local(Duration::from_millis(30), move || {
+            let Ok(states) = rx.try_recv() else {
+                if row_widgets.iter().all(|(_, r, _, _, _)| r.upgrade().is_none()) {
+                    return glib::ControlFlow::Break;
+                }
+                return glib::ControlFlow::Continue;
+            };
+
+            for ((_, r_w, b_w, s_w, l_w), (installed_ver, steam_ver)) in
+                row_widgets.iter().zip(states.into_iter())
+            {
+                if let (Some(r), Some(b), Some(s), Some(l)) = (
+                    r_w.upgrade(),
+                    b_w.upgrade(),
+                    s_w.upgrade(),
+                    l_w.upgrade(),
+                ) {
+                    apply_proton_row_state(&r, &b, &s, &l, installed_ver, steam_ver);
+                }
+            }
+            glib::ControlFlow::Break
+        });
+    }
+
     clamp.set_child(Some(&group));
     scrolled.set_child(Some(&clamp));
     container.append(&scrolled);
+}
+
+fn apply_proton_row_state(
+    row: &adw::ActionRow,
+    btn: &gtk4::Button,
+    spin: &gtk4::Spinner,
+    lbl: &gtk4::Label,
+    installed_ver: Option<String>,
+    steam_ver: Option<String>,
+) {
+    spin.stop();
+    spin.set_visible(false);
+    lbl.set_visible(false);
+    btn.set_sensitive(true);
+
+    if let Some(ver) = installed_ver {
+        row.set_subtitle(&format!("{}: {}", tr("Installed:"), ver));
+        btn.set_label(&tr("Delete"));
+        btn.remove_css_class("suggested-action");
+        btn.add_css_class("destructive-action");
+    } else {
+        if let Some(s_name) = steam_ver {
+            let clean_steam_name = s_name.trim_end_matches(" (Steam)");
+            row.set_subtitle(&format!(
+                "{} ({})",
+                tr("Already installed in Steam"),
+                clean_steam_name
+            ));
+        } else {
+            row.set_subtitle(&tr("Not installed"));
+        }
+        btn.set_label(&tr("Install"));
+        btn.remove_css_class("destructive-action");
+        btn.add_css_class("suggested-action");
+    }
 }
 
 /// Subtle accent dot indicating that a tunable setting differs from its default.
@@ -1722,8 +1998,8 @@ fn present_program_settings_window(
     let sync_dot = make_modified_dot();
     sync_row.add_suffix(&sync_dot);
 
-    runner_group.add(&name_row);
     runner_group.add(&icon_row);
+    runner_group.add(&name_row);
     runner_group.add(&folder_row);
     runner_group.add(&desktop_shortcut_row);
     runner_group.add(&hide_game_row);
@@ -2046,6 +2322,30 @@ fn present_program_settings_window(
     move_disk_btn.set_valign(gtk4::Align::Center);
     move_disk_row.add_suffix(&move_disk_btn);
 
+    // Shader Cache (size + Clear)
+    let shader_cache_row = adw::ActionRow::builder()
+        .title(tr("Shader Cache"))
+        .subtitle(tr("Calculating..."))
+        .build();
+    let clear_cache_btn = gtk4::Button::with_label(&tr("Clear"));
+    clear_cache_btn.set_valign(gtk4::Align::Center);
+    clear_cache_btn.set_sensitive(false);
+    shader_cache_row.add_suffix(&clear_cache_btn);
+
+    // Launch Logs (last-run.log + last-run-old.log)
+    let logs_row = adw::ActionRow::builder()
+        .title(tr("Launch Logs"))
+        .subtitle(tr("View output from the latest two game sessions."))
+        .build();
+    let last_log_btn = gtk4::Button::with_label(&tr("Last Log"));
+    last_log_btn.set_valign(gtk4::Align::Center);
+    last_log_btn.set_sensitive(loaded_cfg.container_dir.join("last-run.log").is_file());
+    let old_log_btn = gtk4::Button::with_label(&tr("Previous"));
+    old_log_btn.set_valign(gtk4::Align::Center);
+    old_log_btn.set_sensitive(loaded_cfg.container_dir.join("last-run-old.log").is_file());
+    logs_row.add_suffix(&last_log_btn);
+    logs_row.add_suffix(&old_log_btn);
+
     // Run .exe in Prefix (for patches, updates, redistributables)
     let run_in_pfx_row = adw::ActionRow::builder()
         .title(tr("Run .exe in Prefix"))
@@ -2091,6 +2391,8 @@ fn present_program_settings_window(
 
     tools_group.add(&open_folder_row);
     tools_group.add(&move_disk_row);
+    tools_group.add(&shader_cache_row);
+    tools_group.add(&logs_row);
     tools_group.add(&run_in_pfx_row);
     tools_group.add(&deps_row);
     tools_group.add(&wine_tools_row);
@@ -2813,11 +3115,148 @@ fn present_program_settings_window(
         });
     }
 
+    // Shader Cache & Launch Logs refresh helpers
+    let refresh_shader_cache: Rc<dyn Fn()> = {
+        let cfg_state = cfg_state.clone();
+        let row_weak = shader_cache_row.downgrade();
+        let btn_weak = clear_cache_btn.downgrade();
+        Rc::new(move || {
+            let cache_dir = cfg_state.borrow().container_dir.join("shadercache");
+            let (tx, rx) = mpsc::channel::<u64>();
+            std::thread::spawn(move || {
+                let bytes = if cache_dir.is_dir() {
+                    calculate_dir_size_and_count(&cache_dir).0
+                } else {
+                    0
+                };
+                let _ = tx.send(bytes);
+            });
+            let row_w = row_weak.clone();
+            let btn_w = btn_weak.clone();
+            glib::timeout_add_local(Duration::from_millis(50), move || {
+                let Ok(bytes) = rx.try_recv() else {
+                    if row_w.upgrade().is_none() {
+                        return glib::ControlFlow::Break;
+                    }
+                    return glib::ControlFlow::Continue;
+                };
+                if let Some(r) = row_w.upgrade() {
+                    r.set_subtitle(&format_size_si(bytes));
+                }
+                if let Some(b) = btn_w.upgrade() {
+                    b.set_sensitive(bytes > 0);
+                }
+                glib::ControlFlow::Break
+            });
+        })
+    };
+    refresh_shader_cache();
+
+    let refresh_logs_buttons: Rc<dyn Fn()> = {
+        let cfg_state = cfg_state.clone();
+        let last_w = last_log_btn.downgrade();
+        let old_w = old_log_btn.downgrade();
+        Rc::new(move || {
+            let cdir = cfg_state.borrow().container_dir.clone();
+            if let Some(b) = last_w.upgrade() {
+                b.set_sensitive(cdir.join("last-run.log").is_file());
+            }
+            if let Some(b) = old_w.upgrade() {
+                b.set_sensitive(cdir.join("last-run-old.log").is_file());
+            }
+        })
+    };
+
+    // Clear Shader Cache handler
+    {
+        let cfg_state = cfg_state.clone();
+        let win_weak = win.downgrade();
+        let row_weak = shader_cache_row.downgrade();
+        let btn_weak = clear_cache_btn.downgrade();
+        clear_cache_btn.connect_clicked(move |btn| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
+            let container_dir = cfg_state.borrow().container_dir.clone();
+            if running_game_state(&container_dir).is_some() {
+                let alert = adw::AlertDialog::builder()
+                    .heading(&tr("Game is Running"))
+                    .body(&tr("Please stop the game before clearing its shader cache."))
+                    .build();
+                alert.add_response("ok", &tr("OK"));
+                alert.set_default_response(Some("ok"));
+                alert.set_close_response("ok");
+                alert.choose(&win_curr, gio::Cancellable::NONE, |_| {});
+                return;
+            }
+
+            btn.set_sensitive(false);
+            if let Some(r) = row_weak.upgrade() {
+                r.set_subtitle(&tr("Clearing..."));
+            }
+
+            let cache_dir = container_dir.join("shadercache");
+            let (tx, rx) = mpsc::channel::<()>();
+            std::thread::spawn(move || {
+                let _ = delete_dir_with_progress(&cache_dir, |_, _, _| {});
+                let _ = tx.send(());
+            });
+
+            let row_w = row_weak.clone();
+            let btn_w = btn_weak.clone();
+            glib::timeout_add_local(Duration::from_millis(50), move || {
+                if rx.try_recv().is_ok() {
+                    if let Some(r) = row_w.upgrade() {
+                        r.set_subtitle(&format_size_si(0));
+                    }
+                    if let Some(b) = btn_w.upgrade() {
+                        b.set_sensitive(false);
+                    }
+                    return glib::ControlFlow::Break;
+                }
+                if row_w.upgrade().is_none() {
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            });
+        });
+    }
+
+    // Launch Logs button handlers
+    {
+        let cfg_state = cfg_state.clone();
+        let win_weak = win.downgrade();
+        last_log_btn.connect_clicked(move |_| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
+            let snap = cfg_state.borrow().clone();
+            let log_path = snap.container_dir.join("last-run.log");
+            let title = format!("{} — {}", snap.name, tr("Last Log"));
+            present_log_viewer_dialog(&win_curr, &title, log_path);
+        });
+    }
+    {
+        let cfg_state = cfg_state.clone();
+        let win_weak = win.downgrade();
+        old_log_btn.connect_clicked(move |_| {
+            let Some(win_curr) = win_weak.upgrade() else {
+                return;
+            };
+            let snap = cfg_state.borrow().clone();
+            let log_path = snap.container_dir.join("last-run-old.log");
+            let title = format!("{} — {}", snap.name, tr("Previous"));
+            present_log_viewer_dialog(&win_curr, &title, log_path);
+        });
+    }
+
     // Move to Another Disk handler
     {
         let cfg_state = cfg_state.clone();
         let on_saved = on_saved.clone();
         let win_weak = win.downgrade();
+        let refresh_sc = refresh_shader_cache.clone();
+        let refresh_lg = refresh_logs_buttons.clone();
         move_disk_btn.connect_clicked(move |_| {
             let Some(win_curr) = win_weak.upgrade() else {
                 return;
@@ -2838,11 +3277,15 @@ fn present_program_settings_window(
 
             let cfg_state_done = cfg_state.clone();
             let on_saved_done = on_saved.clone();
+            let refresh_sc_done = refresh_sc.clone();
+            let refresh_lg_done = refresh_lg.clone();
             present_move_disk_dialog(
                 &win_curr,
                 cfg_snap,
                 Rc::new(move |new_cfg| {
                     *cfg_state_done.borrow_mut() = new_cfg;
+                    refresh_sc_done();
+                    refresh_lg_done();
                     on_saved_done();
                 }),
             );
@@ -4968,6 +5411,7 @@ fn present_move_disk_dialog(
 }
 
 
+
 /// Modal progress dialog used for both fresh disk moves and startup resume.
 fn present_move_progress_window(
     parent: &impl IsA<gtk4::Window>,
@@ -5132,6 +5576,7 @@ fn present_move_progress_window(
     dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
 }
 
+
 enum DeleteWorkerMessage {
     Progress(f64, usize, usize),
     Finished,
@@ -5265,6 +5710,7 @@ fn present_delete_progress_dialog(
 
     dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
 }
+
 
 /// Import a custom icon from `.exe`/`.dll`/`.ico` (via PE/ICO extraction) or any image
 /// (`.png`, `.jpg`, `.webp`, `.svg`, `.bmp`, etc.) via GDK4 Texture and save as `out_png`.
@@ -5414,6 +5860,91 @@ fn present_shortcut_picker_dialog(
         }
         on_done();
     });
+
+    dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
+}
+
+/// Modal GNOME dialog to inspect up to the last 512 KB of a launch log file (`last-run.log` / `last-run-old.log`).
+fn present_log_viewer_dialog(
+    parent: &impl IsA<gtk4::Window>,
+    title: &str,
+    log_path: PathBuf,
+) {
+    use std::io::{Read, Seek, SeekFrom};
+
+    const MAX_LOG_BYTES: u64 = 512 * 1024;
+    let log_text = fs::File::open(&log_path)
+        .ok()
+        .map(|mut file| {
+            let len = file.metadata().map(|m| m.len()).unwrap_or(0);
+            let mut prefix = String::new();
+            if len > MAX_LOG_BYTES {
+                let _ = file.seek(SeekFrom::Start(len - MAX_LOG_BYTES));
+                prefix = format!("... [showing last {}] ...\n\n", format_size_si(MAX_LOG_BYTES));
+            }
+            let mut buf = Vec::new();
+            let _ = file.read_to_end(&mut buf);
+            let body = String::from_utf8_lossy(&buf).into_owned();
+            format!("{}{}", prefix, body)
+        })
+        .unwrap_or_else(|| tr("Could not read log file."));
+
+    let dialog = adw::Dialog::builder()
+        .title(title)
+        .content_width(640)
+        .content_height(460)
+        .build();
+
+    let toolbar = adw::ToolbarView::new();
+    let header = adw::HeaderBar::new();
+
+    let open_btn = gtk4::Button::with_label(&tr("Open"));
+    let copy_btn = gtk4::Button::with_label(&tr("Copy"));
+    header.pack_start(&open_btn);
+    header.pack_end(&copy_btn);
+    toolbar.add_top_bar(&header);
+
+    let scrolled = gtk4::ScrolledWindow::builder()
+        .vexpand(true)
+        .hexpand(true)
+        .build();
+
+    let text_view = gtk4::TextView::builder()
+        .editable(false)
+        .cursor_visible(false)
+        .wrap_mode(gtk4::WrapMode::WordChar)
+        .top_margin(12)
+        .bottom_margin(12)
+        .left_margin(14)
+        .right_margin(14)
+        .build();
+    text_view.add_css_class("monospace");
+    text_view.buffer().set_text(&log_text);
+
+    scrolled.set_child(Some(&text_view));
+    toolbar.set_content(Some(&scrolled));
+    dialog.set_child(Some(&toolbar));
+
+    {
+        let open_path = log_path.clone();
+        open_btn.connect_clicked(move |_| {
+            let _ = Command::new("xdg-open").arg(&open_path).spawn();
+        });
+    }
+
+    {
+        let tv_weak = text_view.downgrade();
+        copy_btn.connect_clicked(move |_| {
+            let Some(tv) = tv_weak.upgrade() else {
+                return;
+            };
+            let buf = tv.buffer();
+            let text = buf.text(&buf.start_iter(), &buf.end_iter(), false);
+            if let Some(display) = gtk4::gdk::Display::default() {
+                display.clipboard().set_text(text.as_str());
+            }
+        });
+    }
 
     dialog.present(Some(parent.upcast_ref::<gtk4::Window>()));
 }

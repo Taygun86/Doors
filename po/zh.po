@@ -788,3 +788,42 @@ msgstr "正在检查 UMU 数据库..."
 
 msgid "Installation Failed"
 msgstr "安装失败"
+
+msgid "Calculating..."
+msgstr "正在计算..."
+
+msgid "Checking..."
+msgstr "正在检查..."
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Clearing..."
+msgstr "正在清除..."
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Could not read log file."
+msgstr "无法读取日志文件。"
+
+msgid "Last Log"
+msgstr "最新日志"
+
+msgid "Launch Logs"
+msgstr "启动日志"
+
+msgid "Loading games..."
+msgstr "正在加载游戏..."
+
+msgid "Please stop the game before clearing its shader cache."
+msgstr "清除着色器缓存前请先停止游戏。"
+
+msgid "Previous"
+msgstr "上一次"
+
+msgid "Shader Cache"
+msgstr "着色器缓存"
+
+msgid "View output from the latest two game sessions."
+msgstr "查看最近两次游戏会话的输出。"
