@@ -28,6 +28,7 @@ finish-args:
   - --filesystem=/media
   - --filesystem=/var/mnt
   - --filesystem=~/.var/app/com.valvesoftware.Steam/data/Steam:ro
+  - --unset-env=ADW_DISABLE_PORTAL
 
 modules:
   - name: doors

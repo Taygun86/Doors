@@ -20,34 +20,48 @@ pub struct ProtonTool {
     pub is_proton_script: bool,
 }
 
+fn host_binary_search_dirs(in_flatpak: bool, home: &Path, path_env: Option<&str>) -> Vec<PathBuf> {
+    if in_flatpak {
+        vec![
+            PathBuf::from("/var/run/host/usr/bin"),
+            PathBuf::from("/var/run/host/usr/local/bin"),
+            PathBuf::from("/var/run/host/bin"),
+            PathBuf::from("/var/run/host/usr/sbin"),
+            PathBuf::from("/var/run/host/sbin"),
+            PathBuf::from("/var/run/host/usr/games"),
+            PathBuf::from("/run/current-system/sw/bin"),
+            home.join(".local/bin"),
+            home.join(".nix-profile/bin"),
+        ]
+    } else {
+        let mut dirs = vec![
+            PathBuf::from("/usr/bin"),
+            PathBuf::from("/usr/local/bin"),
+            PathBuf::from("/bin"),
+            PathBuf::from("/usr/games"),
+            home.join(".local/bin"),
+        ];
+        if let Some(path_str) = path_env {
+            for part in path_str.split(':') {
+                if !part.is_empty() {
+                    dirs.push(PathBuf::from(part));
+                }
+            }
+        }
+        dirs
+    }
+}
+
 /// Check if a command binary (such as `gamemoderun`, `mangohud`, `gamescope`, `winetricks`) is installed on the system/host.
 pub fn has_host_binary(bin_name: &str) -> bool {
+    let in_flatpak = Path::new("/.flatpak-info").exists();
     let home = real_user_home();
-    let fixed_dirs = [
-        PathBuf::from("/usr/bin"),
-        PathBuf::from("/usr/local/bin"),
-        PathBuf::from("/bin"),
-        PathBuf::from("/var/run/host/usr/bin"),
-        PathBuf::from("/var/run/host/usr/local/bin"),
-        PathBuf::from("/var/run/host/bin"),
-        home.join(".local/bin"),
-    ];
+    let path_env = std::env::var("PATH").ok();
 
-    for dir in &fixed_dirs {
+    for dir in host_binary_search_dirs(in_flatpak, &home, path_env.as_deref()) {
         let candidate = dir.join(bin_name);
         if is_executable_file(&candidate) {
             return true;
-        }
-    }
-
-    if let Ok(path_env) = std::env::var("PATH") {
-        for part in path_env.split(':') {
-            if !part.is_empty() {
-                let candidate = Path::new(part).join(bin_name);
-                if is_executable_file(&candidate) {
-                    return true;
-                }
-            }
         }
     }
 
@@ -56,16 +70,29 @@ pub fn has_host_binary(bin_name: &str) -> bool {
 
 /// Check if vkBasalt Vulkan layer is installed on the system/host.
 pub fn has_vkbasalt() -> bool {
-    let candidates = [
-        "/usr/share/vulkan/implicit_layer.d/vkBasalt.json",
-        "/usr/local/share/vulkan/implicit_layer.d/vkBasalt.json",
-        "/usr/lib64/libvkbasalt.so",
-        "/usr/lib/libvkbasalt.so",
-        "/var/run/host/usr/share/vulkan/implicit_layer.d/vkBasalt.json",
-        "/var/run/host/usr/lib64/libvkbasalt.so",
-        "/var/run/host/usr/lib/libvkbasalt.so",
-    ];
-    candidates.iter().any(|p| Path::new(p).exists()) || has_host_binary("vkbasalt")
+    let in_flatpak = Path::new("/.flatpak-info").exists();
+    let home = real_user_home();
+    let user_layer = home.join(".local/share/vulkan/implicit_layer.d/vkBasalt.json");
+
+    let candidates: &[&str] = if in_flatpak {
+        &[
+            "/var/run/host/usr/share/vulkan/implicit_layer.d/vkBasalt.json",
+            "/var/run/host/usr/local/share/vulkan/implicit_layer.d/vkBasalt.json",
+            "/var/run/host/usr/lib64/libvkbasalt.so",
+            "/var/run/host/usr/lib/libvkbasalt.so",
+        ]
+    } else {
+        &[
+            "/usr/share/vulkan/implicit_layer.d/vkBasalt.json",
+            "/usr/local/share/vulkan/implicit_layer.d/vkBasalt.json",
+            "/usr/lib64/libvkbasalt.so",
+            "/usr/lib/libvkbasalt.so",
+        ]
+    };
+
+    candidates.iter().any(|p| Path::new(p).exists())
+        || user_layer.exists()
+        || has_host_binary("vkbasalt")
 }
 
 /// Check if the system has an AMD GPU with RDNA 2, RDNA 3, or RDNA 4 architecture
@@ -1287,12 +1314,12 @@ pub fn rotate_and_open_launch_log(
 mod tests {
     use super::{
         build_nvapi_drs_settings, build_shader_cache_envs, build_winedlloverrides,
-        rotate_and_open_launch_log, runner_priority_rank, ProtonTool,
+        host_binary_search_dirs, rotate_and_open_launch_log, runner_priority_rank, ProtonTool,
     };
     use std::collections::{HashMap, HashSet};
     use std::fs;
     use std::io::Write;
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
     use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
@@ -1488,5 +1515,36 @@ mod tests {
         assert!(!old3.contains("RUN_1_BODY"));
 
         let _ = fs::remove_dir_all(&container);
+    }
+
+    #[test]
+    fn test_host_binary_search_dirs_flatpak_excludes_sandbox() {
+        let dirs = host_binary_search_dirs(
+            true,
+            Path::new("/home/tester"),
+            Some("/app/bin:/usr/bin:/custom/sandbox"),
+        );
+        assert!(dirs.contains(&PathBuf::from("/var/run/host/usr/bin")));
+        assert!(dirs.contains(&PathBuf::from("/var/run/host/usr/local/bin")));
+        assert!(dirs.contains(&PathBuf::from("/var/run/host/bin")));
+        assert!(dirs.contains(&PathBuf::from("/home/tester/.local/bin")));
+        assert!(!dirs.contains(&PathBuf::from("/usr/bin")));
+        assert!(!dirs.contains(&PathBuf::from("/usr/local/bin")));
+        assert!(!dirs.contains(&PathBuf::from("/bin")));
+        assert!(!dirs.contains(&PathBuf::from("/app/bin")));
+        assert!(!dirs.contains(&PathBuf::from("/custom/sandbox")));
+    }
+
+    #[test]
+    fn test_host_binary_search_dirs_native_includes_host_and_path() {
+        let dirs = host_binary_search_dirs(
+            false,
+            Path::new("/home/tester"),
+            Some("/custom/bin:/usr/bin"),
+        );
+        assert!(dirs.contains(&PathBuf::from("/usr/bin")));
+        assert!(dirs.contains(&PathBuf::from("/home/tester/.local/bin")));
+        assert!(dirs.contains(&PathBuf::from("/custom/bin")));
+        assert!(!dirs.contains(&PathBuf::from("/var/run/host/usr/bin")));
     }
 }

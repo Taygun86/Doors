@@ -77,6 +77,11 @@
   </screenshots>
 
   <releases>
+    <release version="0.7.1" date="2026-12-28">
+      <description>
+        <p>Release 0.7.1 fixing host binary and vkBasalt detection inside Flatpak so GameMode is no longer falsely detected or enabled when gamemoderun is not installed on the host, and clearing inherited ADW_DISABLE_PORTAL from file managers (Nautilus) inside Flatpak so system dark mode and accent color are respected when opening .exe files via double-click.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-18">
       <description>
         <p>Release 0.7.0 with per-game isolated unlimited shader cache (with live size display and cleanup), rotating launch logs (last-run.log and last-run-old.log) with an in-app log viewer, asynchronous app startup with cached instant library filtering, and redesigned two-line library rows with Proton and disk location icons.</p>

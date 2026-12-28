@@ -27,6 +27,13 @@ fn main() -> glib::ExitCode {
         return glib::ExitCode::SUCCESS;
     }
 
+    // Nautilus sets `ADW_DISABLE_PORTAL=1` in its own process and leaks it to apps launched
+    // via double-click. Inside Flatpak, disabling the portal forces Libadwaita to fall back
+    // to sandbox GSettings (default light theme + blue accent) instead of host appearance.
+    if std::path::Path::new("/.flatpak-info").exists() {
+        std::env::remove_var("ADW_DISABLE_PORTAL");
+    }
+
     let app = adw::Application::builder()
         .application_id(APP_ID)
         .flags(gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::NON_UNIQUE)

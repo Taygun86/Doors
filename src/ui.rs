@@ -772,7 +772,7 @@ pub fn present_about_dialog(parent: &impl IsA<gtk4::Window>) {
         .transient_for(parent)
         .modal(true)
         .program_name("Doors")
-        .version("0.7 Beta")
+        .version("0.7.1 Beta")
         .comments(tr("Minimal GTK4/Libadwaita Windows (.exe) game installer and runner for Linux."))
         .website("https://github.com/Taygun86/Doors")
         .copyright("© 2026 Doors")
