@@ -77,6 +77,11 @@
   </screenshots>
 
   <releases>
+    <release version="0.7.2" date="2026-12-28">
+      <description>
+        <p>Release 0.7.2 preserving and detecting the host X11/XWayland DISPLAY inside Flatpak (--socket=x11) so OpenGL games launch properly under Wayland instead of falling back to Wine's Wayland driver without OpenGL.</p>
+      </description>
+    </release>
     <release version="0.7.1" date="2026-12-28">
       <description>
         <p>Release 0.7.1 fixing host binary and vkBasalt detection inside Flatpak so GameMode is no longer falsely detected or enabled when gamemoderun is not installed on the host, and clearing inherited ADW_DISABLE_PORTAL from file managers (Nautilus) inside Flatpak so system dark mode and accent color are respected when opening .exe files via double-click.</p>

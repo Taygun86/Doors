@@ -602,6 +602,83 @@ pub fn spawn_winecfg(tool: &ProtonTool, cfg: &DoorsGameConfig) -> anyhow::Result
     spawn_with_proton_config(tool, cfg, Some(Path::new("winecfg.exe")))
 }
 
+/// Choose the host X11/XWayland display (e.g. `:0`) from `/tmp/.X11-unix` entries,
+/// excluding the internal `GNOME_SETUP_DISPLAY` socket when present.
+fn select_x11_display_from_sockets<'a>(
+    entries: impl IntoIterator<Item = &'a str>,
+    gnome_setup_display: Option<&str>,
+) -> Option<String> {
+    let excluded_socket: Option<String> = gnome_setup_display.and_then(|raw| {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return None;
+        }
+        if let Some(num_str) = trimmed.strip_prefix(':') {
+            let num_part = num_str.split('.').next().unwrap_or(num_str);
+            return num_part.parse::<u32>().ok().map(|n| format!("X{n}"));
+        }
+        let path_part = trimmed.strip_prefix("unix:").unwrap_or(trimmed);
+        Path::new(path_part)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|s| s.to_string())
+    });
+
+    entries
+        .into_iter()
+        .filter_map(|name| {
+            let name = name.trim();
+            if excluded_socket.as_deref() == Some(name) {
+                return None;
+            }
+            let num_str = name.strip_prefix('X')?;
+            num_str.parse::<u32>().ok()
+        })
+        .min()
+        .map(|n| format!(":{n}"))
+}
+
+/// Detect a usable host X11/XWayland `DISPLAY`, falling back to inspecting `/tmp/.X11-unix`
+/// (on the host via `flatpak-spawn --host` when running inside Flatpak without `DISPLAY`).
+fn detect_host_x11_display() -> Option<String> {
+    if let Ok(val) = std::env::var("DISPLAY") {
+        let trimmed = val.trim();
+        if !trimmed.is_empty() {
+            return Some(trimmed.to_string());
+        }
+    }
+
+    let gnome_setup_display = std::env::var("GNOME_SETUP_DISPLAY").ok();
+    let mut entries: Vec<String> = fs::read_dir("/tmp/.X11-unix")
+        .ok()
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e.ok())
+        .filter_map(|e| e.file_name().into_string().ok())
+        .collect();
+
+    if entries.is_empty() && Path::new("/.flatpak-info").exists() {
+        if let Ok(output) = Command::new("flatpak-spawn")
+            .args(["--host", "ls", "-1", "/tmp/.X11-unix"])
+            .output()
+        {
+            if output.status.success() {
+                entries = String::from_utf8_lossy(&output.stdout)
+                    .lines()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .collect();
+            }
+        }
+    }
+
+    select_x11_display_from_sockets(
+        entries.iter().map(String::as_str),
+        gnome_setup_display.as_deref(),
+    )
+}
+
 /// Forward Wayland/X11 display session variables when spawning host binaries via `flatpak-spawn`.
 fn forward_flatpak_display_envs(cmd: &mut Command, explicit_envs: &[(String, String)]) {
     for key in ["WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY"] {
@@ -611,6 +688,12 @@ fn forward_flatpak_display_envs(cmd: &mut Command, explicit_envs: &[(String, Str
         if let Ok(val) = std::env::var(key) {
             if !val.trim().is_empty() {
                 cmd.arg(format!("--env={}={}", key, val));
+                continue;
+            }
+        }
+        if key == "DISPLAY" {
+            if let Some(disp) = detect_host_x11_display() {
+                cmd.arg(format!("--env=DISPLAY={}", disp));
             }
         }
     }
@@ -676,9 +759,8 @@ pub fn spawn_with_proton_config(
         .unwrap_or(game_container_dir);
 
     let use_gamescope = cfg.gamescope && has_host_binary("gamescope");
-    let has_x11_display = std::env::var("DISPLAY")
-        .map(|v| !v.trim().is_empty())
-        .unwrap_or(false);
+    let detected_x11_display = detect_host_x11_display();
+    let has_x11_display = detected_x11_display.is_some();
     let disable_wayland_drv =
         !cfg.wayland && (use_gamescope || (!tool.is_proton_script && has_x11_display));
 
@@ -860,6 +942,11 @@ pub fn spawn_with_proton_config(
         }
     }
     envs.extend(build_shader_cache_envs(game_container_dir, &user_env_keys));
+    if !cfg.wayland && !user_env_keys.contains("DISPLAY") {
+        if let Some(ref disp) = detected_x11_display {
+            envs.push(("DISPLAY".to_string(), disp.clone()));
+        }
+    }
     let user_overrides_joined = if user_dll_overrides.is_empty() {
         None
     } else {
@@ -1314,7 +1401,8 @@ pub fn rotate_and_open_launch_log(
 mod tests {
     use super::{
         build_nvapi_drs_settings, build_shader_cache_envs, build_winedlloverrides,
-        host_binary_search_dirs, rotate_and_open_launch_log, runner_priority_rank, ProtonTool,
+        host_binary_search_dirs, rotate_and_open_launch_log, runner_priority_rank,
+        select_x11_display_from_sockets, ProtonTool,
     };
     use std::collections::{HashMap, HashSet};
     use std::fs;
@@ -1546,5 +1634,25 @@ mod tests {
         assert!(dirs.contains(&PathBuf::from("/home/tester/.local/bin")));
         assert!(dirs.contains(&PathBuf::from("/custom/bin")));
         assert!(!dirs.contains(&PathBuf::from("/var/run/host/usr/bin")));
+    }
+
+    #[test]
+    fn test_select_x11_display_from_sockets() {
+        assert_eq!(
+            select_x11_display_from_sockets(["X0", "X1"], Some("unix:/tmp/.X11-unix/X1")),
+            Some(":0".to_string())
+        );
+        assert_eq!(
+            select_x11_display_from_sockets(["X1", "X2"], Some("unix:/tmp/.X11-unix/X1")),
+            Some(":2".to_string())
+        );
+        assert_eq!(
+            select_x11_display_from_sockets(["X1"], Some(":1")),
+            None
+        );
+        assert_eq!(
+            select_x11_display_from_sockets(["X0", "not-a-socket", "Xbad"], None),
+            Some(":0".to_string())
+        );
     }
 }
